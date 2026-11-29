@@ -262,10 +262,9 @@ macro_rules! legacy_fns {
 /// PostGIS 3.3 возвращает для них `smallint` (2 байта), и `diesel` отказывается
 /// декодировать их как `Integer` («Was a SmallInt expression accidentally
 /// marked as Integer?»), поэтому нормативная таблица spec (Integer для
-/// CoordDim/NDims) скорректирована под фактический тип БД. На этапе 2.1
-/// `sql_name` намеренно указывает на заглушки `__stub_<SQL>`: декларации
-/// компилируются, но на живой БД дают «function does not exist», поэтому
-/// интеграционный тест красный ровно до замены имён реальными (этап 2.3).
+/// CoordDim/NDims) скорректирована под фактический тип БД. `sql_name` —
+/// реальные имена PostGIS (`ST_*`); на этапе 2.1 они были заглушками
+/// `__stub_<SQL>`, чтобы интеграционный тест падал по поведению до реализации.
 #[doc(hidden)]
 #[macro_export]
 macro_rules! accessors_fns {
@@ -274,7 +273,7 @@ macro_rules! accessors_fns {
 
         diesel::define_sql_function! {
             /// Return the coordinate dimension of a geometry (2, 3 or 4).
-            #[sql_name="__stub_ST_CoordDim"]
+            #[sql_name="ST_CoordDim"]
             fn st_coord_dim(
                 geom: $crate::geo_nul!($flag, $crate::sql_types::Geometry)
             ) -> $crate::geo_nul!($flag, ::diesel::sql_types::SmallInt);
@@ -282,7 +281,7 @@ macro_rules! accessors_fns {
 
         diesel::define_sql_function! {
             /// Return the topological dimension of a geometry (point=0, line=1, polygon=2).
-            #[sql_name="__stub_ST_Dimension"]
+            #[sql_name="ST_Dimension"]
             fn st_dimension(
                 geom: $crate::geo_nul!($flag, $crate::sql_types::Geometry)
             ) -> $crate::geo_nul!($flag, ::diesel::sql_types::Integer);
@@ -290,7 +289,7 @@ macro_rules! accessors_fns {
 
         diesel::define_sql_function! {
             /// Return the geometry's type, such as ST_Point or ST_Polygon.
-            #[sql_name="__stub_ST_GeometryType"]
+            #[sql_name="ST_GeometryType"]
             fn st_geometry_type(
                 geom: $crate::geo_nul!($flag, $crate::sql_types::Geometry)
             ) -> $crate::geo_nul!($flag, ::diesel::sql_types::Text);
@@ -298,7 +297,7 @@ macro_rules! accessors_fns {
 
         diesel::define_sql_function! {
             /// Return true if a LineString's start and end points are coincident (a Point returns true).
-            #[sql_name="__stub_ST_IsClosed"]
+            #[sql_name="ST_IsClosed"]
             fn st_is_closed(
                 geom: $crate::geo_nul!($flag, $crate::sql_types::Geometry)
             ) -> $crate::geo_nul!($flag, ::diesel::sql_types::Bool);
@@ -306,7 +305,7 @@ macro_rules! accessors_fns {
 
         diesel::define_sql_function! {
             /// Return true if the geometry is a collection of some kind.
-            #[sql_name="__stub_ST_IsCollection"]
+            #[sql_name="ST_IsCollection"]
             fn st_is_collection(
                 geom: $crate::geo_nul!($flag, $crate::sql_types::Geometry)
             ) -> $crate::geo_nul!($flag, ::diesel::sql_types::Bool);
@@ -314,7 +313,7 @@ macro_rules! accessors_fns {
 
         diesel::define_sql_function! {
             /// Return true if this geometry contains no elements.
-            #[sql_name="__stub_ST_IsEmpty"]
+            #[sql_name="ST_IsEmpty"]
             fn st_is_empty(
                 geom: $crate::geo_nul!($flag, $crate::sql_types::Geometry)
             ) -> $crate::geo_nul!($flag, ::diesel::sql_types::Bool);
@@ -322,7 +321,7 @@ macro_rules! accessors_fns {
 
         diesel::define_sql_function! {
             /// Return true if a LineString is closed and simple (linear features only).
-            #[sql_name="__stub_ST_IsRing"]
+            #[sql_name="ST_IsRing"]
             fn st_is_ring(
                 geom: $crate::geo_nul!($flag, $crate::sql_types::Geometry)
             ) -> $crate::geo_nul!($flag, ::diesel::sql_types::Bool);
@@ -330,7 +329,7 @@ macro_rules! accessors_fns {
 
         diesel::define_sql_function! {
             /// Return true if the geometry has no anomalous geometric points, such as self-intersection.
-            #[sql_name="__stub_ST_IsSimple"]
+            #[sql_name="ST_IsSimple"]
             fn st_is_simple(
                 geom: $crate::geo_nul!($flag, $crate::sql_types::Geometry)
             ) -> $crate::geo_nul!($flag, ::diesel::sql_types::Bool);
@@ -338,7 +337,7 @@ macro_rules! accessors_fns {
 
         diesel::define_sql_function! {
             /// Return the M coordinate of a point, or NULL if not available.
-            #[sql_name="__stub_ST_M"]
+            #[sql_name="ST_M"]
             fn st_m(
                 geom: $crate::geo_nul!($flag, $crate::sql_types::Geometry)
             ) -> $crate::geo_nul!($flag, ::diesel::sql_types::Float8);
@@ -346,7 +345,7 @@ macro_rules! accessors_fns {
 
         diesel::define_sql_function! {
             /// Return the coordinate dimension of the geometry taking into account M (2, 3 or 4).
-            #[sql_name="__stub_ST_NDims"]
+            #[sql_name="ST_NDims"]
             fn st_ndims(
                 geom: $crate::geo_nul!($flag, $crate::sql_types::Geometry)
             ) -> $crate::geo_nul!($flag, ::diesel::sql_types::SmallInt);
@@ -354,7 +353,7 @@ macro_rules! accessors_fns {
 
         diesel::define_sql_function! {
             /// Return the number of points (vertices) in a geometry.
-            #[sql_name="__stub_ST_NPoints"]
+            #[sql_name="ST_NPoints"]
             fn st_npoints(
                 geom: $crate::geo_nul!($flag, $crate::sql_types::Geometry)
             ) -> $crate::geo_nul!($flag, ::diesel::sql_types::Integer);
@@ -362,7 +361,7 @@ macro_rules! accessors_fns {
 
         diesel::define_sql_function! {
             /// Return the number of rings in a polygonal geometry.
-            #[sql_name="__stub_ST_NRings"]
+            #[sql_name="ST_NRings"]
             fn st_nrings(
                 geom: $crate::geo_nul!($flag, $crate::sql_types::Geometry)
             ) -> $crate::geo_nul!($flag, ::diesel::sql_types::Integer);
@@ -370,7 +369,7 @@ macro_rules! accessors_fns {
 
         diesel::define_sql_function! {
             /// Return the number of geometries in a collection (1 for a non-collection).
-            #[sql_name="__stub_ST_NumGeometries"]
+            #[sql_name="ST_NumGeometries"]
             fn st_num_geometries(
                 geom: $crate::geo_nul!($flag, $crate::sql_types::Geometry)
             ) -> $crate::geo_nul!($flag, ::diesel::sql_types::Integer);
@@ -378,7 +377,7 @@ macro_rules! accessors_fns {
 
         diesel::define_sql_function! {
             /// Return the number of interior rings in a polygonal geometry.
-            #[sql_name="__stub_ST_NumInteriorRing"]
+            #[sql_name="ST_NumInteriorRing"]
             fn st_num_interior_ring(
                 geom: $crate::geo_nul!($flag, $crate::sql_types::Geometry)
             ) -> $crate::geo_nul!($flag, ::diesel::sql_types::Integer);
@@ -386,7 +385,7 @@ macro_rules! accessors_fns {
 
         diesel::define_sql_function! {
             /// Return the number of interior rings in a polygonal geometry (alias of ST_NumInteriorRing).
-            #[sql_name="__stub_ST_NumInteriorRings"]
+            #[sql_name="ST_NumInteriorRings"]
             fn st_num_interior_rings(
                 geom: $crate::geo_nul!($flag, $crate::sql_types::Geometry)
             ) -> $crate::geo_nul!($flag, ::diesel::sql_types::Integer);
@@ -394,7 +393,7 @@ macro_rules! accessors_fns {
 
         diesel::define_sql_function! {
             /// Return the number of points in a LINESTRING (NULL for non-linear inputs).
-            #[sql_name="__stub_ST_NumPoints"]
+            #[sql_name="ST_NumPoints"]
             fn st_num_points(
                 geom: $crate::geo_nul!($flag, $crate::sql_types::Geometry)
             ) -> $crate::geo_nul!($flag, ::diesel::sql_types::Integer);
@@ -402,7 +401,7 @@ macro_rules! accessors_fns {
 
         diesel::define_sql_function! {
             /// Return the value of the spatial reference identifier (SRID) for a geometry.
-            #[sql_name="__stub_ST_SRID"]
+            #[sql_name="ST_SRID"]
             fn st_srid(
                 geom: $crate::geo_nul!($flag, $crate::sql_types::Geometry)
             ) -> $crate::geo_nul!($flag, ::diesel::sql_types::Integer);
@@ -410,7 +409,7 @@ macro_rules! accessors_fns {
 
         diesel::define_sql_function! {
             /// Return the Z coordinate of a point, or NULL if not available.
-            #[sql_name="__stub_ST_Z"]
+            #[sql_name="ST_Z"]
             fn st_z(
                 geom: $crate::geo_nul!($flag, $crate::sql_types::Geometry)
             ) -> $crate::geo_nul!($flag, ::diesel::sql_types::Float8);
@@ -418,7 +417,7 @@ macro_rules! accessors_fns {
 
         diesel::define_sql_function! {
             /// Return the ZM coordinate flag (0=XY, 1=XYM, 2=XYZ, 3=XYZM).
-            #[sql_name="__stub_ST_Zmflag"]
+            #[sql_name="ST_Zmflag"]
             fn st_zmflag(
                 geom: $crate::geo_nul!($flag, $crate::sql_types::Geometry)
             ) -> $crate::geo_nul!($flag, ::diesel::sql_types::SmallInt);
