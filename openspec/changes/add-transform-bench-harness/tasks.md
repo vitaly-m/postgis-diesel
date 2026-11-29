@@ -17,7 +17,7 @@ Anchors are `path:lines` from the repository root (the change worktree), readabl
 
 ## 4. SQLite round-trip bench
 
-- [ ] 4.1 **Implementation** — `benches/sqlite_roundtrip.rs`: `SqliteConnection::establish(":memory:")`, table `geom_bench(id INTEGER PRIMARY KEY, geom BLOB NOT NULL)` created in setup, diesel `table!` + schema struct for `LineString<Point>`; criterion groups `insert/<n>` (bind + execute) and `select/<n>` (load one row) for n ∈ {10, 1 000, 10 000}; setup asserts loaded value == inserted value once per n. Anchor: `openspec/changes/add-transform-bench-harness/specs/transform-benchmarking/spec.md:55-62`, `openspec/changes/add-transform-bench-harness/design.md:35-37`. Check: `cargo bench --features sqlite,__bench_internals --bench sqlite_roundtrip -- --quick` exit 0 (docker stopped).
+- [x] 4.1 **Implementation** — `benches/sqlite_roundtrip.rs`: `SqliteConnection::establish(":memory:")`, table `geom_bench(id INTEGER PRIMARY KEY, geom BLOB NOT NULL)` created in setup, diesel `table!` + schema struct for `LineString<Point>`; criterion groups `insert/<n>` (bind + execute) and `select/<n>` (load one row) for n ∈ {10, 1 000, 10 000}; setup asserts loaded value == inserted value once per n. Anchor: `openspec/changes/add-transform-bench-harness/specs/transform-benchmarking/spec.md:55-62`, `openspec/changes/add-transform-bench-harness/design.md:35-37`. Check: `cargo bench --features sqlite,__bench_internals --bench sqlite_roundtrip -- --quick` exit 0 (docker stopped).
 
 ## 5. Allocation budgets and attribution
 
