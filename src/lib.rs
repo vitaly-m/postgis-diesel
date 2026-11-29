@@ -6,6 +6,8 @@ extern crate schemars;
 
 pub mod errors;
 mod ewkb;
+#[doc(hidden)]
+mod function_macros;
 pub mod functions;
 pub mod functions_nullable;
 #[cfg(feature = "serde_geojson")]

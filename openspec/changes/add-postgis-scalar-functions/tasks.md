@@ -4,7 +4,7 @@
 
 ## 1. Инфраструктура генератора
 
-- [ ] 1.1 **Подготовка** — создать `src/function_macros.rs`: макро `geo_nul!` (флаг nullability → `T`/`Nullable<T>`, проверено зондом) и групповые макры `legacy_fns!`, принимаемые в `geo_nul!`; мигрировать в `legacy_fns!` все 22 существующие декларации из `src/functions.rs` / `src/functions_nullable.rs` (SQL-имена, арности, doc-комментарии сохранить); в обоих модулях оставить `use`-реэкспорт порождённых имён, публичные пути `functions::`/`functions_nullable::` не меняются. Якорь: `openspec/changes/add-postgis-scalar-functions/design.md:31-39`, `openspec/changes/add-postgis-scalar-functions/specs/postgis-sql-functions/spec.md:3-24`. Проверка: `cargo check --all-features && cargo clippy --all-features -- -D warnings && cargo test --all-features --no-run` (существующие тесты компилируются без правок).
+- [x] 1.1 **Подготовка** — создать `src/function_macros.rs`: макро `geo_nul!` (флаг nullability → `T`/`Nullable<T>`, проверено зондом) и групповые макры `legacy_fns!`, принимаемые в `geo_nul!`; мигрировать в `legacy_fns!` все 22 существующие декларации из `src/functions.rs` / `src/functions_nullable.rs` (SQL-имена, арности, doc-комментарии сохранить); в обоих модулях оставить `use`-реэкспорт порождённых имён, публичные пути `functions::`/`functions_nullable::` не меняются. Якорь: `openspec/changes/add-postgis-scalar-functions/design.md:31-39`, `openspec/changes/add-postgis-scalar-functions/specs/postgis-sql-functions/spec.md:3-24`. Проверка: `cargo check --all-features && cargo clippy --all-features -- -D warnings && cargo test --all-features --no-run` (существующие тесты компилируются без правок).
 
 ## 2. Accessors + SRID
 
