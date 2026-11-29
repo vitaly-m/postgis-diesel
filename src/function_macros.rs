@@ -706,8 +706,9 @@ pub mod measures_generated_nullable {
 /// Нормативная таблица spec: `ST_IsValid` (базовая арность и арность с
 /// `flags: Integer` — отдельная Rust-функция `st_is_valid_flags` по правилу
 /// суффиксов design D2) и `ST_IsValidReason`. Аргументы — `Geometry`,
-/// возврат — `Bool`/`Text`. `sql_name` — заглушки `__stub_<SQL>` на этапе
-/// подготовки, чтобы интеграционный тест падал по поведению до реализации.
+/// возврат — `Bool`/`Text`. `sql_name` — реальные имена PostGIS (`ST_*`); на
+/// этапе 4.1 они были заглушками `__stub_<SQL>`, чтобы интеграционный тест
+/// падал по поведению до реализации.
 #[doc(hidden)]
 #[macro_export]
 macro_rules! validation_fns {
@@ -771,9 +772,7 @@ pub mod validation_generated_nullable {
 /// Возврат — `Text`, бинарные выходы — `Bytea` (читается в `Vec<u8>`).
 /// Дополнительные арности опциональных параметров — суффиксы по design D2
 /// (`_maxdd`, `_options`, `_endian`, `_encoding`, `_rel`, `_precision`,
-/// `_format`, `_maxchars` — накопительно). `sql_name` — заглушки
-/// `__stub_<SQL>` на этапе подготовки, чтобы интеграционный тест падал по
-/// поведению до реализации.
+/// `_format`, `_maxchars` — накопительно).
 #[doc(hidden)]
 #[macro_export]
 macro_rules! output_fns {
@@ -782,7 +781,7 @@ macro_rules! output_fns {
 
         diesel::define_sql_function! {
             /// Well-known text representation of the geometry.
-            #[sql_name="__stub_ST_AsText"]
+            #[sql_name="ST_AsText"]
             fn st_as_text<G: $crate::sql_types::GeoType>(
                 geom: $crate::geo_nul!($flag, G)
             ) -> $crate::geo_nul!($flag, ::diesel::sql_types::Text);
@@ -790,7 +789,7 @@ macro_rules! output_fns {
 
         diesel::define_sql_function! {
             /// Well-known text with coordinates rounded to `maxdd` decimal digits.
-            #[sql_name="__stub_ST_AsText"]
+            #[sql_name="ST_AsText"]
             fn st_as_text_maxdd<G: $crate::sql_types::GeoType>(
                 geom: $crate::geo_nul!($flag, G),
                 maxdd: $crate::geo_nul!($flag, ::diesel::sql_types::Integer)
@@ -799,7 +798,7 @@ macro_rules! output_fns {
 
         diesel::define_sql_function! {
             /// Extended well-known text (includes SRID).
-            #[sql_name="__stub_ST_AsEWKT"]
+            #[sql_name="ST_AsEWKT"]
             fn st_as_ewkt<G: $crate::sql_types::GeoType>(
                 geom: $crate::geo_nul!($flag, G)
             ) -> $crate::geo_nul!($flag, ::diesel::sql_types::Text);
@@ -807,7 +806,7 @@ macro_rules! output_fns {
 
         diesel::define_sql_function! {
             /// Extended well-known text with coordinates rounded to `maxdd` decimal digits.
-            #[sql_name="__stub_ST_AsEWKT"]
+            #[sql_name="ST_AsEWKT"]
             fn st_as_ewkt_maxdd<G: $crate::sql_types::GeoType>(
                 geom: $crate::geo_nul!($flag, G),
                 maxdd: $crate::geo_nul!($flag, ::diesel::sql_types::Integer)
@@ -816,7 +815,7 @@ macro_rules! output_fns {
 
         diesel::define_sql_function! {
             /// Well-known binary representation of the geometry.
-            #[sql_name="__stub_ST_AsBinary"]
+            #[sql_name="ST_AsBinary"]
             fn st_as_binary<G: $crate::sql_types::GeoType>(
                 geom: $crate::geo_nul!($flag, G)
             ) -> $crate::geo_nul!($flag, ::diesel::sql_types::Bytea);
@@ -824,7 +823,7 @@ macro_rules! output_fns {
 
         diesel::define_sql_function! {
             /// Well-known binary with byte order `endian` (`NDR` or `XDR`).
-            #[sql_name="__stub_ST_AsBinary"]
+            #[sql_name="ST_AsBinary"]
             fn st_as_binary_endian<G: $crate::sql_types::GeoType>(
                 geom: $crate::geo_nul!($flag, G),
                 endian: $crate::geo_nul!($flag, ::diesel::sql_types::Text)
@@ -833,7 +832,7 @@ macro_rules! output_fns {
 
         diesel::define_sql_function! {
             /// Extended well-known binary (includes SRID).
-            #[sql_name="__stub_ST_AsEWKB"]
+            #[sql_name="ST_AsEWKB"]
             fn st_as_ewkb(
                 geom: $crate::geo_nul!($flag, $crate::sql_types::Geometry)
             ) -> $crate::geo_nul!($flag, ::diesel::sql_types::Bytea);
@@ -841,7 +840,7 @@ macro_rules! output_fns {
 
         diesel::define_sql_function! {
             /// Extended well-known binary with byte order `endian` (`NDR` or `XDR`).
-            #[sql_name="__stub_ST_AsEWKB"]
+            #[sql_name="ST_AsEWKB"]
             fn st_as_ewkb_endian(
                 geom: $crate::geo_nul!($flag, $crate::sql_types::Geometry),
                 endian: $crate::geo_nul!($flag, ::diesel::sql_types::Text)
@@ -850,7 +849,7 @@ macro_rules! output_fns {
 
         diesel::define_sql_function! {
             /// Hex-encoded (E)WKB representation of the geometry.
-            #[sql_name="__stub_ST_AsHEXEWKB"]
+            #[sql_name="ST_AsHEXEWKB"]
             fn st_as_hexewkb(
                 geom: $crate::geo_nul!($flag, $crate::sql_types::Geometry)
             ) -> $crate::geo_nul!($flag, ::diesel::sql_types::Text);
@@ -858,7 +857,7 @@ macro_rules! output_fns {
 
         diesel::define_sql_function! {
             /// Hex-encoded (E)WKB with explicit `encoding` (`XDR`, `NDR`, `XDR-NDR` or `NDR-XDR`).
-            #[sql_name="__stub_ST_AsHEXEWKB"]
+            #[sql_name="ST_AsHEXEWKB"]
             fn st_as_hexewkb_encoding(
                 geom: $crate::geo_nul!($flag, $crate::sql_types::Geometry),
                 encoding: $crate::geo_nul!($flag, ::diesel::sql_types::Text)
@@ -867,7 +866,7 @@ macro_rules! output_fns {
 
         diesel::define_sql_function! {
             /// GeoJSON representation of the geometry.
-            #[sql_name="__stub_ST_AsGeoJSON"]
+            #[sql_name="ST_AsGeoJSON"]
             fn st_as_geojson<G: $crate::sql_types::GeoType>(
                 geom: $crate::geo_nul!($flag, G)
             ) -> $crate::geo_nul!($flag, ::diesel::sql_types::Text);
@@ -875,7 +874,7 @@ macro_rules! output_fns {
 
         diesel::define_sql_function! {
             /// GeoJSON with coordinates rounded to `maxdd` decimal digits.
-            #[sql_name="__stub_ST_AsGeoJSON"]
+            #[sql_name="ST_AsGeoJSON"]
             fn st_as_geojson_maxdd<G: $crate::sql_types::GeoType>(
                 geom: $crate::geo_nul!($flag, G),
                 maxdd: $crate::geo_nul!($flag, ::diesel::sql_types::Integer)
@@ -884,7 +883,7 @@ macro_rules! output_fns {
 
         diesel::define_sql_function! {
             /// GeoJSON with `maxdd` digits and `options` flags (e.g. version, bbox, CRS).
-            #[sql_name="__stub_ST_AsGeoJSON"]
+            #[sql_name="ST_AsGeoJSON"]
             fn st_as_geojson_maxdd_options<G: $crate::sql_types::GeoType>(
                 geom: $crate::geo_nul!($flag, G),
                 maxdd: $crate::geo_nul!($flag, ::diesel::sql_types::Integer),
@@ -894,7 +893,7 @@ macro_rules! output_fns {
 
         diesel::define_sql_function! {
             /// GML representation of the geometry.
-            #[sql_name="__stub_ST_AsGML"]
+            #[sql_name="ST_AsGML"]
             fn st_as_gml<G: $crate::sql_types::GeoType>(
                 geom: $crate::geo_nul!($flag, G)
             ) -> $crate::geo_nul!($flag, ::diesel::sql_types::Text);
@@ -902,7 +901,7 @@ macro_rules! output_fns {
 
         diesel::define_sql_function! {
             /// GML with coordinates rounded to `maxdd` decimal digits.
-            #[sql_name="__stub_ST_AsGML"]
+            #[sql_name="ST_AsGML"]
             fn st_as_gml_maxdd<G: $crate::sql_types::GeoType>(
                 geom: $crate::geo_nul!($flag, G),
                 maxdd: $crate::geo_nul!($flag, ::diesel::sql_types::Integer)
@@ -911,7 +910,7 @@ macro_rules! output_fns {
 
         diesel::define_sql_function! {
             /// GML with `maxdd` digits and `options` flags (GML version, etc.).
-            #[sql_name="__stub_ST_AsGML"]
+            #[sql_name="ST_AsGML"]
             fn st_as_gml_maxdd_options<G: $crate::sql_types::GeoType>(
                 geom: $crate::geo_nul!($flag, G),
                 maxdd: $crate::geo_nul!($flag, ::diesel::sql_types::Integer),
@@ -921,7 +920,7 @@ macro_rules! output_fns {
 
         diesel::define_sql_function! {
             /// KML representation of the geometry.
-            #[sql_name="__stub_ST_AsKML"]
+            #[sql_name="ST_AsKML"]
             fn st_as_kml<G: $crate::sql_types::GeoType>(
                 geom: $crate::geo_nul!($flag, G)
             ) -> $crate::geo_nul!($flag, ::diesel::sql_types::Text);
@@ -929,7 +928,7 @@ macro_rules! output_fns {
 
         diesel::define_sql_function! {
             /// KML with coordinates rounded to `maxdd` decimal digits.
-            #[sql_name="__stub_ST_AsKML"]
+            #[sql_name="ST_AsKML"]
             fn st_as_kml_maxdd<G: $crate::sql_types::GeoType>(
                 geom: $crate::geo_nul!($flag, G),
                 maxdd: $crate::geo_nul!($flag, ::diesel::sql_types::Integer)
@@ -938,7 +937,7 @@ macro_rules! output_fns {
 
         diesel::define_sql_function! {
             /// SVG representation of the geometry.
-            #[sql_name="__stub_ST_AsSVG"]
+            #[sql_name="ST_AsSVG"]
             fn st_as_svg<G: $crate::sql_types::GeoType>(
                 geom: $crate::geo_nul!($flag, G)
             ) -> $crate::geo_nul!($flag, ::diesel::sql_types::Text);
@@ -946,7 +945,7 @@ macro_rules! output_fns {
 
         diesel::define_sql_function! {
             /// SVG with relative coordinates (`rel`: 0 absolute, 1 relative).
-            #[sql_name="__stub_ST_AsSVG"]
+            #[sql_name="ST_AsSVG"]
             fn st_as_svg_rel<G: $crate::sql_types::GeoType>(
                 geom: $crate::geo_nul!($flag, G),
                 rel: $crate::geo_nul!($flag, ::diesel::sql_types::Integer)
@@ -955,7 +954,7 @@ macro_rules! output_fns {
 
         diesel::define_sql_function! {
             /// SVG with `rel` coordinates rounded to `maxdd` decimal digits.
-            #[sql_name="__stub_ST_AsSVG"]
+            #[sql_name="ST_AsSVG"]
             fn st_as_svg_rel_maxdd<G: $crate::sql_types::GeoType>(
                 geom: $crate::geo_nul!($flag, G),
                 rel: $crate::geo_nul!($flag, ::diesel::sql_types::Integer),
@@ -965,7 +964,7 @@ macro_rules! output_fns {
 
         diesel::define_sql_function! {
             /// Google-encoded polyline representation of the geometry.
-            #[sql_name="__stub_ST_AsEncodedPolyline"]
+            #[sql_name="ST_AsEncodedPolyline"]
             fn st_as_encoded_polyline(
                 geom: $crate::geo_nul!($flag, $crate::sql_types::Geometry)
             ) -> $crate::geo_nul!($flag, ::diesel::sql_types::Text);
@@ -973,7 +972,7 @@ macro_rules! output_fns {
 
         diesel::define_sql_function! {
             /// Google-encoded polyline with `precision` significant digits.
-            #[sql_name="__stub_ST_AsEncodedPolyline"]
+            #[sql_name="ST_AsEncodedPolyline"]
             fn st_as_encoded_polyline_precision(
                 geom: $crate::geo_nul!($flag, $crate::sql_types::Geometry),
                 precision: $crate::geo_nul!($flag, ::diesel::sql_types::Integer)
@@ -982,7 +981,7 @@ macro_rules! output_fns {
 
         diesel::define_sql_function! {
             /// Human-readable DMS latitude/longitude text of a point.
-            #[sql_name="__stub_ST_AsLatLonText"]
+            #[sql_name="ST_AsLatLonText"]
             fn st_as_latlon_text(
                 geom: $crate::geo_nul!($flag, $crate::sql_types::Geometry)
             ) -> $crate::geo_nul!($flag, ::diesel::sql_types::Text);
@@ -990,7 +989,7 @@ macro_rules! output_fns {
 
         diesel::define_sql_function! {
             /// DMS latitude/longitude text of a point in the given `format`.
-            #[sql_name="__stub_ST_AsLatLonText"]
+            #[sql_name="ST_AsLatLonText"]
             fn st_as_latlon_text_format(
                 geom: $crate::geo_nul!($flag, $crate::sql_types::Geometry),
                 format: $crate::geo_nul!($flag, ::diesel::sql_types::Text)
@@ -999,7 +998,7 @@ macro_rules! output_fns {
 
         diesel::define_sql_function! {
             /// Geohash string of the point (up to 12 characters).
-            #[sql_name="__stub_ST_GeoHash"]
+            #[sql_name="ST_GeoHash"]
             fn st_geohash(
                 geom: $crate::geo_nul!($flag, $crate::sql_types::Geometry)
             ) -> $crate::geo_nul!($flag, ::diesel::sql_types::Text);
@@ -1007,7 +1006,7 @@ macro_rules! output_fns {
 
         diesel::define_sql_function! {
             /// Geohash string of the point truncated to `maxchars` characters.
-            #[sql_name="__stub_ST_GeoHash"]
+            #[sql_name="ST_GeoHash"]
             fn st_geohash_maxchars(
                 geom: $crate::geo_nul!($flag, $crate::sql_types::Geometry),
                 maxchars: $crate::geo_nul!($flag, ::diesel::sql_types::Integer)

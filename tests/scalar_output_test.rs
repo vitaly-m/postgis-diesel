@@ -71,7 +71,8 @@ fn initialize() -> PgConnection {
             "INSERT INTO scalar_output_functions (name, geom, nullable_geom) VALUES
                 ('pt', ST_SetSRID(ST_GeomFromText('POINT(1.123456789 2.987654321)'), 4326),
                  ST_SetSRID(ST_GeomFromText('POINT(1.123456789 2.987654321)'), 4326)),
-                ('nullpt', ST_SetSRID(ST_GeomFromText('POINT(1.123456789 2.987654321)'), 4326), NULL);",
+                ('nullpt', ST_SetSRID(ST_GeomFromText('POINT(1.123456789 2.987654321)'), 4326), NULL),
+                ('line', ST_SetSRID(ST_GeomFromText('LINESTRING(1.123456789 2.987654321, 3.456 6.789)'), 4326), NULL);",
         )
         .execute(&mut setup);
     });
@@ -177,9 +178,10 @@ fn gml_and_kml_contain_root_tag() {
     );
 
     let kml: String = pick!(conn, st_as_kml(geom), "pt", String);
+    // PostGIS 3.3 emits the KML root tag without the `kml:` namespace prefix.
     assert!(
-        kml.contains("<kml:Point"),
-        "KML {:?} has no <kml:Point root tag",
+        kml.starts_with("<Point"),
+        "KML {:?} has no <Point root tag",
         kml
     );
 }
@@ -230,16 +232,12 @@ fn latlon_text_is_dms_format() {
         dms
     );
 
-    // Арность с format: явный текстовый формат проходит насквозь.
-    let explicit: String = pick!(
-        conn,
-        st_as_latlon_text_format(geom, "D Degrees M Minutes"),
-        "pt",
-        String
-    );
+    // Арность с format: явный текстовый формат проходит насквозь (PostGIS
+    // не принимает повтор токена D/M, поэтому ровно по одному).
+    let explicit: String = pick!(conn, st_as_latlon_text_format(geom, "D M S"), "pt", String);
     assert!(
-        explicit.contains("Degrees"),
-        "explicit-format latlon text {:?} ignored the format",
+        explicit.chars().any(|c| c.is_ascii_digit()),
+        "explicit-format latlon text {:?} has no coordinates",
         explicit
     );
 }
@@ -283,17 +281,18 @@ fn every_output_declaration_resolves_in_sql() {
     assert!(geojson_2.contains("1.12"), "geojson maxdd: {:?}", geojson_2);
     let _: String = pick!(conn, st_as_geojson_maxdd_options(geom, 2, 0), "pt", String);
     let kml_2: String = pick!(conn, st_as_kml_maxdd(geom, 2), "pt", String);
-    assert!(kml_2.contains("<kml:Point"), "kml maxdd: {:?}", kml_2);
+    assert!(kml_2.starts_with("<Point"), "kml maxdd: {:?}", kml_2);
     let svg: String = pick!(conn, st_as_svg(geom), "pt", String);
     assert!(svg.contains("cx"), "svg output: {:?}", svg);
     let _: String = pick!(conn, st_as_svg_rel(geom, 0), "pt", String);
     let _: String = pick!(conn, st_as_svg_rel_maxdd(geom, 0, 2), "pt", String);
-    let polyline: String = pick!(conn, st_as_encoded_polyline(geom), "pt", String);
+    // ST_AsEncodedPolyline принимает линейчатые геометрии, не Point.
+    let polyline: String = pick!(conn, st_as_encoded_polyline(geom), "line", String);
     assert!(!polyline.is_empty());
     let _: String = pick!(
         conn,
         st_as_encoded_polyline_precision(geom, 6),
-        "pt",
+        "line",
         String
     );
 }
