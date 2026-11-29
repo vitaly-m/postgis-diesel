@@ -17,3 +17,11 @@ pub use crate::function_macros::accessors_generated_strict::{
     st_is_ring, st_is_simple, st_m, st_ndims, st_npoints, st_nrings, st_num_geometries,
     st_num_interior_ring, st_num_interior_rings, st_num_points, st_srid, st_z, st_zmflag,
 };
+
+pub use crate::function_macros::measures_generated_strict::{
+    st_3d_distance, st_3d_length, st_3d_max_distance, st_3d_perimeter, st_angle, st_angle_3pts,
+    st_angle_4pts, st_area, st_azimuth, st_distance, st_distance_sphere, st_distance_spheroid,
+    st_frechet_distance, st_frechet_distance_densify, st_hausdorff_distance,
+    st_hausdorff_distance_densify, st_length, st_length_2d, st_length_spheroid, st_max_distance,
+    st_minimum_clearance, st_perimeter, st_perimeter_2d,
+};
