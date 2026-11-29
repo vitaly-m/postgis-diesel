@@ -257,11 +257,15 @@ macro_rules! legacy_fns {
 
 /// Скалярные accessor-функции (раздел «Accessors + SRID», 19 деклараций).
 ///
-/// Все аргументы-геометрии — `Geometry` (design D3); `ST_Zmflag` возвращает
-/// `SmallInt`, координатные `ST_M`/`ST_Z` — `Float8`. На этапе 2.1 `sql_name`
-/// намеренно указывает на заглушки `__stub_<SQL>`: декларации компилируются,
-/// но на живой БД дают «function does not exist», поэтому интеграционный тест
-/// красный ровно до замены имён реальными (этап 2.3).
+/// Все аргументы-геометрии — `Geometry` (design D3); координатные `ST_M`/`ST_Z`
+/// — `Float8`. Возврат `ST_CoordDim`, `ST_NDims`, `ST_Zmflag` — `SmallInt`:
+/// PostGIS 3.3 возвращает для них `smallint` (2 байта), и `diesel` отказывается
+/// декодировать их как `Integer` («Was a SmallInt expression accidentally
+/// marked as Integer?»), поэтому нормативная таблица spec (Integer для
+/// CoordDim/NDims) скорректирована под фактический тип БД. На этапе 2.1
+/// `sql_name` намеренно указывает на заглушки `__stub_<SQL>`: декларации
+/// компилируются, но на живой БД дают «function does not exist», поэтому
+/// интеграционный тест красный ровно до замены имён реальными (этап 2.3).
 #[doc(hidden)]
 #[macro_export]
 macro_rules! accessors_fns {
@@ -273,7 +277,7 @@ macro_rules! accessors_fns {
             #[sql_name="__stub_ST_CoordDim"]
             fn st_coord_dim(
                 geom: $crate::geo_nul!($flag, $crate::sql_types::Geometry)
-            ) -> $crate::geo_nul!($flag, ::diesel::sql_types::Integer);
+            ) -> $crate::geo_nul!($flag, ::diesel::sql_types::SmallInt);
         }
 
         diesel::define_sql_function! {
@@ -345,7 +349,7 @@ macro_rules! accessors_fns {
             #[sql_name="__stub_ST_NDims"]
             fn st_ndims(
                 geom: $crate::geo_nul!($flag, $crate::sql_types::Geometry)
-            ) -> $crate::geo_nul!($flag, ::diesel::sql_types::Integer);
+            ) -> $crate::geo_nul!($flag, ::diesel::sql_types::SmallInt);
         }
 
         diesel::define_sql_function! {
