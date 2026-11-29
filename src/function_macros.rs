@@ -460,8 +460,9 @@ pub mod accessors_generated_nullable {
 /// `ST_Distance`, `ST_Azimuth` (design D3); остальные аргументы — `Geometry`
 /// (PostGIS 3.3 принимает для них только geometry), возврат — `Float8`.
 /// Аргументы не-геометрия (`spheroid: Text`, `densify_frac: Float8`) сохраняют
-/// свой nullability. `sql_name` на этапе 3.1 — заглушки `__stub_<SQL>`, чтобы
-/// интеграционный тест падал по поведению до реализации.
+/// свой nullability. `sql_name` — реальные имена PostGIS (`ST_*`); на этапе 3.1
+/// они были заглушками `__stub_<SQL>`, чтобы интеграционный тест падал по
+/// поведению до реализации.
 #[doc(hidden)]
 #[macro_export]
 macro_rules! measures_fns {
@@ -470,7 +471,7 @@ macro_rules! measures_fns {
 
         diesel::define_sql_function! {
             /// Angle between two lines (radians, oriented clockwise from line1 to line2).
-            #[sql_name="__stub_ST_Angle"]
+            #[sql_name="ST_Angle"]
             fn st_angle(
                 line1: $crate::geo_nul!($flag, $crate::sql_types::Geometry),
                 line2: $crate::geo_nul!($flag, $crate::sql_types::Geometry)
@@ -479,7 +480,7 @@ macro_rules! measures_fns {
 
         diesel::define_sql_function! {
             /// Angle at the second of three points (radians).
-            #[sql_name="__stub_ST_Angle"]
+            #[sql_name="ST_Angle"]
             fn st_angle_3pts(
                 pt1: $crate::geo_nul!($flag, $crate::sql_types::Geometry),
                 pt2: $crate::geo_nul!($flag, $crate::sql_types::Geometry),
@@ -489,7 +490,7 @@ macro_rules! measures_fns {
 
         diesel::define_sql_function! {
             /// Angle between two lines defined by four points (radians).
-            #[sql_name="__stub_ST_Angle"]
+            #[sql_name="ST_Angle"]
             fn st_angle_4pts(
                 pt1: $crate::geo_nul!($flag, $crate::sql_types::Geometry),
                 pt2: $crate::geo_nul!($flag, $crate::sql_types::Geometry),
@@ -500,7 +501,7 @@ macro_rules! measures_fns {
 
         diesel::define_sql_function! {
             /// Area of a polygonal geometry/geography.
-            #[sql_name="__stub_ST_Area"]
+            #[sql_name="ST_Area"]
             fn st_area<G: $crate::sql_types::GeoType>(
                 geom: $crate::geo_nul!($flag, G)
             ) -> $crate::geo_nul!($flag, ::diesel::sql_types::Float8);
@@ -508,7 +509,7 @@ macro_rules! measures_fns {
 
         diesel::define_sql_function! {
             /// Azimuth from origin to target (radians, clockwise from north).
-            #[sql_name="__stub_ST_Azimuth"]
+            #[sql_name="ST_Azimuth"]
             fn st_azimuth<G: $crate::sql_types::GeoType>(
                 origin: $crate::geo_nul!($flag, G),
                 target: $crate::geo_nul!($flag, G)
@@ -517,7 +518,7 @@ macro_rules! measures_fns {
 
         diesel::define_sql_function! {
             /// 2D distance between two geometries/geographies.
-            #[sql_name="__stub_ST_Distance"]
+            #[sql_name="ST_Distance"]
             fn st_distance<G: $crate::sql_types::GeoType>(
                 left: $crate::geo_nul!($flag, G),
                 right: $crate::geo_nul!($flag, G)
@@ -526,7 +527,7 @@ macro_rules! measures_fns {
 
         diesel::define_sql_function! {
             /// Spherical distance treating coordinates as lon/lat on a sphere (meters).
-            #[sql_name="__stub_ST_DistanceSphere"]
+            #[sql_name="ST_DistanceSphere"]
             fn st_distance_sphere(
                 left: $crate::geo_nul!($flag, $crate::sql_types::Geometry),
                 right: $crate::geo_nul!($flag, $crate::sql_types::Geometry)
@@ -539,7 +540,7 @@ macro_rules! measures_fns {
             /// Note: PostGIS 3.3 не имеет неявного каста `text -> spheroid`,
             /// поэтому bind-параметр типа `Text` не резолвится; spheroid
             /// передаётся SQL-литералом (см. Risks в design.md).
-            #[sql_name="__stub_ST_DistanceSpheroid"]
+            #[sql_name="ST_DistanceSpheroid"]
             fn st_distance_spheroid(
                 left: $crate::geo_nul!($flag, $crate::sql_types::Geometry),
                 right: $crate::geo_nul!($flag, $crate::sql_types::Geometry),
@@ -549,7 +550,7 @@ macro_rules! measures_fns {
 
         diesel::define_sql_function! {
             /// Discrete Fréchet distance between two geometries.
-            #[sql_name="__stub_ST_FrechetDistance"]
+            #[sql_name="ST_FrechetDistance"]
             fn st_frechet_distance(
                 left: $crate::geo_nul!($flag, $crate::sql_types::Geometry),
                 right: $crate::geo_nul!($flag, $crate::sql_types::Geometry)
@@ -558,7 +559,7 @@ macro_rules! measures_fns {
 
         diesel::define_sql_function! {
             /// Discrete Fréchet distance with densification fraction.
-            #[sql_name="__stub_ST_FrechetDistance"]
+            #[sql_name="ST_FrechetDistance"]
             fn st_frechet_distance_densify(
                 left: $crate::geo_nul!($flag, $crate::sql_types::Geometry),
                 right: $crate::geo_nul!($flag, $crate::sql_types::Geometry),
@@ -568,7 +569,7 @@ macro_rules! measures_fns {
 
         diesel::define_sql_function! {
             /// Hausdorff distance between two geometries.
-            #[sql_name="__stub_ST_HausdorffDistance"]
+            #[sql_name="ST_HausdorffDistance"]
             fn st_hausdorff_distance(
                 left: $crate::geo_nul!($flag, $crate::sql_types::Geometry),
                 right: $crate::geo_nul!($flag, $crate::sql_types::Geometry)
@@ -577,7 +578,7 @@ macro_rules! measures_fns {
 
         diesel::define_sql_function! {
             /// Hausdorff distance with densification fraction.
-            #[sql_name="__stub_ST_HausdorffDistance"]
+            #[sql_name="ST_HausdorffDistance"]
             fn st_hausdorff_distance_densify(
                 left: $crate::geo_nul!($flag, $crate::sql_types::Geometry),
                 right: $crate::geo_nul!($flag, $crate::sql_types::Geometry),
@@ -587,7 +588,7 @@ macro_rules! measures_fns {
 
         diesel::define_sql_function! {
             /// 2D length of a linear geometry/geography.
-            #[sql_name="__stub_ST_Length"]
+            #[sql_name="ST_Length"]
             fn st_length<G: $crate::sql_types::GeoType>(
                 geom: $crate::geo_nul!($flag, G)
             ) -> $crate::geo_nul!($flag, ::diesel::sql_types::Float8);
@@ -595,7 +596,7 @@ macro_rules! measures_fns {
 
         diesel::define_sql_function! {
             /// 2D length of a linear geometry (explicit 2D form).
-            #[sql_name="__stub_ST_Length2D"]
+            #[sql_name="ST_Length2D"]
             fn st_length_2d(
                 geom: $crate::geo_nul!($flag, $crate::sql_types::Geometry)
             ) -> $crate::geo_nul!($flag, ::diesel::sql_types::Float8);
@@ -607,7 +608,7 @@ macro_rules! measures_fns {
             /// Note: PostGIS 3.3 не имеет неявного каста `text -> spheroid`,
             /// поэтому bind-параметр типа `Text` не резолвится; spheroid
             /// передаётся SQL-литералом (см. Risks в design.md).
-            #[sql_name="__stub_ST_LengthSpheroid"]
+            #[sql_name="ST_LengthSpheroid"]
             fn st_length_spheroid(
                 geom: $crate::geo_nul!($flag, $crate::sql_types::Geometry),
                 spheroid: ::diesel::sql_types::Text
@@ -616,7 +617,7 @@ macro_rules! measures_fns {
 
         diesel::define_sql_function! {
             /// Maximum 2D distance between two geometries.
-            #[sql_name="__stub_ST_MaxDistance"]
+            #[sql_name="ST_MaxDistance"]
             fn st_max_distance(
                 left: $crate::geo_nul!($flag, $crate::sql_types::Geometry),
                 right: $crate::geo_nul!($flag, $crate::sql_types::Geometry)
@@ -625,7 +626,7 @@ macro_rules! measures_fns {
 
         diesel::define_sql_function! {
             /// Minimum clearance of a geometry.
-            #[sql_name="__stub_ST_MinimumClearance"]
+            #[sql_name="ST_MinimumClearance"]
             fn st_minimum_clearance(
                 geom: $crate::geo_nul!($flag, $crate::sql_types::Geometry)
             ) -> $crate::geo_nul!($flag, ::diesel::sql_types::Float8);
@@ -633,7 +634,7 @@ macro_rules! measures_fns {
 
         diesel::define_sql_function! {
             /// Perimeter of a polygonal geometry/geography.
-            #[sql_name="__stub_ST_Perimeter"]
+            #[sql_name="ST_Perimeter"]
             fn st_perimeter<G: $crate::sql_types::GeoType>(
                 geom: $crate::geo_nul!($flag, G)
             ) -> $crate::geo_nul!($flag, ::diesel::sql_types::Float8);
@@ -641,7 +642,7 @@ macro_rules! measures_fns {
 
         diesel::define_sql_function! {
             /// 2D perimeter of a polygonal geometry.
-            #[sql_name="__stub_ST_Perimeter2D"]
+            #[sql_name="ST_Perimeter2D"]
             fn st_perimeter_2d(
                 geom: $crate::geo_nul!($flag, $crate::sql_types::Geometry)
             ) -> $crate::geo_nul!($flag, ::diesel::sql_types::Float8);
@@ -649,7 +650,7 @@ macro_rules! measures_fns {
 
         diesel::define_sql_function! {
             /// True 3D distance between two geometries.
-            #[sql_name="__stub_ST_3DDistance"]
+            #[sql_name="ST_3DDistance"]
             fn st_3d_distance(
                 left: $crate::geo_nul!($flag, $crate::sql_types::Geometry),
                 right: $crate::geo_nul!($flag, $crate::sql_types::Geometry)
@@ -658,7 +659,7 @@ macro_rules! measures_fns {
 
         diesel::define_sql_function! {
             /// True 3D length of a linear geometry.
-            #[sql_name="__stub_ST_3DLength"]
+            #[sql_name="ST_3DLength"]
             fn st_3d_length(
                 geom: $crate::geo_nul!($flag, $crate::sql_types::Geometry)
             ) -> $crate::geo_nul!($flag, ::diesel::sql_types::Float8);
@@ -666,7 +667,7 @@ macro_rules! measures_fns {
 
         diesel::define_sql_function! {
             /// True 3D perimeter of a polygonal geometry.
-            #[sql_name="__stub_ST_3DPerimeter"]
+            #[sql_name="ST_3DPerimeter"]
             fn st_3d_perimeter(
                 geom: $crate::geo_nul!($flag, $crate::sql_types::Geometry)
             ) -> $crate::geo_nul!($flag, ::diesel::sql_types::Float8);
@@ -674,7 +675,7 @@ macro_rules! measures_fns {
 
         diesel::define_sql_function! {
             /// Maximum 3D distance between two geometries.
-            #[sql_name="__stub_ST_3DMaxDistance"]
+            #[sql_name="ST_3DMaxDistance"]
             fn st_3d_max_distance(
                 left: $crate::geo_nul!($flag, $crate::sql_types::Geometry),
                 right: $crate::geo_nul!($flag, $crate::sql_types::Geometry)
