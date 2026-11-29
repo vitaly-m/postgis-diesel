@@ -93,8 +93,8 @@ The repository SHALL provide a bench `alloc_dhat` (`harness = false`, plain main
 
 #### Scenario: Report produced
 
-- **WHEN** `cargo run --release --features __bench_internals --bench alloc_dhat` runs
-- **THEN** the process exits 0 and a `dhat-*.json` file exists in the working directory
+- **WHEN** `cargo bench --features __bench_internals --bench alloc_dhat --no-run` builds the binary and the printed `target/release/deps/alloc_dhat-*` executable is run from a scratch directory
+- **THEN** the process exits 0 and a `dhat-*.json` file exists in the process's working directory
 
 ### Requirement: Documented profiling workflows
 

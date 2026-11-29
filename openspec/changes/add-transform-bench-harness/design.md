@@ -50,7 +50,7 @@ Coordinates are arithmetic ((x_i, y_i) = (i, 2i)); EWKB fixtures are produced wi
 
 ### D6. Profiling workflows documented, not scripted
 
-README commands: criterion quick runs, budget tests, `cargo run --release --features __bench_internals --bench alloc_dhat`, and `CARGO_PROFILE_RELEASE_DEBUG=1 cargo flamegraph --features __bench_internals --bench ewkb_transform -- --profile-time 10` (samply noted as alternative). `perf`, `cargo-flamegraph`, `samply` are prerequisites, not part of the change (tool `cargo-flamegraph` = crate `flamegraph`, installed via `cargo install flamegraph`, invoked as `cargo flamegraph`); the dhat viewer requires no install (see D4).
+README commands: criterion quick runs, budget tests, the two-step dhat run (`cargo bench --features __bench_internals --bench alloc_dhat --no-run`, then launching the printed `target/release/deps/alloc_dhat-*` binary from a scratch directory so the `dhat-*.json` lands in the process's cwd), and `CARGO_PROFILE_RELEASE_DEBUG=1 cargo flamegraph --features __bench_internals --bench ewkb_transform -- --profile-time 10` (samply noted as alternative). `perf`, `cargo-flamegraph`, `samply` are prerequisites, not part of the change (tool `cargo-flamegraph` = crate `flamegraph`, installed via `cargo install flamegraph`, invoked as `cargo flamegraph`); the dhat viewer requires no install (see D4).
 
 ## Hypotheses to verify (measured by this change, verdicts land in bench-report.md)
 

@@ -16,7 +16,7 @@ not modified.
 | Toolchain | rustc 1.99.1 (58cf8f9c3 2026-10-13), cargo 1.99.1 (5f94df478 2026-08-27) |
 | CPU governor | `performance` |
 | Criterion | 0.5.1, run with the **`--quick` flag (100 samples) — numbers are indicative**, not a release-grade baseline; deeper runs use the same commands without `--quick` |
-| dhat | 0.3.3, `alloc_dhat` workload: LineString/Polygon/MultiPolygon EWKB read + write-fresh at n = 1 000, 1 000 iterations |
+| dhat | 0.3.3, `alloc_dhat` workload: LineString/Polygon/MultiPolygon EWKB read + write-fresh at n = 1 000, 1 000 iterations; run two-step: `cargo bench --features __bench_internals --bench alloc_dhat --no-run`, then the printed `target/release/deps/alloc_dhat-*` binary launched from a scratch directory (JSON lands in the process's cwd) |
 | Database | none — the SQLite bench uses an in-memory (`:memory:`) rusqlite connection; no engine access was required |
 
 Measurement state machine actually exercised, in order: `build(benches) →
