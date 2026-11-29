@@ -16,7 +16,7 @@
 
 - [x] 3.1 **Подготовка** — макро `measures_fns!`: 24 декларации таблицы (арности `st_angle`/`_3pts`/`_4pts`, `_densify` у Frechet/Hausdorff, `G: GeoType` где указано), `sql_name` — заглушки. Якорь: `openspec/changes/add-postgis-scalar-functions/specs/postgis-sql-functions/spec.md:62-106`, `openspec/changes/add-postgis-scalar-functions/design.md:43-45`. Проверка: `cargo check --all-features`.
 - [x] 3.2 **Тест** — `tests/scalar_measures_test.rs`: сценарии spec (площадь/периметр квадрата, 2D vs 3D длина, `st_distance_sphere` ≈111195 м ±1 %, `st_length_spheroid`/`st_distance_spheroid` с WKT `SPHEROID["WGS 84",6378137,298.257223563]`, azimuth, hausdorff/frechet на фиксированных линиях, `st_minimum_clearance`); nullable-проверка `st_area` → `None`. Якорь: `openspec/changes/add-postgis-scalar-functions/specs/postgis-sql-functions/spec.md:95-106`, `openspec/changes/add-postgis-scalar-functions/design.md:52-59`. Проверка: `cargo test --all-features --test scalar_measures_test` → FAIL.
-- [ ] 3.3 **Реализация** — реальные SQL-имена; если spheroid-параметр как bind `Text` не резолвится на 3.3 — применить fallback из Risks (SQL-литерал) и зафиксировать это в описании MR. Якорь: `openspec/changes/add-postgis-scalar-functions/design.md:52-59`. Проверка: `cargo test --all-features --test scalar_measures_test` → PASS.
+- [x] 3.3 **Реализация** — реальные SQL-имена; если spheroid-параметр как bind `Text` не резолвится на 3.3 — применить fallback из Risks (SQL-литерал) и зафиксировать это в описании MR. Якорь: `openspec/changes/add-postgis-scalar-functions/design.md:52-59`. Проверка: `cargo test --all-features --test scalar_measures_test` → PASS.
 
 ## 4. Validation
 
