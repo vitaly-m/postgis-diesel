@@ -31,4 +31,4 @@ Anchors are `path:lines` from the repository root (the change worktree), readabl
 
 ## 7. Change verification
 
-- [ ] 7.1 **Verification** — full static run from the worktree root: `cargo fmt --check && cargo clippy --all-features -- -D warnings && cargo test --all-features --no-run && cargo test --features __bench_internals,serde_geojson --test alloc_budget_test -- --test-threads=1` and `mise x node@22.21.1 -- openspec validate add-transform-bench-harness --strict`. Check: exit 0 for all commands; DB-backed integration tests are run by the lead.
+- [x] 7.1 **Verification** — full static run from the worktree root: `cargo fmt --check && cargo clippy --all-features -- -D warnings && cargo test --all-features --no-run && cargo test --features __bench_internals,serde_geojson --test alloc_budget_test -- --test-threads=1` and `mise x node@22.21.1 -- openspec validate add-transform-bench-harness --strict`. Check: exit 0 for all commands; DB-backed integration tests are run by the lead.
