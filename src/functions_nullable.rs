@@ -29,3 +29,12 @@ pub use crate::function_macros::measures_generated_nullable::{
 pub use crate::function_macros::validation_generated_nullable::{
     st_is_valid, st_is_valid_flags, st_is_valid_reason,
 };
+
+pub use crate::function_macros::output_generated_nullable::{
+    st_as_binary, st_as_binary_endian, st_as_encoded_polyline, st_as_encoded_polyline_precision,
+    st_as_ewkb, st_as_ewkb_endian, st_as_ewkt, st_as_ewkt_maxdd, st_as_geojson,
+    st_as_geojson_maxdd, st_as_geojson_maxdd_options, st_as_gml, st_as_gml_maxdd,
+    st_as_gml_maxdd_options, st_as_hexewkb, st_as_hexewkb_encoding, st_as_kml, st_as_kml_maxdd,
+    st_as_latlon_text, st_as_latlon_text_format, st_as_svg, st_as_svg_rel, st_as_svg_rel_maxdd,
+    st_as_text, st_as_text_maxdd, st_geohash, st_geohash_maxchars,
+};
