@@ -37,7 +37,7 @@ fn establish_connection() -> PgConnection {
 static INIT: Once = Once::new();
 
 fn initialize() -> PgConnection {
-    let mut connection = establish_connection();
+    let connection = establish_connection();
     INIT.call_once(|| {
         let mut setup = establish_connection();
         let _ = diesel::sql_query("CREATE EXTENSION IF NOT EXISTS postgis;")
@@ -136,21 +136,21 @@ fn accessors_boolean_predicates() {
     let mut conn = initialize();
 
     // ST_IsClosed: closed linestring -> true, open -> false, point -> true.
-    assert_eq!(pick!(conn, st_is_closed(scalar_accessor_functions::geom), "line_closed", bool), true);
-    assert_eq!(pick!(conn, st_is_closed(scalar_accessor_functions::geom), "line", bool), false);
-    assert_eq!(pick!(conn, st_is_closed(scalar_accessor_functions::geom), "point2d", bool), true);
+    assert!(pick!(conn, st_is_closed(scalar_accessor_functions::geom), "line_closed", bool));
+    assert!(!pick!(conn, st_is_closed(scalar_accessor_functions::geom), "line", bool));
+    assert!(pick!(conn, st_is_closed(scalar_accessor_functions::geom), "point2d", bool));
 
-    assert_eq!(pick!(conn, st_is_collection(scalar_accessor_functions::geom), "mpoint", bool), true);
-    assert_eq!(pick!(conn, st_is_collection(scalar_accessor_functions::geom), "point2d", bool), false);
+    assert!(pick!(conn, st_is_collection(scalar_accessor_functions::geom), "mpoint", bool));
+    assert!(!pick!(conn, st_is_collection(scalar_accessor_functions::geom), "point2d", bool));
 
-    assert_eq!(pick!(conn, st_is_empty(scalar_accessor_functions::geom), "point2d", bool), false);
+    assert!(!pick!(conn, st_is_empty(scalar_accessor_functions::geom), "point2d", bool));
 
     // ST_IsRing is selected only on LINESTRING rows (PostGIS raises otherwise).
-    assert_eq!(pick!(conn, st_is_ring(scalar_accessor_functions::geom), "line_closed", bool), true);
-    assert_eq!(pick!(conn, st_is_ring(scalar_accessor_functions::geom), "line", bool), false);
+    assert!(pick!(conn, st_is_ring(scalar_accessor_functions::geom), "line_closed", bool));
+    assert!(!pick!(conn, st_is_ring(scalar_accessor_functions::geom), "line", bool));
 
-    assert_eq!(pick!(conn, st_is_simple(scalar_accessor_functions::geom), "point2d", bool), true);
-    assert_eq!(pick!(conn, st_is_simple(scalar_accessor_functions::geom), "poly", bool), true);
+    assert!(pick!(conn, st_is_simple(scalar_accessor_functions::geom), "point2d", bool));
+    assert!(pick!(conn, st_is_simple(scalar_accessor_functions::geom), "poly", bool));
 }
 
 #[test]
