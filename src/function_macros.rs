@@ -716,16 +716,18 @@ macro_rules! validation_fns {
 
         diesel::define_sql_function! {
             /// Whether the geometry is valid.
-            #[sql_name="__stub_ST_IsValid"]
+            #[sql_name="ST_IsValid"]
             fn st_is_valid(
                 geom: $crate::geo_nul!($flag, $crate::sql_types::Geometry)
             ) -> $crate::geo_nul!($flag, ::diesel::sql_types::Bool);
         }
 
         diesel::define_sql_function! {
-            /// Whether the geometry is valid, with flags controlling the checks
-            /// (`ST_IsValidFlags`; flag values per PostGIS docs).
-            #[sql_name="__stub_ST_IsValid"]
+            /// Whether the geometry is valid, with flags controlling the checks.
+            /// PostGIS exposes the flag arity as `ST_IsValid(geom, flags)`
+            /// (the standalone `ST_IsValidFlags` SQL name does not exist);
+            /// the Rust suffix `_flags` follows design D2.
+            #[sql_name="ST_IsValid"]
             fn st_is_valid_flags(
                 geom: $crate::geo_nul!($flag, $crate::sql_types::Geometry),
                 flags: $crate::geo_nul!($flag, ::diesel::sql_types::Integer)
@@ -734,7 +736,7 @@ macro_rules! validation_fns {
 
         diesel::define_sql_function! {
             /// Reason string for an invalid geometry (empty/no-op message when valid).
-            #[sql_name="__stub_ST_IsValidReason"]
+            #[sql_name="ST_IsValidReason"]
             fn st_is_valid_reason(
                 geom: $crate::geo_nul!($flag, $crate::sql_types::Geometry)
             ) -> $crate::geo_nul!($flag, ::diesel::sql_types::Text);

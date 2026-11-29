@@ -10,9 +10,9 @@ use diesel::Connection;
 use diesel::{QueryDsl, RunQueryDsl};
 use dotenvy::dotenv;
 
+use crate::diesel::ExpressionMethods;
 use postgis_diesel::functions::*;
 use postgis_diesel::functions_nullable;
-use crate::diesel::ExpressionMethods;
 
 table! {
     use postgis_diesel::sql_types::*;

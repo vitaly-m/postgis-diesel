@@ -22,7 +22,7 @@
 
 - [x] 4.1 **Подготовка** — макро `validation_fns!`: `st_is_valid`, `st_is_valid_flags`, `st_is_valid_reason`, `sql_name` — заглушки. Якорь: `openspec/changes/add-postgis-scalar-functions/specs/postgis-sql-functions/spec.md:107-127`. Проверка: `cargo check --all-features`.
 - [x] 4.2 **Тест** — `tests/scalar_validation_test.rs`: бабочка `POLYGON((0 0, 2 2, 0 2, 2 0, 0 0))` → `st_is_valid` false, `st_is_valid_reason` содержит `Self-intersection`; корректный полигон → true; nullable-проверка. Якорь: `openspec/changes/add-postgis-scalar-functions/specs/postgis-sql-functions/spec.md:120-127`. Проверка: `cargo test --all-features --test scalar_validation_test` → FAIL.
-- [ ] 4.3 **Реализация** — реальные SQL-имена. Проверка: `cargo test --all-features --test scalar_validation_test` → PASS.
+- [x] 4.3 **Реализация** — реальные SQL-имена. Проверка: `cargo test --all-features --test scalar_validation_test` → PASS.
 
 ## 5. Output
 
