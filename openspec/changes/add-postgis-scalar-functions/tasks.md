@@ -37,4 +37,4 @@
 
 ## 7. Проверка change
 
-- [ ] 7.1 **Проверка** — полный прогон статики: `cargo fmt --check && cargo clippy --all-features -- -D warnings && cargo test --all-features --no-run` и `mise x node@22.21.1 -- openspec validate add-postgis-scalar-functions --strict` (из корня worktree). Проверка: exit 0 всех команд; интеграционные тесты с БД прогоняет ведущий.
+- [x] 7.1 **Проверка** — полный прогон статики: `cargo fmt --check && cargo clippy --all-features -- -D warnings && cargo test --all-features --no-run` и `mise x node@22.21.1 -- openspec validate add-postgis-scalar-functions --strict` (из корня worktree). Проверка: exit 0 всех команд; интеграционные тесты с БД прогоняет ведущий.
