@@ -32,7 +32,7 @@
 
 ## 6. Контракт и документация
 
-- [ ] 6.1 **Контракт** — манифест публичных имён: скриптом сверить, что каждое Rust-имя из таблиц spec присутствует ровно по одному разу в таблицах `src/function_macros.rs` и суммарно деклараций 22+73; ни одно имя не пересекается со старыми 22. Якорь: `openspec/changes/add-postgis-scalar-functions/specs/postgis-sql-functions/spec.md:177-183`. Проверка: скрипт сверки (положить рядом с change, `scripts/check_api_manifest.sh`) завершается с кодом 0 и пустым выводом различий.
+- [x] 6.1 **Контракт** — манифест публичных имён: скриптом сверить, что каждое Rust-имя из таблиц spec присутствует ровно по одному разу в таблицах `src/function_macros.rs` и суммарно деклараций 22+73; ни одно имя не пересекается со старыми 22. Якорь: `openspec/changes/add-postgis-scalar-functions/specs/postgis-sql-functions/spec.md:177-183`. Проверка: скрипт сверки (положить рядом с change, `scripts/check_api_manifest.sh`) завершается с кодом 0 и пустым выводом различий.
 - [ ] 6.2 **Документация** — README: раздел «Supported functions» по группам (ссылки на руководство PostGIS 3.4), примечание `st_frechet_distance* — PostGIS ≥ 3.2`, общая минимальная версия PostGIS ≥ 3.0; doc-комментарии групповых макров. Якорь: `openspec/changes/add-postgis-scalar-functions/design.md:49-51`, `openspec/changes/add-postgis-scalar-functions/specs/postgis-sql-functions/spec.md:184-189`. Проверка: `cargo doc --all-features --no-deps` без предупреждений broken-link.
 
 ## 7. Проверка change
