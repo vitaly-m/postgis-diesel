@@ -255,6 +255,173 @@ macro_rules! legacy_fns {
     };
 }
 
+/// Скалярные accessor-функции (раздел «Accessors + SRID», 19 деклараций).
+///
+/// Все аргументы-геометрии — `Geometry` (design D3); `ST_Zmflag` возвращает
+/// `SmallInt`, координатные `ST_M`/`ST_Z` — `Float8`. На этапе 2.1 `sql_name`
+/// намеренно указывает на заглушки `__stub_<SQL>`: декларации компилируются,
+/// но на живой БД дают «function does not exist», поэтому интеграционный тест
+/// красный ровно до замены имён реальными (этап 2.3).
+#[doc(hidden)]
+#[macro_export]
+macro_rules! accessors_fns {
+    ($flag:tt) => {
+        //Accessors + SRID**************************************************************************
+
+        diesel::define_sql_function! {
+            /// Return the coordinate dimension of a geometry (2, 3 or 4).
+            #[sql_name="__stub_ST_CoordDim"]
+            fn st_coord_dim(
+                geom: $crate::geo_nul!($flag, $crate::sql_types::Geometry)
+            ) -> $crate::geo_nul!($flag, ::diesel::sql_types::Integer);
+        }
+
+        diesel::define_sql_function! {
+            /// Return the topological dimension of a geometry (point=0, line=1, polygon=2).
+            #[sql_name="__stub_ST_Dimension"]
+            fn st_dimension(
+                geom: $crate::geo_nul!($flag, $crate::sql_types::Geometry)
+            ) -> $crate::geo_nul!($flag, ::diesel::sql_types::Integer);
+        }
+
+        diesel::define_sql_function! {
+            /// Return the geometry's type, such as ST_Point or ST_Polygon.
+            #[sql_name="__stub_ST_GeometryType"]
+            fn st_geometry_type(
+                geom: $crate::geo_nul!($flag, $crate::sql_types::Geometry)
+            ) -> $crate::geo_nul!($flag, ::diesel::sql_types::Text);
+        }
+
+        diesel::define_sql_function! {
+            /// Return true if a LineString's start and end points are coincident (a Point returns true).
+            #[sql_name="__stub_ST_IsClosed"]
+            fn st_is_closed(
+                geom: $crate::geo_nul!($flag, $crate::sql_types::Geometry)
+            ) -> $crate::geo_nul!($flag, ::diesel::sql_types::Bool);
+        }
+
+        diesel::define_sql_function! {
+            /// Return true if the geometry is a collection of some kind.
+            #[sql_name="__stub_ST_IsCollection"]
+            fn st_is_collection(
+                geom: $crate::geo_nul!($flag, $crate::sql_types::Geometry)
+            ) -> $crate::geo_nul!($flag, ::diesel::sql_types::Bool);
+        }
+
+        diesel::define_sql_function! {
+            /// Return true if this geometry contains no elements.
+            #[sql_name="__stub_ST_IsEmpty"]
+            fn st_is_empty(
+                geom: $crate::geo_nul!($flag, $crate::sql_types::Geometry)
+            ) -> $crate::geo_nul!($flag, ::diesel::sql_types::Bool);
+        }
+
+        diesel::define_sql_function! {
+            /// Return true if a LineString is closed and simple (linear features only).
+            #[sql_name="__stub_ST_IsRing"]
+            fn st_is_ring(
+                geom: $crate::geo_nul!($flag, $crate::sql_types::Geometry)
+            ) -> $crate::geo_nul!($flag, ::diesel::sql_types::Bool);
+        }
+
+        diesel::define_sql_function! {
+            /// Return true if the geometry has no anomalous geometric points, such as self-intersection.
+            #[sql_name="__stub_ST_IsSimple"]
+            fn st_is_simple(
+                geom: $crate::geo_nul!($flag, $crate::sql_types::Geometry)
+            ) -> $crate::geo_nul!($flag, ::diesel::sql_types::Bool);
+        }
+
+        diesel::define_sql_function! {
+            /// Return the M coordinate of a point, or NULL if not available.
+            #[sql_name="__stub_ST_M"]
+            fn st_m(
+                geom: $crate::geo_nul!($flag, $crate::sql_types::Geometry)
+            ) -> $crate::geo_nul!($flag, ::diesel::sql_types::Float8);
+        }
+
+        diesel::define_sql_function! {
+            /// Return the coordinate dimension of the geometry taking into account M (2, 3 or 4).
+            #[sql_name="__stub_ST_NDims"]
+            fn st_ndims(
+                geom: $crate::geo_nul!($flag, $crate::sql_types::Geometry)
+            ) -> $crate::geo_nul!($flag, ::diesel::sql_types::Integer);
+        }
+
+        diesel::define_sql_function! {
+            /// Return the number of points (vertices) in a geometry.
+            #[sql_name="__stub_ST_NPoints"]
+            fn st_npoints(
+                geom: $crate::geo_nul!($flag, $crate::sql_types::Geometry)
+            ) -> $crate::geo_nul!($flag, ::diesel::sql_types::Integer);
+        }
+
+        diesel::define_sql_function! {
+            /// Return the number of rings in a polygonal geometry.
+            #[sql_name="__stub_ST_NRings"]
+            fn st_nrings(
+                geom: $crate::geo_nul!($flag, $crate::sql_types::Geometry)
+            ) -> $crate::geo_nul!($flag, ::diesel::sql_types::Integer);
+        }
+
+        diesel::define_sql_function! {
+            /// Return the number of geometries in a collection (1 for a non-collection).
+            #[sql_name="__stub_ST_NumGeometries"]
+            fn st_num_geometries(
+                geom: $crate::geo_nul!($flag, $crate::sql_types::Geometry)
+            ) -> $crate::geo_nul!($flag, ::diesel::sql_types::Integer);
+        }
+
+        diesel::define_sql_function! {
+            /// Return the number of interior rings in a polygonal geometry.
+            #[sql_name="__stub_ST_NumInteriorRing"]
+            fn st_num_interior_ring(
+                geom: $crate::geo_nul!($flag, $crate::sql_types::Geometry)
+            ) -> $crate::geo_nul!($flag, ::diesel::sql_types::Integer);
+        }
+
+        diesel::define_sql_function! {
+            /// Return the number of interior rings in a polygonal geometry (alias of ST_NumInteriorRing).
+            #[sql_name="__stub_ST_NumInteriorRings"]
+            fn st_num_interior_rings(
+                geom: $crate::geo_nul!($flag, $crate::sql_types::Geometry)
+            ) -> $crate::geo_nul!($flag, ::diesel::sql_types::Integer);
+        }
+
+        diesel::define_sql_function! {
+            /// Return the number of points in a LINESTRING (NULL for non-linear inputs).
+            #[sql_name="__stub_ST_NumPoints"]
+            fn st_num_points(
+                geom: $crate::geo_nul!($flag, $crate::sql_types::Geometry)
+            ) -> $crate::geo_nul!($flag, ::diesel::sql_types::Integer);
+        }
+
+        diesel::define_sql_function! {
+            /// Return the value of the spatial reference identifier (SRID) for a geometry.
+            #[sql_name="__stub_ST_SRID"]
+            fn st_srid(
+                geom: $crate::geo_nul!($flag, $crate::sql_types::Geometry)
+            ) -> $crate::geo_nul!($flag, ::diesel::sql_types::Integer);
+        }
+
+        diesel::define_sql_function! {
+            /// Return the Z coordinate of a point, or NULL if not available.
+            #[sql_name="__stub_ST_Z"]
+            fn st_z(
+                geom: $crate::geo_nul!($flag, $crate::sql_types::Geometry)
+            ) -> $crate::geo_nul!($flag, ::diesel::sql_types::Float8);
+        }
+
+        diesel::define_sql_function! {
+            /// Return the ZM coordinate flag (0=XY, 1=XYM, 2=XYZ, 3=XYZM).
+            #[sql_name="__stub_ST_Zmflag"]
+            fn st_zmflag(
+                geom: $crate::geo_nul!($flag, $crate::sql_types::Geometry)
+            ) -> $crate::geo_nul!($flag, ::diesel::sql_types::SmallInt);
+        }
+    };
+}
+
 /// Порождённые NOT NULL-декларации legacy-функций (реэкспортятся из `functions`).
 #[doc(hidden)]
 pub mod legacy_generated_strict {
@@ -265,4 +432,16 @@ pub mod legacy_generated_strict {
 #[doc(hidden)]
 pub mod legacy_generated_nullable {
     crate::legacy_fns!(yes);
+}
+
+/// Порождённые NOT NULL-декларации скалярных accessors (реэкспортятся из `functions`).
+#[doc(hidden)]
+pub mod accessors_generated_strict {
+    crate::accessors_fns!(no);
+}
+
+/// Порождённые nullable-декларации скалярных accessors (реэкспортятся из `functions_nullable`).
+#[doc(hidden)]
+pub mod accessors_generated_nullable {
+    crate::accessors_fns!(yes);
 }

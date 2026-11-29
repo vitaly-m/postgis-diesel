@@ -8,7 +8,7 @@
 
 ## 2. Accessors + SRID
 
-- [ ] 2.1 **Подготовка** — групповое макро `accessors_fns!` со всеми 19 декларациями таблицы (18 accessors + `st_srid`), типы аргументов/возврата по таблице, `sql_name` — заглушки `__stub_<sql>`; подключить к обеим сборкам `geo_nul!`. Якорь: `openspec/changes/add-postgis-scalar-functions/specs/postgis-sql-functions/spec.md:25-61`, `openspec/changes/add-postgis-scalar-functions/design.md:43-45`. Проверка: `cargo check --all-features`.
+- [x] 2.1 **Подготовка** — групповое макро `accessors_fns!` со всеми 19 декларациями таблицы (18 accessors + `st_srid`), типы аргументов/возврата по таблице, `sql_name` — заглушки `__stub_<sql>`; подключить к обеим сборкам `geo_nul!`. Якорь: `openspec/changes/add-postgis-scalar-functions/specs/postgis-sql-functions/spec.md:25-61`, `openspec/changes/add-postgis-scalar-functions/design.md:43-45`. Проверка: `cargo check --all-features`.
 - [ ] 2.2 **Тест** — `tests/scalar_accessors_test.rs` (`#![cfg(feature = "postgres")]`, фикстура-таблица по образцу `tests/geom_accessors_functions_test.rs`: точка 2D/3D/M, линия, полигон, NULL-колонка): все 19 функций на NOT NULL-модуле со значениями из сценариев; `functions_nullable::st_ndims` на NULL → `None`. Якорь: `openspec/changes/add-postgis-scalar-functions/specs/postgis-sql-functions/spec.md:54-61`, `openspec/changes/add-postgis-scalar-functions/design.md:46-48`. Проверка: `docker compose up -d && cargo test --all-features --test scalar_accessors_test` → FAIL (`__stub_... does not exist`).
 - [ ] 2.3 **Реализация** — заменить `__stub_*` на реальные SQL-имена таблицы. Проверка: `cargo test --all-features --test scalar_accessors_test` → PASS.
 
