@@ -13,7 +13,7 @@ Anchors are `path:lines` from the repository root (the change worktree), readabl
 
 ## 3. GeoJSON bench
 
-- [ ] 3.1 **Implementation** — `benches/geojson_transform.rs`: criterion groups `serialize/<geom>/<n>` (`serde_json::to_string`) and `deserialize/<geom>/<n>` (`serde_json::from_str` pre-parsed fixture) for Point (fixed), LineString, MultiPoint, Polygon, MultiPolygon at n ∈ {10, 1 000} reusing `benches/common` fixtures. Anchor: `openspec/changes/add-transform-bench-harness/specs/transform-benchmarking/spec.md:46-53`, `openspec/changes/add-transform-bench-harness/design.md:47-49`. Check: `cargo bench --features serde_geojson --bench geojson_transform -- --quick` exit 0.
+- [x] 3.1 **Implementation** — `benches/geojson_transform.rs`: criterion groups `serialize/<geom>/<n>` (`serde_json::to_string`) and `deserialize/<geom>/<n>` (`serde_json::from_str` pre-parsed fixture) for Point (fixed), LineString, MultiPoint, Polygon, MultiPolygon at n ∈ {10, 1 000} reusing `benches/common` fixtures. Anchor: `openspec/changes/add-transform-bench-harness/specs/transform-benchmarking/spec.md:46-53`, `openspec/changes/add-transform-bench-harness/design.md:47-49`. Check: `cargo bench --features serde_geojson --bench geojson_transform -- --quick` exit 0.
 
 ## 4. SQLite round-trip bench
 
