@@ -127,7 +127,7 @@ fn area_and_perimeter_square() {
     let mut conn = initialize();
     use scalar_measure_functions::geom;
 
-    // Spec scenario "Площадь и периметр квадрата": 4.0 / 8.0.
+    // Spec scenario "Area and perimeter of a square": 4.0 / 8.0.
     assert_close(pick!(conn, st_area(geom), "square", f64), 4.0, 1e-9);
     assert_close(pick!(conn, st_perimeter(geom), "square", f64), 8.0, 1e-9);
     assert_close(pick!(conn, st_perimeter_2d(geom), "square", f64), 8.0, 1e-9);
@@ -138,7 +138,7 @@ fn length_2d_vs_3d() {
     let mut conn = initialize();
     use scalar_measure_functions::geom;
 
-    // Spec scenario "3D-длина отрезка с Z". Note: the spec quotes st_length == 4.0
+    // Spec scenario "3D length of a Z line". Note: the spec quotes st_length == 4.0
     // for `LINESTRING Z (0 0 0, 0 0 4)`, but ST_Length is the 2D measure and
     // PostGIS 3.3 returns 0.0 there (the XY projection is the degenerate point
     // (0,0) -> (0,0)). Corrected to the actual DB behaviour, as with the
@@ -183,7 +183,7 @@ fn distance_sphere_and_spheroid() {
     let mut conn = initialize();
     use scalar_measure_functions::{geom, geom_b};
 
-    // Spec scenario "Сферическое расстояние": (0 0) -> (0 1) on SRID 4326 is
+    // Spec scenario "Spherical distance": (0 0) -> (0 1) on SRID 4326 is
     // ~111195 m within 1 % (actual PostGIS 3.3: 111195.07973463).
     let sphere = pick!(conn, st_distance_sphere(geom, geom_b), "sph", f64);
     assert_close((sphere - 111195.0) / 111195.0, 0.0, 0.01);

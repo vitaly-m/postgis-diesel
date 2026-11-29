@@ -1,15 +1,16 @@
 #![cfg(feature = "diesel")]
-//! Макро-генератор деклараций SQL-функций с двойной nullability (design D1).
+//! Macro generator of SQL function declarations with dual nullability (design D1).
 //!
-//! Единый источник декларации для обеих версий модулей:
-//! `geo_nul!($flag, T)` оборачивает тип в `Nullable<T>` по флагу `yes|no`,
-//! групповые макросы (`legacy_fns!` и будущие `scalar_*_fns!`) разворачиваются
-//! в блоки `diesel::define_sql_function!` (по одному на декларацию —
-//! proc-macro diesel 2.4 парсит одну `fn` за вызов) и вызываются дважды —
-//! с `no` для `functions` и с `yes` для `functions_nullable`. Типы в
-//! развёртке — полные пути, иначе они не резолвятся в модуле-потребителе.
+//! A single declaration source for both module flavours:
+//! `geo_nul!($flag, T)` wraps a type in `Nullable<T>` driven by the `yes|no`
+//! flag; the group macros (`legacy_fns!`, `accessors_fns!`, `measures_fns!`,
+//! `validation_fns!`, `output_fns!`) expand into `diesel::define_sql_function!`
+//! blocks (one per declaration — the diesel proc-macro parses a single `fn`
+//! per invocation) and are called twice — with `no` for `functions` and `yes`
+//! for `functions_nullable`. Types in the expansion use full paths, otherwise
+//! they do not resolve in the consuming module.
 
-/// Оборачивает тип в `Nullable<T>` по флагу nullability (`yes|no`).
+/// Wraps a type in `Nullable<T>` driven by the nullability flag (`yes|no`).
 #[doc(hidden)]
 #[macro_export]
 macro_rules! geo_nul {
@@ -21,11 +22,11 @@ macro_rules! geo_nul {
     };
 }
 
-/// Существующие 24 декларации topological/coordinate функций (legacy API).
-/// SQL-имена, арности и doc-комментарии — единый источник для обеих
-/// nullability-версий. Скалярные параметры у `st_buffer`, `st_segmentize`
-/// и `st_subdivide` намеренно НЕ оборачиваются в `Nullable` — как в
-/// исходном API до миграции.
+/// The existing 24 topological/coordinate function declarations (legacy API).
+/// SQL names, arities and doc comments — a single source for both
+/// nullability flavours. Scalar parameters of `st_buffer`, `st_segmentize`
+/// and `st_subdivide` are deliberately NOT wrapped in `Nullable` — as in
+/// the original pre-migration API.
 #[doc(hidden)]
 #[macro_export]
 macro_rules! legacy_fns {
@@ -255,16 +256,16 @@ macro_rules! legacy_fns {
     };
 }
 
-/// Скалярные accessor-функции (раздел «Accessors + SRID», 19 деклараций).
+/// Scalar accessor functions ("Accessors + SRID" section, 19 declarations).
 ///
-/// Все аргументы-геометрии — `Geometry` (design D3); координатные `ST_M`/`ST_Z`
-/// — `Float8`. Возврат `ST_CoordDim`, `ST_NDims`, `ST_Zmflag` — `SmallInt`:
-/// PostGIS 3.3 возвращает для них `smallint` (2 байта), и `diesel` отказывается
-/// декодировать их как `Integer` («Was a SmallInt expression accidentally
-/// marked as Integer?»), поэтому нормативная таблица spec (Integer для
-/// CoordDim/NDims) скорректирована под фактический тип БД. `sql_name` —
-/// реальные имена PostGIS (`ST_*`); на этапе 2.1 они были заглушками
-/// `__stub_<SQL>`, чтобы интеграционный тест падал по поведению до реализации.
+/// All geometry arguments are `Geometry` (design D3); coordinate `ST_M`/`ST_Z`
+/// are `Float8`. `ST_CoordDim`, `ST_NDims`, `ST_Zmflag` return `SmallInt`:
+/// PostGIS 3.3 returns `smallint` for them (2 bytes) and `diesel` refuses to
+/// decode them as `Integer` ("Was a SmallInt expression accidentally
+/// marked as Integer?"), so the normative spec table (Integer for
+/// CoordDim/NDims) was corrected to the actual database type. `sql_name` —
+/// real PostGIS names (`ST_*`); at step 2.1 they were `__stub_<SQL>`
+/// placeholders so the integration test failed on behavior before implementation.
 #[doc(hidden)]
 #[macro_export]
 macro_rules! accessors_fns {
@@ -425,44 +426,44 @@ macro_rules! accessors_fns {
     };
 }
 
-/// Порождённые NOT NULL-декларации legacy-функций (реэкспортятся из `functions`).
+/// Generated NOT NULL legacy function declarations (re-exported from `functions`).
 #[doc(hidden)]
 pub mod legacy_generated_strict {
     crate::legacy_fns!(no);
 }
 
-/// Порождённые nullable-декларации legacy-функций (реэкспортятся из `functions_nullable`).
+/// Generated nullable legacy function declarations (re-exported from `functions_nullable`).
 #[doc(hidden)]
 pub mod legacy_generated_nullable {
     crate::legacy_fns!(yes);
 }
 
-/// Порождённые NOT NULL-декларации скалярных accessors (реэкспортятся из `functions`).
+/// Generated NOT NULL scalar accessor declarations (re-exported from `functions`).
 #[doc(hidden)]
 pub mod accessors_generated_strict {
     crate::accessors_fns!(no);
 }
 
-/// Порождённые nullable-декларации скалярных accessors (реэкспортятся из `functions_nullable`).
+/// Generated nullable scalar accessor declarations (re-exported from `functions_nullable`).
 #[doc(hidden)]
 pub mod accessors_generated_nullable {
     crate::accessors_fns!(yes);
 }
 
 // ---------------------------------------------------------------------------
-// Замерные функции раздела «Measurement» (19 SQL-имён / 23 декларации
-// таблицы specs/postgis-sql-functions/spec.md:71-93).
+// Measurement functions of the "Measurement" section (19 SQL names / 23 table
+// declarations in specs/postgis-sql-functions/spec.md:71-93).
 // ---------------------------------------------------------------------------
 
-/// Скалярные замерные функции (раздел «Measurement», 23 декларации / 19 SQL-имён).
+/// Scalar measurement functions ("Measurement" section, 23 declarations / 19 SQL names).
 ///
-/// Обобщённые через `G: GeoType` — `ST_Area`, `ST_Length`, `ST_Perimeter`,
-/// `ST_Distance`, `ST_Azimuth` (design D3); остальные аргументы — `Geometry`
-/// (PostGIS 3.3 принимает для них только geometry), возврат — `Float8`.
-/// Аргументы не-геометрия (`spheroid: Text`, `densify_frac: Float8`) сохраняют
-/// свой nullability. `sql_name` — реальные имена PostGIS (`ST_*`); на этапе 3.1
-/// они были заглушками `__stub_<SQL>`, чтобы интеграционный тест падал по
-/// поведению до реализации.
+/// Generic over `G: GeoType` — `ST_Area`, `ST_Length`, `ST_Perimeter`,
+/// `ST_Distance`, `ST_Azimuth` (design D3); the remaining arguments are
+/// `Geometry` (PostGIS 3.3 accepts geometry only for them), return `Float8`.
+/// Non-geometry arguments (`spheroid: Text`, `densify_frac: Float8`) keep
+/// their own nullability. `sql_name` — real PostGIS names (`ST_*`); at step
+/// 3.1 they were `__stub_<SQL>` placeholders so the integration test failed
+/// on behavior before implementation.
 #[doc(hidden)]
 #[macro_export]
 macro_rules! measures_fns {
@@ -537,9 +538,9 @@ macro_rules! measures_fns {
         diesel::define_sql_function! {
             /// Spheroidal distance between two lon/lat geometries (meters).
             ///
-            /// Note: PostGIS 3.3 не имеет неявного каста `text -> spheroid`,
-            /// поэтому bind-параметр типа `Text` не резолвится; spheroid
-            /// передаётся SQL-литералом (см. Risks в design.md).
+            /// Note: PostGIS 3.3 has no implicit `text -> spheroid` cast, so a
+            /// bind parameter of type `Text` does not resolve; pass the spheroid
+            /// as a SQL literal (see Risks in design.md).
             #[sql_name="ST_DistanceSpheroid"]
             fn st_distance_spheroid(
                 left: $crate::geo_nul!($flag, $crate::sql_types::Geometry),
@@ -605,9 +606,9 @@ macro_rules! measures_fns {
         diesel::define_sql_function! {
             /// Spheroidal length of a lon/lat linear geometry (meters).
             ///
-            /// Note: PostGIS 3.3 не имеет неявного каста `text -> spheroid`,
-            /// поэтому bind-параметр типа `Text` не резолвится; spheroid
-            /// передаётся SQL-литералом (см. Risks в design.md).
+            /// Note: PostGIS 3.3 has no implicit `text -> spheroid` cast, so a
+            /// bind parameter of type `Text` does not resolve; pass the spheroid
+            /// as a SQL literal (see Risks in design.md).
             #[sql_name="ST_LengthSpheroid"]
             fn st_length_spheroid(
                 geom: $crate::geo_nul!($flag, $crate::sql_types::Geometry),
@@ -684,31 +685,31 @@ macro_rules! measures_fns {
     };
 }
 
-/// Порождённые NOT NULL-декларации замерных функций (реэкспортятся из `functions`).
+/// Generated NOT NULL measurement declarations (re-exported from `functions`).
 #[doc(hidden)]
 pub mod measures_generated_strict {
     crate::measures_fns!(no);
 }
 
-/// Порождённые nullable-декларации замерных функций (реэкспортятся из `functions_nullable`).
+/// Generated nullable measurement declarations (re-exported from `functions_nullable`).
 #[doc(hidden)]
 pub mod measures_generated_nullable {
     crate::measures_fns!(yes);
 }
 
 // ---------------------------------------------------------------------------
-// Валидационные функции раздела «Validation» (2 SQL-имени / 3 декларации
-// таблицы specs/postgis-sql-functions/spec.md:107-127).
+// Validation functions of the "Validation" section (2 SQL names / 3 table
+// declarations in specs/postgis-sql-functions/spec.md:107-126).
 // ---------------------------------------------------------------------------
 
-/// Скалярные валидационные функции (раздел «Validation», 3 декларации / 2 SQL-имени).
+/// Scalar validation functions ("Validation" section, 3 declarations / 2 SQL names).
 ///
-/// Нормативная таблица spec: `ST_IsValid` (базовая арность и арность с
-/// `flags: Integer` — отдельная Rust-функция `st_is_valid_flags` по правилу
-/// суффиксов design D2) и `ST_IsValidReason`. Аргументы — `Geometry`,
-/// возврат — `Bool`/`Text`. `sql_name` — реальные имена PostGIS (`ST_*`); на
-/// этапе 4.1 они были заглушками `__stub_<SQL>`, чтобы интеграционный тест
-/// падал по поведению до реализации.
+/// Normative spec table: `ST_IsValid` (base arity and the `flags: Integer`
+/// arity as a separate Rust function `st_is_valid_flags` per the design D2
+/// suffix rule) and `ST_IsValidReason`. Arguments — `Geometry`,
+/// return — `Bool`/`Text`. `sql_name` — real PostGIS names (`ST_*`); at step
+/// 4.1 they were `__stub_<SQL>` placeholders so the integration test failed
+/// on behavior before implementation.
 #[doc(hidden)]
 #[macro_export]
 macro_rules! validation_fns {
@@ -745,34 +746,34 @@ macro_rules! validation_fns {
     };
 }
 
-/// Порождённые NOT NULL-декларации валидационных функций (реэкспортятся из `functions`).
+/// Generated NOT NULL validation declarations (re-exported from `functions`).
 #[doc(hidden)]
 pub mod validation_generated_strict {
     crate::validation_fns!(no);
 }
 
-/// Порождённые nullable-декларации валидационных функций (реэкспортятся из `functions_nullable`).
+/// Generated nullable validation declarations (re-exported from `functions_nullable`).
 #[doc(hidden)]
 pub mod validation_generated_nullable {
     crate::validation_fns!(yes);
 }
 
-// Функции вывода раздела «Output» (12 SQL-имён / 27 деклараций таблицы
-// specs/postgis-sql-functions/spec.md:128-163).
+// Output functions of the "Output" section (12 SQL names / 27 table
+// declarations in specs/postgis-sql-functions/spec.md:128-163).
 // ---------------------------------------------------------------------------
 
-/// Скалярные функции вывода (раздел «Output», 27 деклараций / 12 SQL-имён).
+/// Scalar output functions ("Output" section, 27 declarations / 12 SQL names).
 ///
-/// Нормативная таблица spec: `ST_AsText`, `ST_AsEWKT`, `ST_AsBinary`,
+/// Normative spec table: `ST_AsText`, `ST_AsEWKT`, `ST_AsBinary`,
 /// `ST_AsEWKB`, `ST_AsHEXEWKB`, `ST_AsGeoJSON`, `ST_AsGML`, `ST_AsKML`,
 /// `ST_AsSVG`, `ST_AsEncodedPolyline`, `ST_AsLatLonText`, `ST_GeoHash`.
-/// Базовый аргумент — `G: GeoType` (geometry/geography) для
-/// `ST_AsText/EWKT/Binary/GeoJSON/GML/KML/SVG`, только `Geometry` для
-/// `ST_AsEWKB/HEXEWKB/EncodedPolyline/LatLonText` и `ST_GeoHash` (design D3).
-/// Возврат — `Text`, бинарные выходы — `Bytea` (читается в `Vec<u8>`).
-/// Дополнительные арности опциональных параметров — суффиксы по design D2
+/// Base argument — `G: GeoType` (geometry/geography) for
+/// `ST_AsText/EWKT/Binary/GeoJSON/GML/KML/SVG`, `Geometry` only for
+/// `ST_AsEWKB/HEXEWKB/EncodedPolyline/LatLonText` and `ST_GeoHash` (design D3).
+/// Return — `Text`; binary outputs — `Bytea` (read into `Vec<u8>`).
+/// Extra arities of optional parameters — suffixes per design D2
 /// (`_maxdd`, `_options`, `_endian`, `_encoding`, `_rel`, `_precision`,
-/// `_format`, `_maxchars` — накопительно).
+/// `_format`, `_maxchars` — cumulative).
 #[doc(hidden)]
 #[macro_export]
 macro_rules! output_fns {
@@ -1015,13 +1016,13 @@ macro_rules! output_fns {
     };
 }
 
-/// Порождённые NOT NULL-декларации функций вывода (реэкспортятся из `functions`).
+/// Generated NOT NULL output declarations (re-exported from `functions`).
 #[doc(hidden)]
 pub mod output_generated_strict {
     crate::output_fns!(no);
 }
 
-/// Порождённые nullable-декларации функций вывода (реэкспортятся из `functions_nullable`).
+/// Generated nullable output declarations (re-exported from `functions_nullable`).
 #[doc(hidden)]
 pub mod output_generated_nullable {
     crate::output_fns!(yes);

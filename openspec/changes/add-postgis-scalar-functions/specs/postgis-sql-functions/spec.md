@@ -1,35 +1,35 @@
 ## ADDED Requirements
 
-### Requirement: Генератор деклараций с двойной nullability
-Библиотека SHALL порождать декларации SQL-функций из одного `macro_rules!`-генератора (файл `src/function_macros.rs`), собирающего модуль `postgis_diesel::functions` с типом возврата `T`, а модуль `postgis_diesel::functions_nullable` — с `Nullable<T>`; арность, SQL-имена и порядок аргументов в обоих модулях обязано задаёт одна таблица генератора. Эталон сигнатур — руководство PostGIS 3.4; в дельта-таблицах `G` = `<G: GeoType>`, `geom` = `Geometry`, типы — из `diesel::sql_types`.
+### Requirement: Dual-nullability declaration generator
+The library SHALL generate SQL function declarations from a single `macro_rules!` generator (`src/function_macros.rs`): `postgis_diesel::functions` returns `T`, `postgis_diesel::functions_nullable` returns `Nullable<T>`; arity, SQL names and argument order are defined by one shared generator table. Reference: the PostGIS 3.4 manual; in the delta tables `G` = `<G: GeoType>`, `geom` = `Geometry`, types are from `diesel::sql_types`.
 
-#### Scenario: Одна таблица — два модуля
-- **WHEN** в таблицу генератора добавлена функция `st_foo(geom) -> Integer`
-- **THEN** компилируются и `functions::st_foo(...)` с типом результата `Integer`, и `functions_nullable::st_foo(...)` с типом `Nullable<Integer>`
+#### Scenario: One table — two modules
+- **WHEN** function `st_foo(geom) -> Integer` is added to the generator table
+- **THEN** both `functions::st_foo(...)` with result type `Integer` and `functions_nullable::st_foo(...)` with result type `Nullable<Integer>` compile
 
-#### Scenario: NULL на входе nullable-модуля
-- **WHEN** `functions_nullable::st_area` вызвана на колонке со значением SQL NULL и выполнена `.load::<Option<f64>>()`
-- **THEN** возвращается `None` без ошибки
+#### Scenario: NULL input on the nullable module
+- **WHEN** `functions_nullable::st_area` is called on a column holding SQL NULL and loaded via `.load::<Option<f64>>()`
+- **THEN** the result is `None` without an error
 
-### Requirement: Сохранение существующего публичного API
-Весь существующий публичный API — 24 Rust-декларации, соответствующие 22 различным SQL-именам PostGIS (перечислены в сценарии; `st_relate`, `st_relate_check` и `st_relate_bnr` — три арности одного SQL-имени `ST_Relate`) — SHALL остаться под теми же путями `functions::` / `functions_nullable::`, с теми же сигнатурами и SQL-именами после миграции в генератор.
+### Requirement: Existing public API preserved
+All existing public API — 24 Rust declarations corresponding to 22 distinct PostGIS SQL names (listed in the scenario; `st_relate`, `st_relate_check` and `st_relate_bnr` are three arities of the single SQL name `ST_Relate`) — SHALL remain under the same `functions::` / `functions_nullable::` paths, with the same signatures and SQL names, after the migration into the generator.
 
-#### Scenario: Перечень сохраняемых функций
-- **WHEN** change применён
-- **THEN** под обоими модулями доступны с прежними сигнатурами: `st_3d_intersects`, `st_buffer`, `st_contains`, `st_contains_properly`, `st_covered_by`, `st_covers`, `st_crosses`, `st_disjoint`, `st_d_within`, `st_equals`, `st_intersects`, `st_line_crossing_direction`, `st_ordering_equals`, `st_overlaps`, `st_relate`, `st_relate_check`, `st_relate_bnr`, `st_relate_match`, `st_segmentize`, `st_subdivide`, `st_touches`, `st_within`, `st_x`, `st_y`
+#### Scenario: List of preserved functions
+- **WHEN** the change is applied
+- **THEN** the following remain available under both modules with unchanged signatures: `st_3d_intersects`, `st_buffer`, `st_contains`, `st_contains_properly`, `st_covered_by`, `st_covers`, `st_crosses`, `st_disjoint`, `st_d_within`, `st_equals`, `st_intersects`, `st_line_crossing_direction`, `st_ordering_equals`, `st_overlaps`, `st_relate`, `st_relate_check`, `st_relate_bnr`, `st_relate_match`, `st_segmentize`, `st_subdivide`, `st_touches`, `st_within`, `st_x`, `st_y`
 
-#### Scenario: Сборка существующих интеграционных тестов без правок
-- **WHEN** применён генератор и выполняется `cargo test --all-features --no-run`
-- **THEN** все существующие тестовые файлы компилируются без изменений
+#### Scenario: Existing integration tests build unmodified
+- **WHEN** the generator is applied and `cargo test --all-features --no-run` is executed
+- **THEN** every existing test file compiles without modifications
 
-### Requirement: Скалярные accessors геометрий
-Библиотека SHALL предоставлять 19 скалярных функций accessors/SRS по нормативной таблице сценария, в обоих модулях nullability.
+### Requirement: Scalar geometry accessors
+The library SHALL provide 19 scalar accessor/SRS functions per the normative table in the scenario below, in both nullability modules.
 
-#### Scenario: Нормативная таблица accessors
-- **WHEN** собираются модули `functions` и `functions_nullable`
-- **THEN** доступны ровно эти декларации:
+#### Scenario: Normative accessors table
+- **WHEN** modules `functions` and `functions_nullable` are built
+- **THEN** exactly these declarations are available:
 
-| SQL | Rust | Аргументы | Возврат |
+| SQL | Rust | Arguments | Returns |
 |---|---|---|---|
 | ST_CoordDim | st_coord_dim | geom | SmallInt |
 | ST_Dimension | st_dimension | geom | Integer |
@@ -51,22 +51,22 @@
 | ST_Z | st_z | geom | Float8 |
 | ST_Zmflag | st_zmflag | geom | SmallInt |
 
-#### Scenario: Измерения точечной 3D-геометрии
-- **WHEN** для `POINT Z (1 2 3)` выбрать `st_z`, `st_ndims`, `st_zmflag`
-- **THEN** получаем `3.0`, `3`, `2` соответственно
+#### Scenario: Measurements on a 3D point
+- **WHEN** `st_z`, `st_ndims`, `st_zmflag` are selected for `POINT Z (1 2 3)`
+- **THEN** the results are `3.0`, `3`, `2` respectively
 
-#### Scenario: Тип геометрии как текст
-- **WHEN** для `POLYGON` выбрать `st_geometry_type`
-- **THEN** возвращается строка `ST_Polygon`
+#### Scenario: Geometry type as text
+- **WHEN** `st_geometry_type` is selected for a `POLYGON`
+- **THEN** the result is the string `ST_Polygon`
 
-### Requirement: Функции измерений
-Библиотека SHALL предоставлять 23 декларации измерительных функций (19 SQL-имён) по нормативной таблице сценария, в обоих модулях nullability.
+### Requirement: Measurement functions
+The library SHALL provide 23 measurement declarations (19 SQL names) per the normative table in the scenario below, in both nullability modules.
 
-#### Scenario: Нормативная таблица измерений
-- **WHEN** собираются модули `functions` и `functions_nullable`
-- **THEN** доступны ровно эти декларации:
+#### Scenario: Normative measurements table
+- **WHEN** modules `functions` and `functions_nullable` are built
+- **THEN** exactly these declarations are available:
 
-| SQL | Rust | Аргументы | Возврат |
+| SQL | Rust | Arguments | Returns |
 |---|---|---|---|
 | ST_Angle | st_angle | line1: geom, line2: geom | Float8 |
 | ST_Angle | st_angle_3pts | p1: geom, p2: geom, p3: geom | Float8 |
@@ -92,47 +92,47 @@
 | ST_3DPerimeter | st_3d_perimeter | geom | Float8 |
 | ST_3DMaxDistance | st_3d_max_distance | left: geom, right: geom | Float8 |
 
-#### Scenario: Площадь и периметр квадрата
-- **WHEN** для `POLYGON((0 0, 2 0, 2 2, 0 2, 0 0))` выбрать `st_area` и `st_perimeter`
-- **THEN** получаем `4.0` и `8.0`
+#### Scenario: Area and perimeter of a square
+- **WHEN** `st_area` and `st_perimeter` are selected for `POLYGON((0 0, 2 0, 2 2, 0 2, 0 0))`
+- **THEN** the results are `4.0` and `8.0`
 
-#### Scenario: 3D-длина отрезка с Z
-- **WHEN** для `LINESTRING Z (0 0 0, 0 0 4)` выбрать `st_length` и `st_3d_length`
-- **THEN** получаем `4.0` и `4.0`, а для `LINESTRING Z (3 4 0, 3 4 12)` — `0.0` (2D-проекция) и `12.0` (3D) соответственно
+#### Scenario: 3D length of a Z line
+- **WHEN** `st_length` and `st_3d_length` are selected for `LINESTRING Z (0 0 0, 0 0 4)`
+- **THEN** the results are `4.0` and `4.0`, and for `LINESTRING Z (3 4 0, 3 4 12)` — `0.0` (2D projection) and `12.0` (3D) respectively
 
-#### Scenario: Сферическое расстояние
-- **WHEN** `st_distance_sphere` между `(0 0)` и `(0 1)` (SRID 4326)
-- **THEN** результат ≈ 111195 м (допуск 1 %)
+#### Scenario: Spherical distance
+- **WHEN** `st_distance_sphere` is computed between `(0 0)` and `(0 1)` (SRID 4326)
+- **THEN** the result is ≈ 111195 m (1 % tolerance)
 
-### Requirement: Валидация геометрий
-Библиотека SHALL предоставлять функции валидации по нормативной таблице сценария, в обоих модулях nullability.
+### Requirement: Geometry validation
+The library SHALL provide the validation functions of the normative table in the scenario below, in both nullability modules.
 
-#### Scenario: Нормативная таблица валидации
-- **WHEN** собираются модули `functions` и `functions_nullable`
-- **THEN** доступны ровно эти декларации:
+#### Scenario: Normative validation table
+- **WHEN** modules `functions` and `functions_nullable` are built
+- **THEN** exactly these declarations are available:
 
-| SQL | Rust | Аргументы | Возврат |
+| SQL | Rust | Arguments | Returns |
 |---|---|---|---|
 | ST_IsValid | st_is_valid | geom | Bool |
 | ST_IsValid | st_is_valid_flags | geom, flags: Integer | Bool |
 | ST_IsValidReason | st_is_valid_reason | geom | Text |
 
-#### Scenario: Некорректная бабочка
-- **WHEN** для `POLYGON((0 0, 2 2, 0 2, 2 0, 0 0))` выбрать `st_is_valid`
-- **THEN** получаем `false`
+#### Scenario: Invalid bowtie polygon
+- **WHEN** `st_is_valid` is selected for `POLYGON((0 0, 2 2, 0 2, 2 0, 0 0))`
+- **THEN** the result is `false`
 
-#### Scenario: Причина некорректности
-- **WHEN** для той же геометрии выбрать `st_is_valid_reason`
-- **THEN** возвращается строка, содержащая `Self-intersection`
+#### Scenario: Invalidity reason
+- **WHEN** `st_is_valid_reason` is selected for the same geometry
+- **THEN** the result is a string containing `Self-intersection`
 
-### Requirement: Вывод геометрий в текстовые/бинарные форматы
-Библиотека SHALL предоставлять 27 деклараций вывода (12 SQL-имён) по нормативной таблице сценария, в обоих модулях nullability. Общий объём change — 52 SQL-функции PostGIS, 72 Rust-декларации (19 accessors/SRS + 23 measures + 3 validation + 27 output).
+### Requirement: Geometry output formats
+The library SHALL provide 27 output declarations (12 SQL names) per the normative table in the scenario below, in both nullability modules. The overall change scope — 52 PostGIS SQL functions, 72 Rust declarations (19 accessors/SRS + 23 measures + 3 validation + 27 output).
 
-#### Scenario: Нормативная таблица вывода
-- **WHEN** собираются модули `functions` и `functions_nullable`
-- **THEN** доступны ровно эти декларации:
+#### Scenario: Normative output table
+- **WHEN** modules `functions` and `functions_nullable` are built
+- **THEN** exactly these declarations are available:
 
-| SQL | Rust | Аргументы | Возврат |
+| SQL | Rust | Arguments | Returns |
 |---|---|---|---|
 | ST_AsText | st_as_text | G | Text |
 | ST_AsText | st_as_text_maxdd | G, maxdd: Integer | Text |
@@ -162,28 +162,28 @@
 | ST_GeoHash | st_geohash | geom | Text |
 | ST_GeoHash | st_geohash_maxchars | geom, maxchars: Integer | Text |
 
-#### Scenario: WKT с ограничением знаков
-- **WHEN** для `POINT(1.123456789 2.987654321)` выбрать `st_as_text_maxdd(g, 2)`
-- **THEN** возвращается `POINT(1.12 2.99)`
+#### Scenario: WKT with digit limit
+- **WHEN** `st_as_text_maxdd(g, 2)` is selected for `POINT(1.123456789 2.987654321)`
+- **THEN** the result is `POINT(1.12 2.99)`
 
-#### Scenario: GeoJSON корректен
-- **WHEN** для `POINT(1 2)` выбрать `st_as_geojson`
-- **THEN** возвращается строка, парсящаяся как GeoJSON с `"type":"Point"`
+#### Scenario: Valid GeoJSON
+- **WHEN** `st_as_geojson` is selected for `POINT(1 2)`
+- **THEN** the result parses as GeoJSON containing `"type":"Point"`
 
-#### Scenario: Бинарные форматы
-- **WHEN** для `POINT(1 2)` выбрать `st_as_binary` и `st_as_ewkb`
-- **THEN** возвращаются `Vec<u8>`, парсящие существующим декодером EWKB библиотеки в эквивалентную геометрию
+#### Scenario: Binary formats
+- **WHEN** `st_as_binary` and `st_as_ewkb` are selected for `POINT(1 2)`
+- **THEN** `Vec<u8>` values are returned that the library's existing EWKB decoder parses back into an equivalent geometry
 
-### Requirement: Соглашения имён и арностей
-Rust-имя каждой функции SHALL быть `st_` + snake_case(SQL-имя); базовое Rust-имя соответствует канонической (наиболее общей) арности, дополнительная арность опционального параметра — суффикс по первому дополнительному параметру (`_maxdd`, `_flags`, `_endian`, `_encoding`, `_rel`, `_precision`, `_format`, `_maxchars`, `_densify`, `_3pts`, `_4pts`, `_options` — накопительно). Имена из нормативных таблиц — публичный контракт.
+### Requirement: Naming and arity conventions
+The Rust name of every function SHALL be `st_` + snake_case(SQL name); the base Rust name carries the canonical (most general) arity, each additional arity of an optional parameter gets a suffix named after the first extra parameter (`_maxdd`, `_flags`, `_endian`, `_encoding`, `_rel`, `_precision`, `_format`, `_maxchars`, `_densify`, `_3pts`, `_4pts`, `_options` — cumulative). Names in the normative tables are the public contract.
 
-#### Scenario: Суффиксная арность не конфликтует
-- **WHEN** в одном модуле объявлены `st_as_gml`, `st_as_gml_maxdd`, `st_as_gml_maxdd_options`
-- **THEN** все три резолвятся раздельно и каждая вызывает SQL-имя `ST_AsGML` нужной арности
+#### Scenario: Suffixed arities do not conflict
+- **WHEN** `st_as_gml`, `st_as_gml_maxdd` and `st_as_gml_maxdd_options` are declared in one module
+- **THEN** all three resolve separately and each invokes SQL name `ST_AsGML` with its own arity
 
-### Requirement: Минимальная версия PostGIS
-Каждая новая функция SHALL существовать в PostGIS 3.3 (контур docker-compose); документация библиотеки обязана указывать общие требования ≥ 3.0, а `st_frechet_distance`/`st_frechet_distance_densify` — явно помечать требование PostGIS ≥ 3.2.
+### Requirement: Minimum PostGIS version
+Every new function SHALL exist in PostGIS 3.3 (the docker-compose environment); library documentation MUST state the general minimum of PostGIS ≥ 3.0 and explicitly mark `st_frechet_distance`/`st_frechet_distance_densify` as requiring PostGIS ≥ 3.2.
 
-#### Scenario: Обнаружение отсутствующей функции в тестовом контуре
-- **WHEN** интеграционный тест вызывает функцию, отсутствующую в PostGIS 3.3
-- **THEN** тест падает с `function ... does not exist`, и такая функция не входит в релиз до подтверждения
+#### Scenario: Missing function detected in the test environment
+- **WHEN** an integration test calls a function absent from PostGIS 3.3
+- **THEN** the test fails with `function ... does not exist`, and such a function does not ship until confirmed

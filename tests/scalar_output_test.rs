@@ -106,7 +106,7 @@ fn as_text_maxdd_rounds_coordinates() {
     let mut conn = initialize();
     use scalar_output_functions::geom;
 
-    // Spec scenario "WKT с ограничением знаков": st_as_text_maxdd(g, 2).
+    // Spec scenario "WKT with digit limit": st_as_text_maxdd(g, 2).
     let text: String = pick!(conn, st_as_text_maxdd(geom, 2), "pt", String);
     assert_eq!(text, "POINT(1.12 2.99)");
 }
@@ -116,7 +116,7 @@ fn geojson_parses_and_is_a_point() {
     let mut conn = initialize();
     use scalar_output_functions::geom;
 
-    // Spec scenario "GeoJSON корректен": парсится serde_json с "type":"Point".
+    // Spec scenario "Valid GeoJSON": parses with serde_json with "type":"Point".
     let text: String = pick!(conn, st_as_geojson(geom), "pt", String);
     let value: serde_json::Value =
         serde_json::from_str(&text).expect("ST_AsGeoJSON output is not valid JSON");
@@ -128,8 +128,8 @@ fn binary_formats_decode_to_equivalent_geometry() {
     let mut conn = initialize();
     use scalar_output_functions::geom;
 
-    // Spec scenario "Бинарные форматы": Vec<u8>, парсящие декодером EWKB
-    // библиотеки в эквивалентную геометрию.
+    // Spec scenario "Binary formats": Vec<u8> values that the library's EWKB
+    // decoder parses back into an equivalent geometry.
     let wkb: Vec<u8> = pick!(conn, st_as_binary(geom), "pt", Vec<u8>);
     assert!(!wkb.is_empty());
     let ewkb: Vec<u8> = pick!(conn, st_as_ewkb(geom), "pt", Vec<u8>);
@@ -191,7 +191,7 @@ fn geohash_truncation_is_a_prefix() {
     let mut conn = initialize();
     use scalar_output_functions::geom;
 
-    // st_geohash_maxchars(g, 3) — префикс полной строки st_geohash(g).
+    // st_geohash_maxchars(g, 3) is a prefix of the full st_geohash(g) string.
     let full: String = pick!(conn, st_geohash(geom), "pt", String);
     let short: String = pick!(conn, st_geohash_maxchars(geom, 3), "pt", String);
     assert_eq!(short.chars().count(), 3);
@@ -208,7 +208,7 @@ fn latlon_text_is_dms_format() {
     let mut conn = initialize();
     use scalar_output_functions::geom;
 
-    // Формат по умолчанию — градусы/минуты/секунды (D M S) с направлением.
+    // The default format is degrees/minutes/seconds (D M S) with direction.
     let dms: String = pick!(conn, st_as_latlon_text(geom), "pt", String);
     assert!(
         dms.contains('°'),
@@ -225,15 +225,15 @@ fn latlon_text_is_dms_format() {
         "latlon text {:?} has no seconds mark",
         dms
     );
-    // POINT(1.12… 2.98…) — северное и восточное полушария.
+    // POINT(1.12... 2.98...) — northern and eastern hemispheres.
     assert!(
         dms.contains('N') && dms.contains('E'),
         "latlon text {:?} has no hemisphere letters",
         dms
     );
 
-    // Арность с format: явный текстовый формат проходит насквозь (PostGIS
-    // не принимает повтор токена D/M, поэтому ровно по одному).
+    // The format arity: an explicit text format passes through (PostGIS
+    // rejects repeated D/M tokens, hence exactly one of each).
     let explicit: String = pick!(conn, st_as_latlon_text_format(geom, "D M S"), "pt", String);
     assert!(
         explicit.chars().any(|c| c.is_ascii_digit()),
@@ -247,15 +247,15 @@ fn suffixed_gml_arities_do_not_conflict() {
     let mut conn = initialize();
     use scalar_output_functions::geom;
 
-    // Spec scenario "Суффиксная арность не конфликтует": все три резолвятся
-    // раздельно и каждая вызывает ST_AsGML нужной арности.
+    // Spec scenario "Suffixed arities do not conflict": all three resolve
+    // separately and each calls ST_AsGML with its own arity.
     let base: String = pick!(conn, st_as_gml(geom), "pt", String);
     let maxdd: String = pick!(conn, st_as_gml_maxdd(geom, 2), "pt", String);
     let opts: String = pick!(conn, st_as_gml_maxdd_options(geom, 2, 0), "pt", String);
     assert!(base.contains("<gml:Point"));
     assert!(maxdd.contains("<gml:Point"));
     assert!(opts.contains("<gml:Point"));
-    // Арность с maxdd округляет координаты до 2 знаков.
+    // The maxdd arity rounds coordinates to 2 decimal places.
     assert!(
         maxdd.contains("1.12") && maxdd.contains("2.99"),
         "maxdd arity did not round coordinates: {:?}",
@@ -268,8 +268,8 @@ fn every_output_declaration_resolves_in_sql() {
     let mut conn = initialize();
     use scalar_output_functions::geom;
 
-    // Каждая из 27 деклараций таблицы обращается к существующему SQL-имени
-    // PostGIS 3.3 в своей арности.
+    // Each of the 27 table declarations calls an existing PostGIS 3.3 SQL name
+    // in its own arity.
     let _: String = pick!(conn, st_as_ewkt(geom), "pt", String);
     let _: String = pick!(conn, st_as_ewkt_maxdd(geom, 2), "pt", String);
     let _: Vec<u8> = pick!(conn, st_as_binary_endian(geom, "NDR"), "pt", Vec<u8>);
@@ -286,7 +286,7 @@ fn every_output_declaration_resolves_in_sql() {
     assert!(svg.contains("cx"), "svg output: {:?}", svg);
     let _: String = pick!(conn, st_as_svg_rel(geom, 0), "pt", String);
     let _: String = pick!(conn, st_as_svg_rel_maxdd(geom, 0, 2), "pt", String);
-    // ST_AsEncodedPolyline принимает линейчатые геометрии, не Point.
+    // ST_AsEncodedPolyline takes linear geometries, not Point.
     let polyline: String = pick!(conn, st_as_encoded_polyline(geom), "line", String);
     assert!(!polyline.is_empty());
     let _: String = pick!(

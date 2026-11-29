@@ -87,7 +87,7 @@ fn invalid_bowtie_is_not_valid() {
     let mut conn = initialize();
     use scalar_validation_functions::geom;
 
-    // Spec scenario "Некорректная бабочка": st_is_valid → false.
+    // Spec scenario "Invalid bowtie polygon": st_is_valid -> false.
     let valid: bool = pick!(conn, st_is_valid(geom), "bowtie", bool);
     assert!(!valid);
 }
@@ -97,7 +97,7 @@ fn bowtie_reason_contains_self_intersection() {
     let mut conn = initialize();
     use scalar_validation_functions::geom;
 
-    // Spec scenario "Причина некорректности": строка содержит Self-intersection.
+    // Spec scenario "Invalidity reason": the string contains Self-intersection.
     let reason: String = pick!(conn, st_is_valid_reason(geom), "bowtie", String);
     assert!(
         reason.contains("Self-intersection"),
@@ -111,7 +111,7 @@ fn valid_square_is_valid() {
     let mut conn = initialize();
     use scalar_validation_functions::geom;
 
-    // Корректный полигон → true.
+    // Valid polygon -> true.
     let valid: bool = pick!(conn, st_is_valid(geom), "square", bool);
     assert!(valid);
 }
@@ -121,7 +121,7 @@ fn flags_arity_returns_validity() {
     let mut conn = initialize();
     use scalar_validation_functions::geom;
 
-    // Арность с flags (ST_IsValidFlags): flags=0 → полная проверка как у базовой.
+    // Flags arity (ST_IsValid with flags): flags=0 -> full check, same as the base arity.
     let valid_bowtie: bool = pick!(conn, st_is_valid_flags(geom, 0), "bowtie", bool);
     let valid_square: bool = pick!(conn, st_is_valid_flags(geom, 0), "square", bool);
     assert!(!valid_bowtie);

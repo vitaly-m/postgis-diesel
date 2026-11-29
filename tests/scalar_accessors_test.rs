@@ -459,7 +459,7 @@ fn accessors_coordinates() {
 
 #[test]
 fn spec_scenario_point_3d_measurements() {
-    // Spec scenario "Измерения точечной 3D-геометрии": POINT Z(1 2 3) ->
+    // Spec scenario "Measurements on a 3D point": POINT Z(1 2 3) ->
     // st_z() == 3, st_ndims() == 3, st_zmflag() == 2.
     let mut conn = initialize();
     assert_eq!(
@@ -488,7 +488,7 @@ fn spec_scenario_point_3d_measurements() {
 
 #[test]
 fn spec_scenario_polygon_type_text() {
-    // Spec scenario "Тип геометрии как текст": POLYGON -> st_geometry_type() == "ST_Polygon".
+    // Spec scenario "Geometry type as text": POLYGON -> st_geometry_type() == "ST_Polygon".
     let mut conn = initialize();
     assert_eq!(
         pick!(
