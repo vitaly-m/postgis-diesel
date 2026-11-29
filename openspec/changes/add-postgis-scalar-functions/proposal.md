@@ -8,7 +8,7 @@
 
 ## What Changes
 
-Добавляется 52 SQL-функции PostGIS (73 Rust-деклараций с учётом арностей) в пяти группах (точные сигнатуры — в delta-spec):
+Добавляется 52 SQL-функции PostGIS (72 Rust-декларации с учётом арностей) в пяти группах (точные сигнатуры — в delta-spec):
 
 - **Geometry Accessors (скалярные), 18**: `ST_CoordDim`, `ST_Dimension`, `ST_GeometryType`, `ST_IsClosed`, `ST_IsCollection`, `ST_IsEmpty`, `ST_IsRing`, `ST_IsSimple`, `ST_M`, `ST_NDims`, `ST_NPoints`, `ST_NRings`, `ST_NumGeometries`, `ST_NumInteriorRing(s)`, `ST_NumPoints`, `ST_Z`, `ST_Zmflag`.
 - **Measurement, 19** (включая 3D/2D-варианты): `ST_Angle`, `ST_Area`, `ST_Azimuth`, `ST_Distance` (+`Sphere`/`Spheroid`), `ST_Length` (+`2D`/`Spheroid`), `ST_MaxDistance`, `ST_MinimumClearance`, `ST_Perimeter` (+`2D`), `ST_FrechetDistance`, `ST_HausdorffDistance`, `ST_3DDistance`, `ST_3DLength`, `ST_3DPerimeter`, `ST_3DMaxDistance`.

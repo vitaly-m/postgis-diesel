@@ -12,11 +12,11 @@
 - **THEN** возвращается `None` без ошибки
 
 ### Requirement: Сохранение существующего публичного API
-Все 22 существующие публичные функции (перечислены в сценарии) SHALL остаться под теми же путями `functions::` / `functions_nullable::`, с теми же сигнатурами и SQL-именами после миграции в генератор.
+Весь существующий публичный API — 24 Rust-декларации, соответствующие 22 различным SQL-именам PostGIS (перечислены в сценарии; `st_relate`, `st_relate_check` и `st_relate_bnr` — три арности одного SQL-имени `ST_Relate`) — SHALL остаться под теми же путями `functions::` / `functions_nullable::`, с теми же сигнатурами и SQL-именами после миграции в генератор.
 
 #### Scenario: Перечень сохраняемых функций
 - **WHEN** change применён
-- **THEN** под обоими модулями доступны с прежними сигнатурами: `st_3d_intersects`, `st_buffer`, `st_contains`, `st_contains_properly`, `st_covered_by`, `st_covers`, `st_crosses`, `st_disjoint`, `st_d_within`, `st_equals`, `st_intersects`, `st_line_crossing_direction`, `st_ordering_equals`, `st_overlaps`, `st_relate`, `st_relate_pattern`, `st_relate_bnr`, `st_relate_match`, `st_segmentize`, `st_subdivide`, `st_touches`, `st_within`, `st_x`, `st_y`
+- **THEN** под обоими модулями доступны с прежними сигнатурами: `st_3d_intersects`, `st_buffer`, `st_contains`, `st_contains_properly`, `st_covered_by`, `st_covers`, `st_crosses`, `st_disjoint`, `st_d_within`, `st_equals`, `st_intersects`, `st_line_crossing_direction`, `st_ordering_equals`, `st_overlaps`, `st_relate`, `st_relate_check`, `st_relate_bnr`, `st_relate_match`, `st_segmentize`, `st_subdivide`, `st_touches`, `st_within`, `st_x`, `st_y`
 
 #### Scenario: Сборка существующих интеграционных тестов без правок
 - **WHEN** применён генератор и выполняется `cargo test --all-features --no-run`
@@ -31,7 +31,7 @@
 
 | SQL | Rust | Аргументы | Возврат |
 |---|---|---|---|
-| ST_CoordDim | st_coord_dim | geom | Integer |
+| ST_CoordDim | st_coord_dim | geom | SmallInt |
 | ST_Dimension | st_dimension | geom | Integer |
 | ST_GeometryType | st_geometry_type | geom | Text |
 | ST_IsClosed | st_is_closed | geom | Bool |
@@ -40,7 +40,7 @@
 | ST_IsRing | st_is_ring | geom | Bool |
 | ST_IsSimple | st_is_simple | geom | Bool |
 | ST_M | st_m | geom | Float8 |
-| ST_NDims | st_ndims | geom | Integer |
+| ST_NDims | st_ndims | geom | SmallInt |
 | ST_NPoints | st_npoints | geom | Integer |
 | ST_NRings | st_nrings | geom | Integer |
 | ST_NumGeometries | st_num_geometries | geom | Integer |
@@ -60,7 +60,7 @@
 - **THEN** возвращается строка `ST_Polygon`
 
 ### Requirement: Функции измерений
-Библиотека SHALL предоставлять 24 декларации измерительных функций (19 SQL-имён) по нормативной таблице сценария, в обоих модулях nullability.
+Библиотека SHALL предоставлять 23 декларации измерительных функций (19 SQL-имён) по нормативной таблице сценария, в обоих модулях nullability.
 
 #### Scenario: Нормативная таблица измерений
 - **WHEN** собираются модули `functions` и `functions_nullable`
@@ -126,7 +126,7 @@
 - **THEN** возвращается строка, содержащая `Self-intersection`
 
 ### Requirement: Вывод геометрий в текстовые/бинарные форматы
-Библиотека SHALL предоставлять 27 деклараций вывода (12 SQL-имён) по нормативной таблице сценария, в обоих модулях nullability. Общий объём change — 52 SQL-функции PostGIS, 73 Rust-декларации (19 accessors/SRS + 24 measures + 3 validation + 27 output).
+Библиотека SHALL предоставлять 27 деклараций вывода (12 SQL-имён) по нормативной таблице сценария, в обоих модулях nullability. Общий объём change — 52 SQL-функции PostGIS, 72 Rust-декларации (19 accessors/SRS + 23 measures + 3 validation + 27 output).
 
 #### Scenario: Нормативная таблица вывода
 - **WHEN** собираются модули `functions` и `functions_nullable`
