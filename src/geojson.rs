@@ -12,10 +12,7 @@ macro_rules! check_srid_wgs84 {
     ($x:ident) => {
         if let Some(srid) = $x.srid {
             if srid != 4326 {
-                return Err(ser::Error::custom(format!(
-                    "Invalid SRID {}",
-                    srid
-                )));
+                return Err(ser::Error::custom(format!("Invalid SRID {}", srid)));
             }
         }
     };

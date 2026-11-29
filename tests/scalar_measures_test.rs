@@ -10,9 +10,9 @@ use diesel::Connection;
 use diesel::{QueryDsl, RunQueryDsl};
 use dotenvy::dotenv;
 
+use crate::diesel::ExpressionMethods;
 use postgis_diesel::functions::*;
 use postgis_diesel::functions_nullable;
-use crate::diesel::ExpressionMethods;
 
 table! {
     use postgis_diesel::sql_types::*;
@@ -144,14 +144,26 @@ fn length_2d_vs_3d() {
     // (0,0) -> (0,0)). Corrected to the actual DB behaviour, as with the
     // SmallInt return types in §2 — "2D ignores Z" means exactly this.
     assert_close(pick!(conn, st_length(geom), "line_z_rise", f64), 0.0, 1e-9);
-    assert_close(pick!(conn, st_3d_length(geom), "line_z_rise", f64), 4.0, 1e-9);
+    assert_close(
+        pick!(conn, st_3d_length(geom), "line_z_rise", f64),
+        4.0,
+        1e-9,
+    );
 
     // `LINESTRING Z (3 4 0, 3 4 12)`: 0.0 (2D projection) and 12.0 (3D).
     assert_close(pick!(conn, st_length(geom), "line_z_flat", f64), 0.0, 1e-9);
-    assert_close(pick!(conn, st_3d_length(geom), "line_z_flat", f64), 12.0, 1e-9);
+    assert_close(
+        pick!(conn, st_3d_length(geom), "line_z_flat", f64),
+        12.0,
+        1e-9,
+    );
 
     // ST_Length2D on a slanted 3D segment is the XY length; ST_3DLength adds Z.
-    assert_close(pick!(conn, st_length_2d(geom), "line_z_diag", f64), 5.0, 1e-9);
+    assert_close(
+        pick!(conn, st_length_2d(geom), "line_z_diag", f64),
+        5.0,
+        1e-9,
+    );
     assert_close(
         pick!(conn, st_3d_length(geom), "line_z_diag", f64),
         50.0_f64.sqrt(),
@@ -159,7 +171,11 @@ fn length_2d_vs_3d() {
     );
 
     // Z-flat polygon: the true 3D perimeter equals the 2D one.
-    assert_close(pick!(conn, st_3d_perimeter(geom), "poly_z_flat", f64), 8.0, 1e-9);
+    assert_close(
+        pick!(conn, st_3d_perimeter(geom), "poly_z_flat", f64),
+        8.0,
+        1e-9,
+    );
 }
 
 #[test]
@@ -176,7 +192,11 @@ fn distance_sphere_and_spheroid() {
     // 110574.38855779878 m (actual PostGIS 3.3 value), tolerance 1 %.
     let dsph = pick!(
         conn,
-        st_distance_spheroid(geom, geom_b, diesel::dsl::sql::<diesel::sql_types::Text>(&spheroid_sql())),
+        st_distance_spheroid(
+            geom,
+            geom_b,
+            diesel::dsl::sql::<diesel::sql_types::Text>(&spheroid_sql())
+        ),
         "sph",
         f64
     );
@@ -185,7 +205,10 @@ fn distance_sphere_and_spheroid() {
     // Spheroidal length of the meridian segment matches the spheroidal distance.
     let lsph = pick!(
         conn,
-        st_length_spheroid(geom, diesel::dsl::sql::<diesel::sql_types::Text>(&spheroid_sql())),
+        st_length_spheroid(
+            geom,
+            diesel::dsl::sql::<diesel::sql_types::Text>(&spheroid_sql())
+        ),
         "sph_line",
         f64
     );
@@ -233,7 +256,12 @@ fn azimuth_and_angles() {
         1e-9,
     );
     assert_close(
-        pick!(conn, st_angle_4pts(geom, geom_b, geom, geom_c), "angle4", f64),
+        pick!(
+            conn,
+            st_angle_4pts(geom, geom_b, geom, geom_c),
+            "angle4",
+            f64
+        ),
         3.0 * PI / 2.0,
         1e-9,
     );

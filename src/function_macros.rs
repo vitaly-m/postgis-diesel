@@ -695,3 +695,61 @@ pub mod measures_generated_strict {
 pub mod measures_generated_nullable {
     crate::measures_fns!(yes);
 }
+
+// ---------------------------------------------------------------------------
+// Валидационные функции раздела «Validation» (2 SQL-имени / 3 декларации
+// таблицы specs/postgis-sql-functions/spec.md:107-127).
+// ---------------------------------------------------------------------------
+
+/// Скалярные валидационные функции (раздел «Validation», 3 декларации / 2 SQL-имени).
+///
+/// Нормативная таблица spec: `ST_IsValid` (базовая арность и арность с
+/// `flags: Integer` — отдельная Rust-функция `st_is_valid_flags` по правилу
+/// суффиксов design D2) и `ST_IsValidReason`. Аргументы — `Geometry`,
+/// возврат — `Bool`/`Text`. `sql_name` — заглушки `__stub_<SQL>` на этапе
+/// подготовки, чтобы интеграционный тест падал по поведению до реализации.
+#[doc(hidden)]
+#[macro_export]
+macro_rules! validation_fns {
+    ($flag:tt) => {
+        //Validation*******************************************************************************
+
+        diesel::define_sql_function! {
+            /// Whether the geometry is valid.
+            #[sql_name="__stub_ST_IsValid"]
+            fn st_is_valid(
+                geom: $crate::geo_nul!($flag, $crate::sql_types::Geometry)
+            ) -> $crate::geo_nul!($flag, ::diesel::sql_types::Bool);
+        }
+
+        diesel::define_sql_function! {
+            /// Whether the geometry is valid, with flags controlling the checks
+            /// (`ST_IsValidFlags`; flag values per PostGIS docs).
+            #[sql_name="__stub_ST_IsValid"]
+            fn st_is_valid_flags(
+                geom: $crate::geo_nul!($flag, $crate::sql_types::Geometry),
+                flags: $crate::geo_nul!($flag, ::diesel::sql_types::Integer)
+            ) -> $crate::geo_nul!($flag, ::diesel::sql_types::Bool);
+        }
+
+        diesel::define_sql_function! {
+            /// Reason string for an invalid geometry (empty/no-op message when valid).
+            #[sql_name="__stub_ST_IsValidReason"]
+            fn st_is_valid_reason(
+                geom: $crate::geo_nul!($flag, $crate::sql_types::Geometry)
+            ) -> $crate::geo_nul!($flag, ::diesel::sql_types::Text);
+        }
+    };
+}
+
+/// Порождённые NOT NULL-декларации валидационных функций (реэкспортятся из `functions`).
+#[doc(hidden)]
+pub mod validation_generated_strict {
+    crate::validation_fns!(no);
+}
+
+/// Порождённые nullable-декларации валидационных функций (реэкспортятся из `functions_nullable`).
+#[doc(hidden)]
+pub mod validation_generated_nullable {
+    crate::validation_fns!(yes);
+}

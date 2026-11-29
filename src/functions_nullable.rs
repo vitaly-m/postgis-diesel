@@ -25,3 +25,7 @@ pub use crate::function_macros::measures_generated_nullable::{
     st_hausdorff_distance_densify, st_length, st_length_2d, st_length_spheroid, st_max_distance,
     st_minimum_clearance, st_perimeter, st_perimeter_2d,
 };
+
+pub use crate::function_macros::validation_generated_nullable::{
+    st_is_valid, st_is_valid_flags, st_is_valid_reason,
+};
