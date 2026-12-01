@@ -4,7 +4,7 @@ Role legend: **Preparation** (structure/stubs so tests compile), **Test** (tests
 
 ## 1. Baseline & dependency setup
 
-- [ ] 1.1 **Preparation** — Stack this branch on the bench harness (`openspec/changes/optimize-transform-hot-paths/design.md:37`): `git fetch origin && git merge origin/feature/add-transform-bench-harness` into `feature/optimize-transform-hot-paths`; confirm `benches/`, `tests/alloc_budget_test.rs` and feature `__bench_internals` appear. Check: `cargo bench --features __bench_internals --no-run` exits 0.
+- [x] 1.1 **Preparation** — Stack this branch on the bench harness (`openspec/changes/optimize-transform-hot-paths/design.md:37`): `git fetch origin && git merge origin/feature/add-transform-bench-harness` into `feature/optimize-transform-hot-paths`; confirm `benches/`, `tests/alloc_budget_test.rs` and feature `__bench_internals` appear. Check: `cargo bench --features __bench_internals --no-run` exits 0.
 - [ ] 1.2 **Documentation** — Capture `openspec/changes/optimize-transform-hot-paths/reports/baseline.md` per methodology `openspec/changes/optimize-transform-hot-paths/design.md:35` and scenario `openspec/changes/optimize-transform-hot-paths/specs/transform-performance/spec.md:92-96`: run criterion groups `ewkb_transform`, `geojson_transform`, `sqlite_roundtrip` (`--features __bench_internals`, `--quick`) at least 2 full runs each; record command line, sample config, per-cell medians and allocation counts. Check: file exists with a table covering every bench group.
 
 ## 2. Improvement B — SQLite write buffer (design `openspec/changes/optimize-transform-hot-paths/design.md:31`, spec `openspec/changes/optimize-transform-hot-paths/specs/transform-performance/spec.md:9-21`)
