@@ -34,18 +34,36 @@ cargo bench --features sqlite,__bench_internals --bench sqlite_roundtrip -- --qu
 Reported numbers are the **median across the three runs** per cell (criterion
 median of medians). All nine runs exited 0.
 
-**Noise handling (D5).** Bimodality was observed as expected: in ~27 cells one
-run landed in a fast mode (≈ ⅓ of the other two — the fixture resident after
-repeated touching, "loader" mode as in the harness report). Outliers discarded
-by the 3-run majority: run 2 was the outlier in
-`read/{linestring 10³,10⁴; multipoint 10,10³; multipolygon 10,10³; polygon 10,10³; point; pointm}`,
-`write_fresh/{point; linestring 10³; multipoint 10; multipolygon 10; polygon 10,10³; geometry_collection}`,
-`write_preserved/{linestring 10³; multipoint 10; multipolygon 10; polygon 10,10³; geometry_collection}`,
-`serialize/{point; multipoint 10³}`, `deserialize/multipoint 10³`,
-`insert/1000`, `select/10`; run 3 was the outlier in
-`read/multipolygon 10⁵`, `write_fresh/{polygon,multipolygon} 10⁵`,
-`write_preserved/{polygon,multipolygon} 10⁵`. Every cell's two closest runs
-agree within 25 %, so all medians are accepted.
+**Noise handling (D5).** Bimodality was observed as expected: most noisy cells had
+one run land in a fast mode (≈ ⅓ of the other two — the fixture resident after
+repeated touching, "loader" mode as in the harness report), but not all outliers
+are fast — see the slow rows below. A programmatic recount of the three runs per
+cell (`noise_recount.py`, attached to kanban card t_a35fd7b6) flags **36 of 87
+cells** whose run spread (max − min across the three runs) exceeds 25 % of the
+median-of-3. Discarded outliers, by run number and direction:
+
+- **Run 1, fast mode** (2): `read/point` (20.6 vs 54.1/55.0 ns),
+  `write_fresh/point` (51.5 vs 138.8/138.2 ns).
+- **Run 1, slow** (1): `read/pointz` (68.2 vs 54.0/54.3 ns, +25.5 % vs median).
+- **Run 2, fast mode** (22): `read/{linestring 10³,10⁴; multipoint 10,10³;
+  multipolygon 10,10³; polygon 10,10³}`, `write_fresh/{linestring 10³;
+  multipoint 10; multipolygon 10; polygon 10,10³}`, `write_preserved/{linestring 10³;
+  multipoint 10; multipolygon 10; polygon 10,10³}`, `serialize/multipoint 10³`,
+  `deserialize/multipoint 10³`, `insert/1000`, `select/10`.
+- **Run 2, slow** (1): `write_fresh/polygon 10⁴` (21 895 vs 17 277/17 580 ns;
+  individual deviation +24.5 %, flagged only by the spread criterion: 26.3 %).
+- **Run 3, fast mode** (9): `read/{geometry_collection (137.1 vs 412.7/404.7 ns);
+  multipolygon 10⁵}`, `serialize/point` (58.0 vs 162.3/168.7 ns),
+  `write_fresh/{geometry_collection; polygon 10⁵; multipolygon 10⁵}`,
+  `write_preserved/{geometry_collection; polygon 10⁵; multipolygon 10⁵}`.
+- **`read/pointm` — anomalous twice**: run 1 slow (68.2 ns) and run 2 fast
+  (19.0 ns) against the median 53.9 ns (run 3).
+
+Count: 2 + 1 + 22 + 1 + 9 + 1 = 36. The median-of-3 equals the majority-mode
+run in every flagged cell except `read/pointm`, whose median is the middle run
+(it is the least reliable cell in this report). The two closest runs of any
+cell agree within 25 % with a single exception, `read/pointm` (53.9 vs 68.2 ns
+= 26.5 %). All medians are accepted.
 
 ## (a) EWKB matrix — criterion medians, ns/op
 
@@ -139,7 +157,9 @@ linestring read count (**1**).
 - `--quick` (≤ 100 samples) medians are indicative; treat deltas < ~5 % as
   noise. Improvement reports must compare before/after within the same
   session/mode where possible (D5).
-- Cells flagged in Noise handling carry a discarded fast-mode outlier; the
-  reported median is the majority mode.
+- Cells flagged in Noise handling carry a discarded outlier (fast mode in 33
+  cells; slow in `read/pointz`, `write_fresh/polygon 10⁴` and run 1 of
+  `read/pointm`); the reported median is the majority mode (the middle run in
+  `read/pointm`).
 - EWKB internals require the unstable `__bench_internals` feature; GeoJSON
   cells require `serde_geojson`.
