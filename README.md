@@ -135,3 +135,77 @@ docker compose up
 ```sh
 cargo test
 ```
+
+## Benchmarking and profiling
+
+The `benches/` directory measures the from-DB / to-DB transformation without any
+database engine access (the SQLite round-trip uses an in-process `:memory:`
+connection). All workflows below run from the repository root.
+
+> **Note:** the `__bench_internals` feature exposes crate internals to bench and
+> budget-test targets. It is unstable and excluded from the semver contract —
+> it may change or disappear in any release.
+
+### Criterion benches
+
+`--quick` reduces each benchmark to 100 samples for a fast indicative run; drop
+it for full criterion statistics. Results are written to `target/criterion/`.
+
+```sh
+# EWKB read/write matrix (pure transformation, no database)
+cargo bench --features __bench_internals --bench ewkb_transform -- --quick
+
+# GeoJSON serialize/deserialize matrix
+cargo bench --features serde_geojson --bench geojson_transform -- --quick
+
+# Diesel round-trip over in-process :memory: SQLite
+cargo bench --features sqlite,__bench_internals --bench sqlite_roundtrip -- --quick
+```
+
+### Allocation-budget tests
+
+Exact heap-allocation counts per operation, asserted against the normative
+budget table. The counter is process-wide, so the tests must run serialized:
+
+```sh
+cargo test --features __bench_internals,serde_geojson --test alloc_budget_test -- --test-threads=1
+```
+
+### Per-site allocation attribution (dhat)
+
+`alloc_dhat` runs a fixed EWKB read + write workload under the dhat heap
+profiler. Run it from a scratch directory — the `dhat-heap.json` report lands in
+the process's working directory:
+
+```sh
+cargo bench --features __bench_internals --bench alloc_dhat --no-run
+# prints the binary path; run it from wherever you want the JSON to land
+./target/release/deps/alloc_dhat-<hash>
+```
+
+View the JSON in the DHAT viewer (`dh_view.html`) — no install required, the
+file is loaded client-side and never uploaded:
+<https://nnethercote.github.io/dh_view/dh_view.html>
+
+### CPU flamegraphs
+
+Prerequisites (optional, not part of this repository): `perf` and the
+`cargo-flamegraph` tool — the crate is named `flamegraph`:
+
+```sh
+cargo install flamegraph
+```
+
+Capture a flamegraph of the EWKB bench (10 seconds of profiling):
+
+```sh
+CARGO_PROFILE_RELEASE_DEBUG=1 cargo flamegraph \
+  --features __bench_internals --bench ewkb_transform -- --profile-time 10
+```
+
+Alternative without `perf`: [samply](https://github.com/mstange/samply)
+(`cargo install samply`) records the same bench and opens an interactive profile:
+
+```sh
+samply record cargo bench --features __bench_internals --bench ewkb_transform -- --profile-time 10
+```
