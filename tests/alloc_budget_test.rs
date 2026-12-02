@@ -348,23 +348,20 @@ fn write_into_fresh_vec_allocations_fit_budget() {
 // ------------------------------------------------------------------ GeoJSON
 
 // GeoJSON rows for LineString<Point> at n = 1 000 (serde_geojson only).
-// Caveat (report finding H2): the current implementation materializes a
-// per-coordinate vector, so the exact counts are LINEAR in n — pinned here as
-// measured constants; the normative assertion stays the linear bound 4n + 100
-// (design D3: the linear shape is a report finding, not a hidden norm).
+// Streaming budgets pinned for improvement C (tasks 4.1-4.3): serialize
+// <= 8 and deserialize <= 16 allocations for a single geometry at n = 1 000.
+// The current implementation materializes a per-coordinate heap vector
+// (measured 1009 / 1022 per `evidence/exp3-geojson.md`), so these tests are
+// intentionally expected-RED until the streaming impl lands.
 #[cfg(feature = "serde_geojson")]
 mod geojson_budget {
     use super::*;
 
     const N: usize = 1_000;
-    /// Normative linear bound of the spec table.
-    const BUDGET: usize = 4 * N + 100;
-    /// Exact allocation count of `serde_json::to_string` at n = 1 000,
-    /// measured with this counting allocator (pin: regressions above it fail).
-    const SERIALIZE_PIN: usize = 1_009;
-    /// Exact allocation count of `serde_json::from_str` at n = 1 000,
-    /// measured with this counting allocator (pin: regressions above it fail).
-    const DESERIALIZE_PIN: usize = 1_022;
+    /// Streaming serialize budget for n = 1 000 (spec: no per-coordinate heap vectors).
+    const SERIALIZE_BUDGET: usize = 8;
+    /// Streaming deserialize budget for n = 1 000 (spec: no per-coordinate heap vectors).
+    const DESERIALIZE_BUDGET: usize = 16;
 
     #[test]
     fn geojson_serialize_line_string_allocations_fit_budget() {
@@ -377,16 +374,10 @@ mod geojson_budget {
             black_box(serde_json::to_string(&line).unwrap());
         });
         assert!(
-            used <= BUDGET,
-            "to_string allocated {}, budget {}",
+            used <= SERIALIZE_BUDGET,
+            "to_string allocated {}, budget {} (streaming target; current impl ~= 1009)",
             used,
-            BUDGET
-        );
-        assert!(
-            used <= SERIALIZE_PIN,
-            "to_string allocated {}, pinned exact count {}",
-            used,
-            SERIALIZE_PIN
+            SERIALIZE_BUDGET
         );
     }
 
@@ -401,16 +392,10 @@ mod geojson_budget {
             black_box(serde_json::from_str::<LineString<Point>>(&json).unwrap());
         });
         assert!(
-            used <= BUDGET,
-            "from_str allocated {}, budget {}",
+            used <= DESERIALIZE_BUDGET,
+            "from_str allocated {}, budget {} (streaming target; current impl ~= 1022)",
             used,
-            BUDGET
-        );
-        assert!(
-            used <= DESERIALIZE_PIN,
-            "from_str allocated {}, pinned exact count {}",
-            used,
-            DESERIALIZE_PIN
+            DESERIALIZE_BUDGET
         );
     }
 }
