@@ -25,6 +25,99 @@ pub trait GeoJsonGeometry<V> {
         Self: Sized;
 }
 
+
+// ---------------------------------------------------------------------------
+// Crate-internal fixed-arity coordinate-sequence emitters.
+// Each emits a nested coordinate sequence through `serialize_seq` with no
+// intermediate heap Vec, so serde_json (zmij float formatting) still owns the
+// float formatting and output stays byte-identical to the pre-streaming impl.
+// ---------------------------------------------------------------------------
+
+/// Fixed-arity single coordinate emitter for `T: PointT`: emits x, y, and the
+/// optional z/m components present on the point as a seq of 2/3/4 numbers.
+struct PointCoordinate<'a, T: PointT> {
+    point: &'a T,
+}
+
+impl<T: PointT> Serialize for PointCoordinate<'_, T> {
+    fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        let point = self.point;
+        let z = point.get_z();
+        let m = point.get_m();
+        let arity = 2 + z.is_some() as usize + m.is_some() as usize;
+        let mut state = serializer.serialize_seq(Some(arity))?;
+        state.serialize_element(&point.get_x())?;
+        state.serialize_element(&point.get_y())?;
+        if let Some(z) = z {
+            state.serialize_element(&z)?;
+        }
+        if let Some(m) = m {
+            state.serialize_element(&m)?;
+        }
+        state.end()
+    }
+}
+
+/// Lazily-mapped sequence of coordinates over a slice of points.
+struct PointCoordinates<'a, T: PointT> {
+    points: &'a [T],
+}
+
+impl<T: PointT> Serialize for PointCoordinates<'_, T> {
+    fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        let mut state = serializer.serialize_seq(Some(self.points.len()))?;
+        for point in self.points {
+            state.serialize_element(&PointCoordinate { point })?;
+        }
+        state.end()
+    }
+}
+
+/// Lazily-mapped sequence of rings (each ring is a slice of points).
+struct RingCoordinates<'a, T: PointT> {
+    rings: &'a [Vec<T>],
+}
+
+impl<T: PointT> Serialize for RingCoordinates<'_, T> {
+    fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        let mut state = serializer.serialize_seq(Some(self.rings.len()))?;
+        for ring in self.rings {
+            state.serialize_element(&PointCoordinates { points: ring })?;
+        }
+        state.end()
+    }
+}
+
+/// Lazily-mapped sequence of lines (each line is a slice of points).
+struct LineCoordinates<'a, T: PointT> {
+    lines: &'a [LineString<T>],
+}
+
+impl<T: PointT> Serialize for LineCoordinates<'_, T> {
+    fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        let mut state = serializer.serialize_seq(Some(self.lines.len()))?;
+        for line in self.lines {
+            state.serialize_element(&PointCoordinates { points: &line.points })?;
+        }
+        state.end()
+    }
+}
+
+/// Lazily-mapped sequence of polygons (each polygon is a slice of rings).
+struct MultiPolygonCoordinates<'a, T: PointT> {
+    polygons: &'a [Polygon<T>],
+}
+
+impl<T: PointT> Serialize for MultiPolygonCoordinates<'_, T> {
+    fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        let mut state = serializer.serialize_seq(Some(self.polygons.len()))?;
+        for polygon in self.polygons {
+            state.serialize_element(&RingCoordinates { rings: &polygon.rings })?;
+        }
+        state.end()
+    }
+}
+
 struct GeometryVisitor<T, V> {
     expected_type: String,
     marker: PhantomData<fn() -> (T, V)>,
@@ -114,7 +207,7 @@ impl Serialize for Point {
         check_srid_wgs84!(self);
         let mut state = serializer.serialize_struct("Point", 2)?;
         state.serialize_field("type", "Point")?;
-        state.serialize_field("coordinates", &self.to_geo_coordinates())?;
+        state.serialize_field("coordinates", &PointCoordinate { point: self })?;
         state.end()
     }
 }
@@ -156,7 +249,7 @@ impl Serialize for PointZ {
         check_srid_wgs84!(self);
         let mut state = serializer.serialize_struct("Point", 2)?;
         state.serialize_field("type", "Point")?;
-        state.serialize_field("coordinates", &self.to_geo_coordinates())?;
+        state.serialize_field("coordinates", &PointCoordinate { point: self })?;
         state.end()
     }
 }
@@ -196,11 +289,10 @@ impl<T: GeoJsonGeometry<f64> + PointT> Serialize for MultiPoint<T> {
         S: Serializer,
     {
         check_srid_wgs84!(self);
-        let coordinates = self.to_geo_coordinates();
 
         let mut state = serializer.serialize_struct("MultiPoint", 2)?;
         state.serialize_field("type", "MultiPoint")?;
-        state.serialize_field("coordinates", &coordinates)?;
+        state.serialize_field("coordinates", &PointCoordinates { points: &self.points })?;
         state.end()
     }
 }
@@ -242,11 +334,10 @@ impl<T: GeoJsonGeometry<f64> + PointT> Serialize for LineString<T> {
         S: Serializer,
     {
         check_srid_wgs84!(self);
-        let coordinates = self.to_geo_coordinates();
 
         let mut state = serializer.serialize_struct("LineString", 2)?;
         state.serialize_field("type", "LineString")?;
-        state.serialize_field("coordinates", &coordinates)?;
+        state.serialize_field("coordinates", &PointCoordinates { points: &self.points })?;
         state.end()
     }
 }
@@ -292,11 +383,10 @@ impl<T: GeoJsonGeometry<f64> + PointT> Serialize for MultiLineString<T> {
         S: Serializer,
     {
         check_srid_wgs84!(self);
-        let coordinates = self.to_geo_coordinates();
 
         let mut state = serializer.serialize_struct("MultiLineString", 2)?;
         state.serialize_field("type", "MultiLineString")?;
-        state.serialize_field("coordinates", &coordinates)?;
+        state.serialize_field("coordinates", &LineCoordinates { lines: &self.lines })?;
         state.end()
     }
 }
@@ -343,11 +433,10 @@ impl<T: GeoJsonGeometry<f64> + PointT> Serialize for Polygon<T> {
         S: Serializer,
     {
         check_srid_wgs84!(self);
-        let coordinates = self.to_geo_coordinates();
 
         let mut state = serializer.serialize_struct("Polygon", 2)?;
         state.serialize_field("type", "Polygon")?;
-        state.serialize_field("coordinates", &coordinates)?;
+        state.serialize_field("coordinates", &RingCoordinates { rings: &self.rings })?;
         state.end()
     }
 }
@@ -390,11 +479,13 @@ impl<T: GeoJsonGeometry<f64> + PointT> Serialize for MultiPolygon<T> {
         S: Serializer,
     {
         check_srid_wgs84!(self);
-        let coordinates = self.to_geo_coordinates();
 
         let mut state = serializer.serialize_struct("MultiPolygon", 2)?;
         state.serialize_field("type", "MultiPolygon")?;
-        state.serialize_field("coordinates", &coordinates)?;
+        state.serialize_field(
+            "coordinates",
+            &MultiPolygonCoordinates { polygons: &self.polygons },
+        )?;
         state.end()
     }
 }
