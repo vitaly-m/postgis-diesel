@@ -1,6 +1,8 @@
 use byteorder::{LittleEndian, ReadBytesExt, WriteBytesExt};
 
-use crate::write_to_read_from_sql::{ReadFromSql, WriteToSql};
+use crate::write_to_read_from_sql::{
+    ewkb_point_body_len, ReadFromSql, WriteToSql,
+};
 use crate::{
     ewkb::{EwkbSerializable, GeometryType},
     types::{PointT, Polygon},
@@ -124,6 +126,16 @@ where
             }
         }
         Ok(())
+    }
+
+    fn ewkb_len(&self) -> usize {
+        self.ewkb_header_len()
+            + 4
+            + self
+                .rings
+                .iter()
+                .map(|ring| 4 + ring.iter().map(ewkb_point_body_len).sum::<usize>())
+                .sum::<usize>()
     }
 }
 

@@ -148,4 +148,14 @@ where
         }
         Ok(())
     }
+
+    fn ewkb_len(&self) -> usize {
+        self.ewkb_header_len()
+            + 4
+            + self
+                .polygons
+                .iter()
+                .map(|polygon| 5 + polygon.ewkb_body_len())
+                .sum::<usize>()
+    }
 }

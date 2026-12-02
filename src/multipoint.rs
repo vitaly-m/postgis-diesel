@@ -101,4 +101,14 @@ where
         }
         Ok(())
     }
+
+    fn ewkb_len(&self) -> usize {
+        self.ewkb_header_len()
+            + 4
+            + self
+                .points
+                .iter()
+                .map(|point| 5 + point.ewkb_body_len())
+                .sum::<usize>()
+    }
 }

@@ -82,6 +82,18 @@ where
             GeometryContainer::GeometryCollection(g) => g.write_to_sql(true, out),
         }
     }
+
+    fn ewkb_len(&self) -> usize {
+        match self {
+            GeometryContainer::Point(g) => g.ewkb_len(),
+            GeometryContainer::MultiPoint(g) => g.ewkb_len(),
+            GeometryContainer::LineString(g) => g.ewkb_len(),
+            GeometryContainer::MultiLineString(g) => g.ewkb_len(),
+            GeometryContainer::Polygon(g) => g.ewkb_len(),
+            GeometryContainer::MultiPolygon(g) => g.ewkb_len(),
+            GeometryContainer::GeometryCollection(g) => g.ewkb_len(),
+        }
+    }
 }
 
 impl<P> ReadFromSql for GeometryContainer<P>

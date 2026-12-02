@@ -118,6 +118,16 @@ where
         }
         Ok(())
     }
+
+    fn ewkb_len(&self) -> usize {
+        self.ewkb_header_len()
+            + 4
+            + self
+                .lines
+                .iter()
+                .map(|line| 5 + line.ewkb_body_len())
+                .sum::<usize>()
+    }
 }
 
 impl<P> ReadFromSql for MultiLineString<P>

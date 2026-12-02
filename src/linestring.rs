@@ -1,7 +1,9 @@
 use byteorder::{LittleEndian, ReadBytesExt, WriteBytesExt};
 
 use crate::points::Dimension;
-use crate::write_to_read_from_sql::{ReadFromSql, WriteToSql};
+use crate::write_to_read_from_sql::{
+    ewkb_point_body_len, ReadFromSql, WriteToSql,
+};
 use crate::{
     ewkb::{EwkbSerializable, GeometryType},
     types::{LineString, PointT},
@@ -118,5 +120,11 @@ where
             point.write_body::<Writer>(out)?;
         }
         Ok(())
+    }
+
+    fn ewkb_len(&self) -> usize {
+        self.ewkb_header_len()
+            + 4
+            + self.points.iter().map(ewkb_point_body_len).sum::<usize>()
     }
 }

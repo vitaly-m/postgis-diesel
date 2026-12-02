@@ -20,6 +20,33 @@ pub trait WriteToSql: EwkbSerializable {
     fn write_body<Writer>(&self, out: &mut Writer) -> Result<(), std::io::Error>
     where
         Writer: std::io::Write;
+
+    /// Exact byte length of the EWKB `write_to_sql(true, ..)` produces for
+    /// this value (header plus body). Used by the SQLite `ToSql`
+    /// implementations to pre-size the blob buffer with a single allocation.
+    fn ewkb_len(&self) -> usize;
+
+    /// Byte length of the header `write_header(true, ..)` emits: endianness
+    /// byte, geometry type, and the SRID when this value carries one. The
+    /// header length does not depend on the concrete geometry dimensions —
+    /// `dimension()` only ORs bits into the fixed-width type word.
+    fn ewkb_header_len(&self) -> usize {
+        1 + 4 + usize::from(self.srid().is_some()) * 4
+    }
+
+    /// Byte length of `write_body` alone: `ewkb_len` minus this value's own
+    /// header. Composite writers use it for children serialized with
+    /// `write_to_sql(false, ..)`, whose header is always the 5-byte SRID-less
+    /// one: `5 + child.ewkb_body_len()`.
+    fn ewkb_body_len(&self) -> usize {
+        self.ewkb_len() - self.ewkb_header_len()
+    }
+}
+
+/// Exact byte length of a point body (`points::write_body`): the X/Y pair
+/// plus 8 bytes for each of Z/M that the point carries.
+pub(crate) fn ewkb_point_body_len<P: crate::types::PointT>(point: &P) -> usize {
+    16 + usize::from(point.get_z().is_some()) * 8 + usize::from(point.get_m().is_some()) * 8
 }
 
 pub trait ReadFromSql: Sized + EwkbSerializable {

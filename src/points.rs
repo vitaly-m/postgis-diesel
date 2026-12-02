@@ -432,6 +432,11 @@ macro_rules! impl_point_read_write {
                     Writer: std::io::Write {
                         write_body(self, out)
                     }
+
+                fn ewkb_len(&self) -> usize {
+                    self.ewkb_header_len()
+                        + crate::write_to_read_from_sql::ewkb_point_body_len(self)
+                }
             }
 
             impl ReadFromSql for $point {

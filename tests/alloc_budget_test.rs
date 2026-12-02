@@ -469,6 +469,14 @@ mod sqlite_budget {
             ($label:expr, $value:expr) => {{
                 let value = $value;
                 let expected = ewkb(&value);
+                // Per-type pin: the advertised exact length equals the
+                // written EWKB length (pre-sized buffer must be exact).
+                assert_eq!(
+                    value.ewkb_len(),
+                    expected.len(),
+                    "ewkb_len != written EWKB length for {}",
+                    $label
+                );
                 assert_eq!(
                     sqlite_emitted_bytes(value),
                     expected,

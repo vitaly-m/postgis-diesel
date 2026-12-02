@@ -53,7 +53,9 @@ macro_rules! impl_to_sql_geometry {
 					out: &mut diesel::serialize::Output<diesel::sqlite::Sqlite>,
 				) -> diesel::serialize::Result {
 					use crate::write_to_read_from_sql::WriteToSql;
-					let mut buffer = Vec::new();
+					// Pre-size the EWKB buffer with its exact length so the
+					// emitted blob costs exactly one allocation.
+					let mut buffer = Vec::with_capacity(self.ewkb_len());
 					self.write_to_sql(true, &mut buffer)?;
 					out.set_value(buffer);
 					Ok(diesel::serialize::IsNull::No)
@@ -109,7 +111,9 @@ macro_rules! impl_point_to_sql_geometry {
 					out: &mut diesel::serialize::Output<diesel::sqlite::Sqlite>,
 				) -> diesel::serialize::Result {
 					use crate::write_to_read_from_sql::WriteToSql;
-					let mut buffer = Vec::new();
+					// Pre-size the EWKB buffer with its exact length so the
+					// emitted blob costs exactly one allocation.
+					let mut buffer = Vec::with_capacity(self.ewkb_len());
 					self.write_to_sql(true, &mut buffer)?;
 					out.set_value(buffer);
 					Ok(diesel::serialize::IsNull::No)
