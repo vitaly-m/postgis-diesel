@@ -34,4 +34,4 @@ Role legend: **Preparation** (structure/stubs so tests compile), **Test** (tests
 
 ## 5. Final verification
 
-- [ ] 5.1 **Verification** — `cargo test --all-features && cargo clippy --all-features -- -D warnings` exit 0; `openspec validate optimize-transform-hot-paths --strict` (via `mise x node@22.21.1 --`) passes; all three reports under `reports/` reference actual measured runs (commands recorded).
+- [x] 5.1 **Verification** — `cargo test --all-features && cargo clippy --all-features -- -D warnings` exit 0; `openspec validate optimize-transform-hot-paths --strict` (via `mise x node@22.21.1 --`) passes; all three reports under `reports/` reference actual measured runs (commands recorded).

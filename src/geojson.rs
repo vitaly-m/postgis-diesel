@@ -265,7 +265,7 @@ impl<'a, T: PointT> Clone for CoordinatesSeed<'a, T> {
                     point_name,
                 } => CoordinatesSeedKind::Single {
                     expected_arity: *expected_arity,
-                    point_name: *point_name,
+                    point_name,
                 },
                 CoordinatesSeedKind::Points => CoordinatesSeedKind::Points,
                 CoordinatesSeedKind::Rings => CoordinatesSeedKind::Rings,
