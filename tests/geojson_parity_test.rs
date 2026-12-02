@@ -206,3 +206,25 @@ fn parse_multi_polygon_matches_fixture() {
     let decoded: MultiPolygon<Point> = serde_json::from_slice(MULTI_POLYGON_GOLDEN).unwrap();
     assert_eq!(decoded, multi_polygon_fixture());
 }
+
+// ------------------------------------- short-coordinate message pin
+
+// The streaming deserialize parser (task 4.3) produces an error whose text
+// differs from the pre-change serde-based parser for malformed short
+// coordinates: the pre-change parser emitted the per-type suffix via
+// `T::from_geo_coordinates` ("invalid size N for Point"), while the streaming
+// parser — which validates the raw stack-resident coordinate before calling
+// `T::new_point` — reports only the arity ("invalid size N"). The error *kind*
+// (a `serde_json::Error` wrapping a `PointConstructorError` from coordinate
+// validation, mapped through the same "invalid coordinates: " prefix) is
+// unchanged; only the size-message text diverges. This pin documents that
+// divergence and locks the new message so it cannot drift silently.
+#[test]
+fn deserialize_short_coordinate_message_pinned() {
+    let bad = "{\"type\":\"LineString\",\"coordinates\":[[1.0],[3.0,4.0]]}";
+    let err = serde_json::from_str::<LineString<Point>>(bad).unwrap_err();
+    assert_eq!(
+        err.to_string(),
+        "invalid coordinates: can't construct point: invalid size 1 at line 1 column 42"
+    );
+}
