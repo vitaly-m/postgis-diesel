@@ -86,7 +86,7 @@ allocation + pin tests (a).
 
 | Type | write_fresh before → after | write_preserved before → after | sqlite `to_sql` allocs | ewkb_len pin |
 |---|---|---|---|---|
-| Point | 120.9 → 119.5 | 5.9 → 5.9 | 5 → 1 | ✓ |
+| Point | 120.9 → 119.5 | 5.9 → 5.9 | 4 → 1 | ✓ |
 | PointZ | 193.0 → 196.2 | 7.5 → 7.4 | 5 → 1 | ✓ |
 | PointM | 192.0 → 194.7 | 7.2 → 7.4 | 5 → 1 | ✓ |
 | PointZM | 199.7 → 193.8 | 8.2 → 7.7 | 5 → 1 | ✓ |
