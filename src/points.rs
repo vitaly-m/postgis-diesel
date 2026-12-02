@@ -503,16 +503,34 @@ fn read_body<Endianness, P>(
 ) -> Result<P, std::io::Error>
 where
     Endianness: byteorder::ByteOrder,
-    P: PointT,
+    P: WirePoint,
 {
+    let g_flag = header.g_type & (Dimension::Z | Dimension::M);
     let x = reader.read_f64::<Endianness>()?;
     let y = reader.read_f64::<Endianness>()?;
+    // Fast path for concrete point types whose header flags match the type's
+    // expected Z/M flags: direct construction, no per-point validation.
+    if P::expected_dimension_flags() == Some(g_flag) {
+        let has_z = g_flag & Dimension::Z == Dimension::Z;
+        let has_m = g_flag & Dimension::M == Dimension::M;
+        let mut z = None;
+        let mut m = None;
+        if has_z {
+            z = Some(reader.read_f64::<Endianness>()?);
+        }
+        if has_m {
+            m = Some(reader.read_f64::<Endianness>()?);
+        }
+        return Ok(P::from_wire(x, y, z, m, header.srid));
+    }
+    // Legacy path (AnyPoint or header/type mismatch): runtime-dimension branches
+    // and full `new_point` validation, unchanged.
     let mut z = None;
-    if header.g_type & Dimension::Z == Dimension::Z {
+    if g_flag & Dimension::Z == Dimension::Z {
         z = Some(reader.read_f64::<Endianness>()?);
     }
     let mut m = None;
-    if header.g_type & Dimension::M == Dimension::M {
+    if g_flag & Dimension::M == Dimension::M {
         m = Some(reader.read_f64::<Endianness>()?);
     }
     Ok(P::new_point(x, y, header.srid, z, m)?)
