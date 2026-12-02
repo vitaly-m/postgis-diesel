@@ -1,5 +1,6 @@
 use crate::{
     ewkb::{EwkbSerializable, GeometryType},
+    points::WirePoint,
     types::*,
 };
 
@@ -98,7 +99,7 @@ where
 
 impl<P> ReadFromSql for GeometryContainer<P>
 where
-    P: PointT,
+    P: WirePoint,
 {
     fn read_body<Endianness>(
         header: crate::ewkb::EwkbHeader,

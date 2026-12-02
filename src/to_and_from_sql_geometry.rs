@@ -1,13 +1,16 @@
 //! Submodule implementing with a macro the `ToSql` of the Geometry variant for several types.
 
 /// Macro implementing the `ToSql` and `FromSql` trait for the Geometry variant.
+/// `$point_bound` is the point-type bound: `crate::types::PointT` for types that
+/// read points through the generic per-point path; `crate::points::WirePoint`
+/// (which extends `PointT`) for types reaching the `LineString` fast path.
 macro_rules! impl_to_sql_geometry {
-	($($type:ty),+) => {
+	($($type:ty),+; $point_bound:path) => {
 		$(
 			#[cfg(feature = "postgres")]
 			impl<P> diesel::deserialize::FromSql<crate::sql_types::Geometry, diesel::pg::Pg> for $type
 			where
-				P: crate::types::PointT,
+				P: $point_bound,
 			{
 				fn from_sql(bytes: diesel::pg::PgValue) -> diesel::deserialize::Result<Self> {
 					use crate::write_to_read_from_sql::ReadFromSql;
@@ -18,7 +21,7 @@ macro_rules! impl_to_sql_geometry {
 			#[cfg(feature = "postgres")]
 			impl<P> diesel::serialize::ToSql<crate::sql_types::Geometry, diesel::pg::Pg> for $type
 			where
-				P: crate::types::PointT,
+				P: $point_bound,
 			{
 				fn to_sql(
 					&self,
@@ -33,7 +36,7 @@ macro_rules! impl_to_sql_geometry {
 			#[cfg(feature = "sqlite")]
 			impl<P> diesel::deserialize::FromSql<crate::sql_types::Geometry, diesel::sqlite::Sqlite> for $type
 			where
-				P: crate::types::PointT,
+				P: $point_bound,
 			{
 				fn from_sql(
 					mut bytes: diesel::sqlite::SqliteValue<'_, '_, '_>,
@@ -46,7 +49,7 @@ macro_rules! impl_to_sql_geometry {
 			#[cfg(feature = "sqlite")]
 			impl<P> diesel::serialize::ToSql<crate::sql_types::Geometry, diesel::sqlite::Sqlite> for $type
 			where
-				P: crate::types::PointT,
+				P: $point_bound,
 			{
 				fn to_sql(
 					&self,
@@ -127,10 +130,20 @@ impl_to_sql_geometry!(
     crate::types::MultiPoint<P>,
     crate::types::MultiLineString<P>,
     crate::types::MultiPolygon<P>,
+    crate::types::Polygon<P>;
+    crate::types::PointT
+);
+
+// Types whose read path reaches `LineString::read_body` (directly or as a
+// collection member) need the `WirePoint` bound (`WirePoint` extends `PointT`).
+impl_to_sql_geometry!(
+    crate::types::LineString<P>;
+    crate::points::WirePoint
+);
+impl_to_sql_geometry!(
     crate::types::GeometryCollection<P>,
-    crate::types::GeometryContainer<P>,
-    crate::types::LineString<P>,
-    crate::types::Polygon<P>
+    crate::types::GeometryContainer<P>;
+    crate::points::WirePoint
 );
 
 impl_point_to_sql_geometry!(
