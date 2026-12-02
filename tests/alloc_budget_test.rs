@@ -462,6 +462,48 @@ mod sqlite_budget {
     }
 
     #[test]
+    fn sqlite_to_sql_single_alloc_all_types() {
+        // The 12 types touched by improvement B: after pre-sizing, every
+        // `ToSql<Geometry, Sqlite>` call is one allocation sized exactly to
+        // the emitted blob.
+        macro_rules! one {
+            ($label:expr, $value:expr) => {{
+                let value = $value;
+                let expected_len = ewkb(&value).len();
+                for _ in 0..3 {
+                    sqlite_to_sql_once(&value);
+                }
+                let stats = measured_stats(|| sqlite_to_sql_once(&value));
+                assert_eq!(
+                    stats.allocations, 1,
+                    "{}: expected 1 allocation, got {}",
+                    $label, stats.allocations
+                );
+                assert_eq!(
+                    stats.max_size, expected_len,
+                    "{}: single allocation must equal the emitted length {}",
+                    $label, expected_len
+                );
+            }};
+        }
+        one!("Point", point(1));
+        one!("PointZ", PointZ::new(1.0, 2.0, 3.0, SRID));
+        one!("PointM", PointM::new(1.0, 2.0, 3.0, SRID));
+        one!("PointZM", PointZM::new(1.0, 2.0, 3.0, 4.0, SRID));
+        one!("AnyPoint", any_point(3));
+        one!("LineString", line_string(N));
+        one!("MultiPoint", multi_point(N));
+        one!("Polygon", polygon(100));
+        one!("MultiLineString", multi_line_string(10, 100));
+        one!("MultiPolygon", multi_polygon(100));
+        one!("GeometryCollection", geometry_collection());
+        one!(
+            "GeometryContainer",
+            GeometryContainer::LineString(line_string(N))
+        );
+    }
+
+    #[test]
     fn sqlite_to_sql_bytes_match() {
         // Every type covered by `impl_to_sql_geometry!` and
         // `impl_point_to_sql_geometry!`.
