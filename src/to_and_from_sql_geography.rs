@@ -68,12 +68,8 @@ macro_rules! impl_point_to_sql_geography {
 }
 
 impl_to_sql_geography!(
-    crate::types::MultiLineString<P>;
-    crate::types::PointT
-);
-
-impl_to_sql_geography!(
     crate::types::LineString<P>,
+    crate::types::MultiLineString<P>,
     crate::types::MultiPoint<P>,
     crate::types::GeometryCollection<P>,
     crate::types::GeometryContainer<P>,
