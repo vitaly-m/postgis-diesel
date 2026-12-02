@@ -127,7 +127,6 @@ macro_rules! impl_point_to_sql_geometry {
 }
 
 impl_to_sql_geometry!(
-    crate::types::MultiPoint<P>,
     crate::types::MultiLineString<P>,
     crate::types::MultiPolygon<P>,
     crate::types::Polygon<P>;
@@ -135,9 +134,11 @@ impl_to_sql_geometry!(
 );
 
 // Types whose read path reaches `LineString::read_body` (directly or as a
-// collection member) need the `WirePoint` bound (`WirePoint` extends `PointT`).
+// collection member) or `MultiPoint::read_body` need the `WirePoint` bound
+// (`WirePoint` extends `PointT`).
 impl_to_sql_geometry!(
-    crate::types::LineString<P>;
+    crate::types::LineString<P>,
+    crate::types::MultiPoint<P>;
     crate::points::WirePoint
 );
 impl_to_sql_geometry!(
