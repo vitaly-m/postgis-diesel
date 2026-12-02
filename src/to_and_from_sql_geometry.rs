@@ -127,9 +127,7 @@ macro_rules! impl_point_to_sql_geometry {
 }
 
 impl_to_sql_geometry!(
-    crate::types::MultiLineString<P>,
-    crate::types::MultiPolygon<P>,
-    crate::types::Polygon<P>;
+    crate::types::MultiLineString<P>;
     crate::types::PointT
 );
 
@@ -138,7 +136,9 @@ impl_to_sql_geometry!(
 // (`WirePoint` extends `PointT`).
 impl_to_sql_geometry!(
     crate::types::LineString<P>,
-    crate::types::MultiPoint<P>;
+    crate::types::MultiPoint<P>,
+    crate::types::Polygon<P>,
+    crate::types::MultiPolygon<P>;
     crate::points::WirePoint
 );
 impl_to_sql_geometry!(

@@ -1,12 +1,11 @@
 use byteorder::{LittleEndian, ReadBytesExt, WriteBytesExt};
 
 use crate::write_to_read_from_sql::{ewkb_point_body_len, EwkbReader, ReadFromSql, WriteToSql};
+use crate::points::{Dimension, WirePoint};
 use crate::{
     ewkb::{EwkbSerializable, GeometryType},
     types::{PointT, Polygon},
 };
-
-use crate::points::Dimension;
 
 impl<P> Polygon<P>
 where
@@ -139,7 +138,7 @@ where
 
 impl<P> ReadFromSql for Polygon<P>
 where
-    P: PointT,
+    P: WirePoint,
 {
     fn read_body<Endianness>(
         header: crate::ewkb::EwkbHeader,
@@ -148,6 +147,51 @@ where
     where
         Endianness: byteorder::ByteOrder,
     {
+        let has_z = header.g_type & Dimension::Z == Dimension::Z;
+        let has_m = header.g_type & Dimension::M == Dimension::M;
+
+        // Geometry-level fast path: per-ring single bounds-checked slice,
+        // one points vector per ring.
+        if let Some(expected_flags) = P::expected_dimension_flags() {
+            if header.g_type & (Dimension::Z | Dimension::M) == expected_flags {
+                let stride = 16 + usize::from(has_z) * 8 + usize::from(has_m) * 8;
+                let rings_n = reader.read_u32::<Endianness>()?;
+                let mut polygon = Polygon::with_capacity(header.srid, rings_n as usize);
+                for _i in 0..rings_n {
+                    let points_n = reader.read_u32::<Endianness>()?;
+                    let payload_len = (points_n as usize).checked_mul(stride).ok_or_else(|| {
+                        std::io::Error::new(
+                            std::io::ErrorKind::UnexpectedEof,
+                            "failed to fill whole buffer",
+                        )
+                    })?;
+                    let payload = reader.take(payload_len)?;
+                    polygon.add_ring_with_capacity(points_n as usize);
+                    let ring = polygon.rings.last_mut().unwrap();
+                    for chunk in payload.chunks_exact(stride) {
+                        let x = Endianness::read_f64(&chunk[0..8]);
+                        let y = Endianness::read_f64(&chunk[8..16]);
+                        let mut z = None;
+                        let mut m = None;
+                        let mut offset = 16;
+                        if has_z {
+                            z = Some(Endianness::read_f64(&chunk[offset..offset + 8]));
+                            offset += 8;
+                        }
+                        if has_m {
+                            m = Some(Endianness::read_f64(&chunk[offset..offset + 8]));
+                        }
+                        ring.push(P::from_wire(x, y, z, m, header.srid));
+                    }
+                }
+                debug_assert_eq!(polygon.srid, header.srid);
+                return Ok(polygon);
+            }
+        }
+
+        // Legacy per-point path: header/point dimension mismatch or a
+        // runtime-dimension type (AnyPoint) — identical to the pre-fast-path
+        // behavior.
         let rings_n = reader.read_u32::<Endianness>()?;
         let mut polygon = Polygon::with_capacity(header.srid, rings_n as usize);
         for _i in 0..rings_n {

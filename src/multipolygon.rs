@@ -1,7 +1,7 @@
 use crate::write_to_read_from_sql::{EwkbReader, ReadFromSql, WriteToSql};
 use crate::{
     ewkb::{EwkbSerializable, GeometryType},
-    points::Dimension,
+    points::{Dimension, WirePoint},
     types::*,
 };
 use byteorder::{LittleEndian, ReadBytesExt, WriteBytesExt};
@@ -107,7 +107,7 @@ where
 
 impl<P> ReadFromSql for MultiPolygon<P>
 where
-    P: PointT,
+    P: WirePoint,
 {
     fn read_body<Endianness>(
         header: crate::ewkb::EwkbHeader,
