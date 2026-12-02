@@ -6,46 +6,59 @@
 //! the current implementation — the suite is green on day one; the guard
 //! value is future regressions.
 //!
-//! The counter is process-wide, so this file MUST run serialized:
-//! `cargo test --features __bench_internals,serde_geojson --test alloc_budget_test -- --test-threads=1`.
-//! No database engine access; inputs are built inline (tests/ never imports
-//! `benches/`, design D5).
+//! The counter is thread-local and every test additionally holds `TEST_LOCK`
+//! for its whole length: cargo runs the tests of one binary on several
+//! threads, and libtest itself (result reporting on worker threads, progress
+//! output on the main thread) allocates outside any test body — only a
+//! per-thread counter keeps a measurement clean of that, so the default
+//! multi-threaded `cargo test` run is deterministic without
+//! `--test-threads=1`. No database engine access; inputs are built inline
+//! (tests/ never imports `benches/`, design D5).
 
 use std::alloc::{GlobalAlloc, Layout, System};
+use std::cell::Cell;
 use std::hint::black_box;
-use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::{Mutex, MutexGuard, PoisonError};
 
 use postgis_diesel::types::{
     LineString, MultiPoint, MultiPolygon, Point, PointM, PointZ, PointZM, Polygon,
 };
 use postgis_diesel::write_to_read_from_sql::{ReadFromSql, WriteToSql};
 
-/// Heap allocation calls requested from the allocator since the last reset.
-static HEAP_ALLOCS: AtomicUsize = AtomicUsize::new(0);
-
-/// Largest allocation (in bytes) requested since the last reset. Tracked so a
-/// test can pin `capacity == emitted length` for single-allocation budgets.
-static MAX_ALLOC_SIZE: AtomicUsize = AtomicUsize::new(0);
+// Heap allocation calls requested from the allocator by the counting thread
+// since its last reset. Thread-local so that allocations of other threads
+// (libtest result reporting, progress output, other tests) can never pollute
+// a measurement. Const-initialized `Cell`: no lazy init, no destructor, so
+// it is safe to touch from inside the global allocator itself. (Plain
+// comments: doc comments do not attach to a `thread_local!` invocation.)
+thread_local! {
+    static HEAP_ALLOCS: Cell<usize> = const { Cell::new(0) };
+    // Largest allocation (in bytes) requested since the last reset. Tracked
+    // so a test can pin `capacity == emitted length` for single-allocation
+    // budgets. (Plain comment: doc comments do not attach inside
+    // `thread_local!`.)
+    static MAX_ALLOC_SIZE: Cell<usize> = const { Cell::new(0) };
+}
 
 /// Wraps `System` and counts every alloc/realloc/alloc_zeroed request.
 struct CountingAlloc;
 
 unsafe impl GlobalAlloc for CountingAlloc {
     unsafe fn alloc(&self, layout: Layout) -> *mut u8 {
-        HEAP_ALLOCS.fetch_add(1, Ordering::Relaxed);
-        MAX_ALLOC_SIZE.fetch_max(layout.size(), Ordering::Relaxed);
+        HEAP_ALLOCS.with(|c| c.set(c.get() + 1));
+        MAX_ALLOC_SIZE.with(|m| m.set(m.get().max(layout.size())));
         System.alloc(layout)
     }
 
     unsafe fn realloc(&self, ptr: *mut u8, layout: Layout, new_size: usize) -> *mut u8 {
-        HEAP_ALLOCS.fetch_add(1, Ordering::Relaxed);
-        MAX_ALLOC_SIZE.fetch_max(new_size, Ordering::Relaxed);
+        HEAP_ALLOCS.with(|c| c.set(c.get() + 1));
+        MAX_ALLOC_SIZE.with(|m| m.set(m.get().max(new_size)));
         System.realloc(ptr, layout, new_size)
     }
 
     unsafe fn alloc_zeroed(&self, layout: Layout) -> *mut u8 {
-        HEAP_ALLOCS.fetch_add(1, Ordering::Relaxed);
-        MAX_ALLOC_SIZE.fetch_max(layout.size(), Ordering::Relaxed);
+        HEAP_ALLOCS.with(|c| c.set(c.get() + 1));
+        MAX_ALLOC_SIZE.with(|m| m.set(m.get().max(layout.size())));
         System.alloc_zeroed(layout)
     }
 
@@ -56,6 +69,16 @@ unsafe impl GlobalAlloc for CountingAlloc {
 
 #[global_allocator]
 static ALLOCATOR: CountingAlloc = CountingAlloc;
+
+/// Serializes the tests of this file so they do not interleave fixture work:
+/// each test holds this guard for its whole length, fixtures and warm-up
+/// included. Poisoning is deliberately recovered: a failed assertion only
+/// leaves the counters dirty, and every measured region resets them anyway.
+static TEST_LOCK: Mutex<()> = Mutex::new(());
+
+fn lock_measurements() -> MutexGuard<'static, ()> {
+    TEST_LOCK.lock().unwrap_or_else(PoisonError::into_inner)
+}
 
 /// Allocation statistics of one measured operation.
 struct MeasureStats {
@@ -68,12 +91,12 @@ struct MeasureStats {
 /// warm up lazily-initialized code paths before invoking this so the numbers
 /// are the operation alone.
 fn measured_stats<F: FnMut()>(mut operation: F) -> MeasureStats {
-    HEAP_ALLOCS.store(0, Ordering::Relaxed);
-    MAX_ALLOC_SIZE.store(0, Ordering::Relaxed);
+    HEAP_ALLOCS.with(|c| c.set(0));
+    MAX_ALLOC_SIZE.with(|m| m.set(0));
     operation();
     MeasureStats {
-        allocations: HEAP_ALLOCS.load(Ordering::Relaxed),
-        max_size: MAX_ALLOC_SIZE.load(Ordering::Relaxed),
+        allocations: HEAP_ALLOCS.with(|c| c.get()),
+        max_size: MAX_ALLOC_SIZE.with(|m| m.get()),
     }
 }
 
@@ -141,6 +164,7 @@ fn ceil_log2(x: usize) -> usize {
 
 #[test]
 fn read_point_allocations_fit_budget() {
+    let _serial = lock_measurements();
     // Budget row: read Point / PointZ / PointM / PointZM = 0 allocations.
     let point_bytes = ewkb(&Point::new(1.0, 2.0, SRID));
     let point_z_bytes = ewkb(&PointZ::new(1.0, 2.0, 3.0, SRID));
@@ -184,6 +208,7 @@ fn read_point_allocations_fit_budget() {
 
 #[test]
 fn read_line_string_allocations_fit_budget() {
+    let _serial = lock_measurements();
     // Budget row: read LineString<P> (n) = 1 (one pre-reserved points Vec).
     let bytes = ewkb(&line_string(5));
     let used = measured(|| {
@@ -194,6 +219,7 @@ fn read_line_string_allocations_fit_budget() {
 
 #[test]
 fn read_multi_point_allocations_fit_budget() {
+    let _serial = lock_measurements();
     // Budget row: read MultiPoint<P> (n) = 1 (one pre-reserved points Vec).
     let bytes = ewkb(&multi_point(5));
     let used = measured(|| {
@@ -204,6 +230,7 @@ fn read_multi_point_allocations_fit_budget() {
 
 #[test]
 fn read_polygon_allocations_fit_budget() {
+    let _serial = lock_measurements();
     // Budget row: read Polygon<P> (n, r) = 1 + r (rings Vec + one points
     // Vec per ring, all pre-reserved from the header).
     const RINGS: usize = 2;
@@ -221,6 +248,7 @@ fn read_polygon_allocations_fit_budget() {
 
 #[test]
 fn read_multi_polygon_allocations_fit_budget() {
+    let _serial = lock_measurements();
     // Budget row: read MultiPolygon<P> (n, 10 polygons, r rings total) = 11 + r
     // (polygons Vec + per polygon a rings Vec + one points Vec per ring).
     const RINGS_TOTAL: usize = 10;
@@ -240,6 +268,7 @@ fn read_multi_polygon_allocations_fit_budget() {
 
 #[test]
 fn write_into_reserved_buffer_allocations_fit_budget() {
+    let _serial = lock_measurements();
     // Budget row: write_to_sql into a buffer reserved to final size = 0.
     let line = line_string(5);
     let mut fresh = Vec::new();
@@ -259,6 +288,7 @@ fn write_into_reserved_buffer_allocations_fit_budget() {
 
 #[test]
 fn write_into_fresh_vec_allocations_fit_budget() {
+    let _serial = lock_measurements();
     // Budget row: write_to_sql into a fresh Vec<u8> = ceil(log2 L) + 1
     // (doubling growth of the byte buffer up to final length L).
     let line = line_string(5);
@@ -303,6 +333,7 @@ mod geojson_budget {
 
     #[test]
     fn geojson_serialize_line_string_allocations_fit_budget() {
+        let _serial = lock_measurements();
         let line = line_string(N);
         // Warm up so lazily-initialized paths do not pollute the count.
         let warm = serde_json::to_string(&line).unwrap();
@@ -326,6 +357,7 @@ mod geojson_budget {
 
     #[test]
     fn geojson_deserialize_line_string_allocations_fit_budget() {
+        let _serial = lock_measurements();
         let line = line_string(N);
         let json = serde_json::to_string(&line).unwrap();
         let warm: LineString<Point> = serde_json::from_str(&json).unwrap();
@@ -442,6 +474,7 @@ mod sqlite_budget {
 
     #[test]
     fn sqlite_to_sql_single_alloc() {
+        let _serial = lock_measurements();
         let value = GeometryContainer::LineString(line_string(N));
         // Warm the exact call under measurement (lazy allocator paths).
         for _ in 0..3 {
@@ -463,6 +496,7 @@ mod sqlite_budget {
 
     #[test]
     fn sqlite_to_sql_single_alloc_all_types() {
+        let _serial = lock_measurements();
         // The 12 types touched by improvement B: after pre-sizing, every
         // `ToSql<Geometry, Sqlite>` call is one allocation sized exactly to
         // the emitted blob.
@@ -505,6 +539,7 @@ mod sqlite_budget {
 
     #[test]
     fn sqlite_to_sql_bytes_match() {
+        let _serial = lock_measurements();
         // Every type covered by `impl_to_sql_geometry!` and
         // `impl_point_to_sql_geometry!`.
         macro_rules! case {
