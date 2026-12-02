@@ -49,33 +49,76 @@ pub(crate) fn ewkb_point_body_len<P: crate::types::PointT>(point: &P) -> usize {
     16 + usize::from(point.get_z().is_some()) * 8 + usize::from(point.get_m().is_some()) * 8
 }
 
+/// Bounds-checked slice cursor for the EWKB read path (replaces
+/// `std::io::Cursor`). `take(n)` performs a single bounds check for `n`
+/// bytes; a shortage is reported as `ErrorKind::UnexpectedEof`, the same
+/// kind `read_exact` on a cursor produced. Scalar reads keep working via
+/// the `io::Read` impl, so bodies migrate mechanically; fast paths decode
+/// from `take` subslices.
+pub struct EwkbReader<'a> {
+    bytes: &'a [u8],
+    pos: usize,
+}
+
+impl<'a> EwkbReader<'a> {
+    pub(crate) fn new(bytes: &'a [u8]) -> Self {
+        Self { bytes, pos: 0 }
+    }
+
+    /// Returns the next `n` bytes and advances the position, with one
+    /// bounds check. Errors with `ErrorKind::UnexpectedEof` when fewer
+    /// than `n` bytes remain.
+    pub(crate) fn take(&mut self, n: usize) -> Result<&'a [u8], std::io::Error> {
+        let eof = || {
+            std::io::Error::new(
+                std::io::ErrorKind::UnexpectedEof,
+                "failed to fill whole buffer",
+            )
+        };
+        let end = self.pos.checked_add(n).ok_or_else(eof)?;
+        if end > self.bytes.len() {
+            return Err(eof());
+        }
+        let slice = &self.bytes[self.pos..end];
+        self.pos = end;
+        Ok(slice)
+    }
+}
+
+impl std::io::Read for EwkbReader<'_> {
+    fn read(&mut self, buf: &mut [u8]) -> Result<usize, std::io::Error> {
+        let n = buf.len().min(self.bytes.len() - self.pos);
+        buf[..n].copy_from_slice(&self.bytes[self.pos..self.pos + n]);
+        self.pos += n;
+        Ok(n)
+    }
+}
+
 pub trait ReadFromSql: Sized + EwkbSerializable {
     fn read_from_sql(bytes: &[u8]) -> Result<Self, std::io::Error> {
-        use byteorder::ReadBytesExt;
-        use std::io::Cursor;
-        let mut cursor = Cursor::new(bytes);
-        let endianness = cursor.read_u8()?;
+        let mut reader = EwkbReader::new(bytes);
+        // `take` stays live on every build: fast paths use it from 3.3 on.
+        let endianness = reader.take(1)?[0];
         if endianness == BIG_ENDIAN {
-            let header = Self::read_header::<BigEndian, _>(&mut cursor)?;
-            Self::read_body::<BigEndian, _>(
+            let header = Self::read_header::<BigEndian, _>(&mut reader)?;
+            Self::read_body::<BigEndian>(
                 header.expect(Self::expected_geometry_variant(header.g_type))?,
-                &mut cursor,
+                &mut reader,
             )
         } else {
-            let header = Self::read_header::<LittleEndian, _>(&mut cursor)?;
-            Self::read_body::<LittleEndian, _>(
+            let header = Self::read_header::<LittleEndian, _>(&mut reader)?;
+            Self::read_body::<LittleEndian>(
                 header.expect(Self::expected_geometry_variant(header.g_type))?,
-                &mut cursor,
+                &mut reader,
             )
         }
     }
 
-    fn read_body<Endianness, Reader>(
+    fn read_body<Endianness>(
         header: EwkbHeader,
-        reader: &mut Reader,
+        reader: &mut EwkbReader,
     ) -> Result<Self, std::io::Error>
     where
-        Reader: std::io::Read,
         Endianness: byteorder::ByteOrder;
 }
 

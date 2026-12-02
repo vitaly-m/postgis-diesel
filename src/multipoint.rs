@@ -1,4 +1,4 @@
-use crate::write_to_read_from_sql::{ReadFromSql, WriteToSql};
+use crate::write_to_read_from_sql::{EwkbReader, ReadFromSql, WriteToSql};
 use crate::{
     ewkb::{EwkbSerializable, GeometryType},
     points::Dimension,
@@ -67,12 +67,11 @@ impl<P> ReadFromSql for MultiPoint<P>
 where
     P: PointT,
 {
-    fn read_body<Endianness, Reader>(
+    fn read_body<Endianness>(
         header: crate::ewkb::EwkbHeader,
-        reader: &mut Reader,
+        reader: &mut EwkbReader,
     ) -> Result<Self, std::io::Error>
     where
-        Reader: std::io::Read,
         Endianness: byteorder::ByteOrder,
     {
         let len = reader.read_u32::<Endianness>()?;
@@ -81,7 +80,7 @@ where
             // skip 1 byte for byte order and 4 bytes for point type
             reader.read_u8()?;
             reader.read_u32::<Endianness>()?;
-            mp.add_point(P::read_body::<Endianness, Reader>(header, reader)?);
+            mp.add_point(P::read_body::<Endianness>(header, reader)?);
         }
         Ok(mp)
     }

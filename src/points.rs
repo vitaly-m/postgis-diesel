@@ -2,7 +2,7 @@ use crate::ewkb::EwkbHeader;
 use crate::{
     ewkb::{EwkbSerializable, GeometryType},
     types::*,
-    write_to_read_from_sql::{ReadFromSql, WriteToSql},
+    write_to_read_from_sql::{EwkbReader, ReadFromSql, WriteToSql},
 };
 use byteorder::{LittleEndian, ReadBytesExt, WriteBytesExt};
 
@@ -401,12 +401,11 @@ where
     Ok(())
 }
 
-fn read_body<Endianness, Reader, P>(
+fn read_body<Endianness, P>(
     header: EwkbHeader,
-    reader: &mut Reader,
+    reader: &mut EwkbReader,
 ) -> Result<P, std::io::Error>
 where
-    Reader: std::io::Read,
     Endianness: byteorder::ByteOrder,
     P: PointT,
 {
@@ -440,11 +439,10 @@ macro_rules! impl_point_read_write {
             }
 
             impl ReadFromSql for $point {
-                fn read_body<Endianness, Reader>(header: EwkbHeader, reader: &mut Reader) -> Result<Self, std::io::Error>
+                fn read_body<Endianness>(header: EwkbHeader, reader: &mut EwkbReader) -> Result<Self, std::io::Error>
                 where
-                    Reader: std::io::Read,
                     Endianness: byteorder::ByteOrder {
-                        read_body::<Endianness, Reader, Self>(header, reader)
+                        read_body::<Endianness, Self>(header, reader)
                     }
             }
         )+

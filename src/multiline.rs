@@ -1,6 +1,6 @@
 use byteorder::{LittleEndian, ReadBytesExt, WriteBytesExt};
 
-use crate::write_to_read_from_sql::{ReadFromSql, WriteToSql};
+use crate::write_to_read_from_sql::{EwkbReader, ReadFromSql, WriteToSql};
 use crate::{
     ewkb::{EwkbSerializable, GeometryType},
     points::Dimension,
@@ -134,12 +134,11 @@ impl<P> ReadFromSql for MultiLineString<P>
 where
     P: PointT,
 {
-    fn read_body<Endianness, Reader>(
+    fn read_body<Endianness>(
         header: crate::ewkb::EwkbHeader,
-        reader: &mut Reader,
+        reader: &mut EwkbReader,
     ) -> Result<Self, std::io::Error>
     where
-        Reader: std::io::Read,
         Endianness: byteorder::ByteOrder,
     {
         let lines_n = reader.read_u32::<Endianness>().unwrap();
@@ -151,7 +150,7 @@ where
             let points_n = reader.read_u32::<Endianness>().unwrap();
             multiline.add_line_with_cap(points_n as usize);
             for _p in 0..points_n {
-                let point = P::read_body::<Endianness, Reader>(header, reader)?;
+                let point = P::read_body::<Endianness>(header, reader)?;
                 multiline.add_point(point).unwrap();
             }
         }

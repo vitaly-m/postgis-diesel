@@ -4,7 +4,7 @@ use crate::{
     types::*,
 };
 
-use crate::write_to_read_from_sql::{ReadFromSql, WriteToSql};
+use crate::write_to_read_from_sql::{EwkbReader, ReadFromSql, WriteToSql};
 
 use byteorder::{LittleEndian, ReadBytesExt, WriteBytesExt};
 
@@ -68,12 +68,11 @@ impl<P> ReadFromSql for GeometryCollection<P>
 where
     P: PointT,
 {
-    fn read_body<Endianness, Reader>(
+    fn read_body<Endianness>(
         header: crate::ewkb::EwkbHeader,
-        reader: &mut Reader,
+        reader: &mut EwkbReader,
     ) -> Result<Self, std::io::Error>
     where
-        Reader: std::io::Read,
         Endianness: byteorder::ByteOrder,
     {
         let geometries_n = reader.read_u32::<Endianness>()?;
@@ -84,36 +83,30 @@ where
             let geom_type = GeometryType::from(reader.read_u32::<Endianness>()?);
             let g_container = match geom_type {
                 GeometryType::Point => {
-                    GeometryContainer::Point(P::read_body::<Endianness, Reader>(header, reader)?)
+                    GeometryContainer::Point(P::read_body::<Endianness>(header, reader)?)
                 }
                 GeometryType::LineString => {
-                    GeometryContainer::LineString(LineString::read_body::<Endianness, Reader>(
+                    GeometryContainer::LineString(LineString::read_body::<Endianness>(
                         header, reader,
                     )?)
                 }
                 GeometryType::Polygon => {
-                    GeometryContainer::Polygon(Polygon::read_body::<Endianness, Reader>(
-                        header, reader,
-                    )?)
+                    GeometryContainer::Polygon(Polygon::read_body::<Endianness>(header, reader)?)
                 }
                 GeometryType::MultiPoint => {
-                    GeometryContainer::MultiPoint(MultiPoint::read_body::<Endianness, Reader>(
+                    GeometryContainer::MultiPoint(MultiPoint::read_body::<Endianness>(
                         header, reader,
                     )?)
                 }
-                GeometryType::MultiLineString => {
-                    GeometryContainer::MultiLineString(MultiLineString::read_body::<
-                        Endianness,
-                        Reader,
-                    >(header, reader)?)
-                }
+                GeometryType::MultiLineString => GeometryContainer::MultiLineString(
+                    MultiLineString::read_body::<Endianness>(header, reader)?,
+                ),
                 GeometryType::MultiPolygon => GeometryContainer::MultiPolygon(
-                    MultiPolygon::read_body::<Endianness, Reader>(header, reader)?,
+                    MultiPolygon::read_body::<Endianness>(header, reader)?,
                 ),
                 GeometryType::GeometryCollection => {
                     GeometryContainer::GeometryCollection(GeometryCollection::read_body::<
                         Endianness,
-                        Reader,
                     >(header, reader)?)
                 }
             };

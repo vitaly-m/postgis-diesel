@@ -1,9 +1,7 @@
 use byteorder::{LittleEndian, ReadBytesExt, WriteBytesExt};
 
 use crate::points::Dimension;
-use crate::write_to_read_from_sql::{
-    ewkb_point_body_len, ReadFromSql, WriteToSql,
-};
+use crate::write_to_read_from_sql::{ewkb_point_body_len, EwkbReader, ReadFromSql, WriteToSql};
 use crate::{
     ewkb::{EwkbSerializable, GeometryType},
     types::{LineString, PointT},
@@ -88,18 +86,17 @@ impl<P> ReadFromSql for LineString<P>
 where
     P: PointT,
 {
-    fn read_body<Endianness, Reader>(
+    fn read_body<Endianness>(
         header: crate::ewkb::EwkbHeader,
-        reader: &mut Reader,
+        reader: &mut EwkbReader,
     ) -> Result<Self, std::io::Error>
     where
-        Reader: std::io::Read,
         Endianness: byteorder::ByteOrder,
     {
         let len = reader.read_u32::<Endianness>()?;
         let mut ls = LineString::with_capacity(header.srid, len as usize);
         for _i in 0..len {
-            ls.add_point(P::read_body::<Endianness, Reader>(header, reader)?)
+            ls.add_point(P::read_body::<Endianness>(header, reader)?)
                 .unwrap();
         }
         Ok(ls)
@@ -123,8 +120,6 @@ where
     }
 
     fn ewkb_len(&self) -> usize {
-        self.ewkb_header_len()
-            + 4
-            + self.points.iter().map(ewkb_point_body_len).sum::<usize>()
+        self.ewkb_header_len() + 4 + self.points.iter().map(ewkb_point_body_len).sum::<usize>()
     }
 }
