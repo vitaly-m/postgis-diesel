@@ -23,22 +23,29 @@ use postgis_diesel::write_to_read_from_sql::{ReadFromSql, WriteToSql};
 /// Heap allocation calls requested from the allocator since the last reset.
 static HEAP_ALLOCS: AtomicUsize = AtomicUsize::new(0);
 
+/// Largest allocation (in bytes) requested since the last reset. Tracked so a
+/// test can pin `capacity == emitted length` for single-allocation budgets.
+static MAX_ALLOC_SIZE: AtomicUsize = AtomicUsize::new(0);
+
 /// Wraps `System` and counts every alloc/realloc/alloc_zeroed request.
 struct CountingAlloc;
 
 unsafe impl GlobalAlloc for CountingAlloc {
     unsafe fn alloc(&self, layout: Layout) -> *mut u8 {
         HEAP_ALLOCS.fetch_add(1, Ordering::Relaxed);
+        MAX_ALLOC_SIZE.fetch_max(layout.size(), Ordering::Relaxed);
         System.alloc(layout)
     }
 
     unsafe fn realloc(&self, ptr: *mut u8, layout: Layout, new_size: usize) -> *mut u8 {
         HEAP_ALLOCS.fetch_add(1, Ordering::Relaxed);
+        MAX_ALLOC_SIZE.fetch_max(new_size, Ordering::Relaxed);
         System.realloc(ptr, layout, new_size)
     }
 
     unsafe fn alloc_zeroed(&self, layout: Layout) -> *mut u8 {
         HEAP_ALLOCS.fetch_add(1, Ordering::Relaxed);
+        MAX_ALLOC_SIZE.fetch_max(layout.size(), Ordering::Relaxed);
         System.alloc_zeroed(layout)
     }
 
@@ -50,13 +57,31 @@ unsafe impl GlobalAlloc for CountingAlloc {
 #[global_allocator]
 static ALLOCATOR: CountingAlloc = CountingAlloc;
 
+/// Allocation statistics of one measured operation.
+struct MeasureStats {
+    allocations: usize,
+    max_size: usize,
+}
+
+/// Runs `operation` with a freshly reset counter and returns the number of
+/// heap allocation calls it made plus the largest requested size. Callers
+/// warm up lazily-initialized code paths before invoking this so the numbers
+/// are the operation alone.
+fn measured_stats<F: FnMut()>(mut operation: F) -> MeasureStats {
+    HEAP_ALLOCS.store(0, Ordering::Relaxed);
+    MAX_ALLOC_SIZE.store(0, Ordering::Relaxed);
+    operation();
+    MeasureStats {
+        allocations: HEAP_ALLOCS.load(Ordering::Relaxed),
+        max_size: MAX_ALLOC_SIZE.load(Ordering::Relaxed),
+    }
+}
+
 /// Runs `operation` with a freshly reset counter and returns the number of
 /// heap allocation calls it made. Callers warm up lazily-initialized code
 /// paths before invoking this so the count is the operation alone.
-fn measured<F: FnMut()>(mut operation: F) -> usize {
-    HEAP_ALLOCS.store(0, Ordering::Relaxed);
-    operation();
-    HEAP_ALLOCS.load(Ordering::Relaxed)
+fn measured<F: FnMut()>(operation: F) -> usize {
+    measured_stats(operation).allocations
 }
 
 /// SRID of every fixture (EWKB wire always carries it via `write_to_sql(true, ..)`).
@@ -319,6 +344,153 @@ mod geojson_budget {
             "from_str allocated {}, pinned exact count {}",
             used,
             DESERIALIZE_PIN
+        );
+    }
+}
+
+// ------------------------------------------------------------- SQLite writes
+/// Budgets for the SQLite bind path (`ToSql<Geometry, Sqlite>`), improvement
+/// B of `openspec/changes/optimize-transform-hot-paths`: the emitted EWKB
+/// blob must be produced with exactly one allocation whose capacity equals
+/// the exact blob length, byte-identical to `write_to_sql(true, ..)`.
+#[cfg(feature = "sqlite")]
+mod sqlite_budget {
+    use super::*;
+    use diesel::connection::Connection;
+    use diesel::query_dsl::RunQueryDsl;
+    use diesel::serialize::ToSql as DieselToSql;
+    use diesel::sqlite::Sqlite;
+    use postgis_diesel::sql_types::Geometry;
+    use postgis_diesel::types::{
+        AnyPoint, GeometryCollection, GeometryContainer, MultiLineString,
+    };
+
+    /// Coordinate count of the SQLite fixtures (normative scenario size).
+    const N: usize = 1_000;
+
+    /// Invokes `ToSql<Geometry, Sqlite>::to_sql` exactly once with a fresh
+    /// diesel `Output` — the same call the sqlite bind collector makes
+    /// (diesel 2.4 `SqliteBindCollector::push_bound_value`).
+    fn sqlite_to_sql_once<T>(value: &T)
+    where
+        T: DieselToSql<Geometry, Sqlite>,
+    {
+        let mut metadata = ();
+        let mut out = diesel::serialize::Output::new(
+            diesel::sqlite::SqliteBindValue::from(Vec::new()),
+            &mut metadata,
+        );
+        DieselToSql::<Geometry, Sqlite>::to_sql(value, &mut out).expect("sqlite to_sql");
+    }
+
+    #[derive(diesel::deserialize::QueryableByName)]
+    struct BlobRow {
+        #[diesel(sql_type = diesel::sql_types::Binary)]
+        blob: Vec<u8>,
+    }
+
+    /// The bytes sqlite actually received for `value`: bind it as a
+    /// `Geometry` parameter on an in-memory connection and echo it back.
+    /// This is the blob `ToSql<Geometry, Sqlite>` emitted, via public API.
+    fn sqlite_emitted_bytes<T>(value: T) -> Vec<u8>
+    where
+        T: DieselToSql<Geometry, Sqlite>,
+    {
+        let mut conn = diesel::sqlite::SqliteConnection::establish(":memory:")
+            .expect("in-memory sqlite");
+        let row: BlobRow = diesel::sql_query("SELECT ? AS blob")
+            .bind::<Geometry, _>(value)
+            .get_result(&mut conn)
+            .expect("echo bound blob");
+        row.blob
+    }
+
+    fn multi_line_string(lines: usize, points_per_line: usize) -> MultiLineString<Point> {
+        let mut multiline = MultiLineString::new(SRID);
+        for _ in 0..lines {
+            multiline.add_line_with_cap(points_per_line);
+            multiline
+                .add_points((1..=points_per_line).map(point))
+                .unwrap();
+        }
+        multiline
+    }
+
+    /// Mixed-dimension `AnyPoint` (2D/Z/M/ZM round robin).
+    fn any_point(i: usize) -> AnyPoint {
+        match i % 4 {
+            0 => AnyPoint::Point(point(i)),
+            1 => AnyPoint::PointZ(PointZ::new(i as f64, (2 * i) as f64, (3 * i) as f64, SRID)),
+            2 => AnyPoint::PointM(PointM::new(i as f64, (2 * i) as f64, (3 * i) as f64, SRID)),
+            _ => AnyPoint::PointZM(PointZM::new(
+                i as f64,
+                (2 * i) as f64,
+                (3 * i) as f64,
+                (4 * i) as f64,
+                SRID,
+            )),
+        }
+    }
+
+    fn geometry_collection() -> GeometryCollection<Point> {
+        let mut collection = GeometryCollection::new(SRID);
+        collection.add_geometry(GeometryContainer::Point(point(1)));
+        collection.add_geometry(GeometryContainer::LineString(line_string(10)));
+        collection.add_geometry(GeometryContainer::Polygon(polygon(10)));
+        collection
+    }
+
+    #[test]
+    fn sqlite_to_sql_single_alloc() {
+        let value = GeometryContainer::LineString(line_string(N));
+        // Warm the exact call under measurement (lazy allocator paths).
+        for _ in 0..3 {
+            sqlite_to_sql_once(&value);
+        }
+        let expected_len = ewkb(&value).len();
+        let stats = measured_stats(|| sqlite_to_sql_once(&value));
+        assert_eq!(
+            stats.allocations, 1,
+            "ToSql<Geometry, Sqlite> must allocate exactly once \
+             (pre-resized EWKB buffer), got {}",
+            stats.allocations
+        );
+        assert_eq!(
+            stats.max_size, expected_len,
+            "the single allocation must be sized to the exact emitted blob length"
+        );
+    }
+
+    #[test]
+    fn sqlite_to_sql_bytes_match() {
+        // Every type covered by `impl_to_sql_geometry!` and
+        // `impl_point_to_sql_geometry!`.
+        macro_rules! case {
+            ($label:expr, $value:expr) => {{
+                let value = $value;
+                let expected = ewkb(&value);
+                assert_eq!(
+                    sqlite_emitted_bytes(value),
+                    expected,
+                    "sqlite bind blob differs from write_to_sql(true, ..) for {}",
+                    $label
+                );
+            }};
+        }
+        case!("Point", point(1));
+        case!("PointZ", PointZ::new(1.0, 2.0, 3.0, SRID));
+        case!("PointM", PointM::new(1.0, 2.0, 3.0, SRID));
+        case!("PointZM", PointZM::new(1.0, 2.0, 3.0, 4.0, SRID));
+        case!("AnyPoint", any_point(3));
+        case!("LineString", line_string(N));
+        case!("MultiPoint", multi_point(N));
+        case!("Polygon", polygon(100));
+        case!("MultiLineString", multi_line_string(10, 100));
+        case!("MultiPolygon", multi_polygon(100));
+        case!("GeometryCollection", geometry_collection());
+        case!(
+            "GeometryContainer",
+            GeometryContainer::LineString(line_string(N))
         );
     }
 }
