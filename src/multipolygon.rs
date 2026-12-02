@@ -116,6 +116,26 @@ where
     where
         Endianness: byteorder::ByteOrder,
     {
+        // MultiPolygon fast path: dimension flags checked once; per-polygon
+        // decoding delegates to Polygon::read_body, which already runs its
+        // own per-ring fast path.
+        if let Some(expected_flags) = P::expected_dimension_flags() {
+            if header.g_type & (Dimension::Z | Dimension::M) == expected_flags {
+                let polygons_n = reader.read_u32::<Endianness>()?;
+                let mut polygon = MultiPolygon::with_capacity(header.srid, polygons_n as usize);
+                for _i in 0..polygons_n {
+                    // skip 1 byte for byte order and 4 bytes for point type
+                    reader.read_u8()?;
+                    reader.read_u32::<Endianness>()?;
+                    polygon
+                        .polygons
+                        .push(Polygon::<P>::read_body::<Endianness>(header, reader)?);
+                }
+                debug_assert_eq!(polygon.srid, header.srid);
+                return Ok(polygon);
+            }
+        }
+
         let polygons_n = reader.read_u32::<Endianness>()?;
         let mut polygon = MultiPolygon::with_capacity(header.srid, polygons_n as usize);
 
