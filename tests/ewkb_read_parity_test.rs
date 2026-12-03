@@ -21,7 +21,7 @@ use std::io::ErrorKind;
 
 use postgis_diesel::types::{
     GeometryCollection, GeometryContainer, LineString, MultiLineString, MultiPoint, MultiPolygon,
-    Point, PointM, PointZ, PointZM, PointT, Polygon,
+    Point, PointM, PointT, PointZ, PointZM, Polygon,
 };
 use postgis_diesel::write_to_read_from_sql::{ReadFromSql, WriteToSql};
 
@@ -70,8 +70,16 @@ trait FixturePoint: PointT {
             i as f64,
             (2 * i) as f64,
             SRID,
-            if Self::HAS_Z { Some((3 * i) as f64) } else { None },
-            if Self::HAS_M { Some((4 * i) as f64) } else { None },
+            if Self::HAS_Z {
+                Some((3 * i) as f64)
+            } else {
+                None
+            },
+            if Self::HAS_M {
+                Some((4 * i) as f64)
+            } else {
+                None
+            },
         )
         .expect("fixture coordinates must match the point dimension")
     }
@@ -346,7 +354,8 @@ where
         .expect("fixture EWKB serialization");
     assert_eq!(
         le.bytes, written,
-        "[{}] hand-encoded LE bytes differ from write_to_sql(true, ..)", label
+        "[{}] hand-encoded LE bytes differ from write_to_sql(true, ..)",
+        label
     );
     let decoded_le = match T::read_from_sql(&le.bytes) {
         Ok(value) => value,
@@ -354,7 +363,8 @@ where
     };
     assert_eq!(
         decoded_le, expected,
-        "[{}/LE] decoded value differs from the fixture", label
+        "[{}/LE] decoded value differs from the fixture",
+        label
     );
 
     let be = encode(true);
@@ -364,7 +374,8 @@ where
     };
     assert_eq!(
         decoded_be, expected,
-        "[{}/BE] decoded value differs from the fixture", label
+        "[{}/BE] decoded value differs from the fixture",
+        label
     );
 
     truncations::<T>(label, "LE", &le);
@@ -386,7 +397,11 @@ fn truncations<T: ReadFromSql>(label: &str, endian: &str, fixture: &Fixture) {
                 error.kind(),
                 ErrorKind::UnexpectedEof,
                 "[{}/{}] truncation at offset {} inside coordinate span {}..{}",
-                label, endian, cut, start, end
+                label,
+                endian,
+                cut,
+                start,
+                end
             );
         }
     }

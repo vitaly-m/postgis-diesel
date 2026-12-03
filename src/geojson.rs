@@ -25,7 +25,6 @@ pub trait GeoJsonGeometry<V> {
         Self: Sized;
 }
 
-
 // ---------------------------------------------------------------------------
 // Crate-internal fixed-arity coordinate-sequence emitters.
 // Each emits a nested coordinate sequence through `serialize_seq` with no
@@ -97,7 +96,9 @@ impl<T: PointT> Serialize for LineCoordinates<'_, T> {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
         let mut state = serializer.serialize_seq(Some(self.lines.len()))?;
         for line in self.lines {
-            state.serialize_element(&PointCoordinates { points: &line.points })?;
+            state.serialize_element(&PointCoordinates {
+                points: &line.points,
+            })?;
         }
         state.end()
     }
@@ -112,7 +113,9 @@ impl<T: PointT> Serialize for MultiPolygonCoordinates<'_, T> {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
         let mut state = serializer.serialize_seq(Some(self.polygons.len()))?;
         for polygon in self.polygons {
-            state.serialize_element(&RingCoordinates { rings: &polygon.rings })?;
+            state.serialize_element(&RingCoordinates {
+                rings: &polygon.rings,
+            })?;
         }
         state.end()
     }
@@ -290,9 +293,7 @@ impl<'de, T: PointT> DeserializeSeed<'de> for CoordinatesSeed<'_, T> {
             } => {
                 let raw = deserializer.deserialize_seq(RawCoordinateVisitor)?;
                 let point = point_from_raw_sized::<T>(raw, expected_arity, point_name)
-                    .map_err(|e| {
-                        de::Error::custom(format!("invalid coordinates: {}", e))
-                    })?;
+                    .map_err(|e| de::Error::custom(format!("invalid coordinates: {}", e)))?;
                 Ok(CoordinatesShape::Single(point))
             }
             CoordinatesSeedKind::Points => {
@@ -371,9 +372,9 @@ impl<'de, T: PointT> Visitor<'de> for RingsSeqVisitor<T> {
     {
         let mut rings = Vec::with_capacity(seq.size_hint().unwrap_or(0));
         while let Some(shape) = seq.next_element_seed(CoordinatesSeed::<T>::points())? {
-            let ring = shape
-                .into_points()
-                .ok_or_else(|| de::Error::custom("invalid coordinates: expected a sequence of points"))?;
+            let ring = shape.into_points().ok_or_else(|| {
+                de::Error::custom("invalid coordinates: expected a sequence of points")
+            })?;
             rings.push(ring);
         }
         Ok(rings)
@@ -398,9 +399,9 @@ impl<'de, T: PointT> Visitor<'de> for PolygonsSeqVisitor<T> {
     {
         let mut polygons = Vec::with_capacity(seq.size_hint().unwrap_or(0));
         while let Some(shape) = seq.next_element_seed(CoordinatesSeed::<T>::rings())? {
-            let rings = shape
-                .into_rings()
-                .ok_or_else(|| de::Error::custom("invalid coordinates: expected a sequence of rings"))?;
+            let rings = shape.into_rings().ok_or_else(|| {
+                de::Error::custom("invalid coordinates: expected a sequence of rings")
+            })?;
             polygons.push(rings);
         }
         Ok(polygons)
@@ -532,10 +533,11 @@ impl<'de> Deserialize<'de> for Point {
     where
         D: Deserializer<'de>,
     {
-        let shape = deserializer.deserialize_map(GeometryOuterVisitor::<CoordinatesSeed<Point>>::new(
-            "Point",
-            CoordinatesSeed::<Point>::single(2, "Point"),
-        ))?;
+        let shape =
+            deserializer.deserialize_map(GeometryOuterVisitor::<CoordinatesSeed<Point>>::new(
+                "Point",
+                CoordinatesSeed::<Point>::single(2, "Point"),
+            ))?;
         shape
             .into_single()
             .ok_or_else(|| de::Error::custom("invalid coordinates: expected a Point"))
@@ -580,10 +582,11 @@ impl<'de> Deserialize<'de> for PointZ {
     where
         D: Deserializer<'de>,
     {
-        let shape = deserializer.deserialize_map(GeometryOuterVisitor::<CoordinatesSeed<PointZ>>::new(
-            "Point",
-            CoordinatesSeed::<PointZ>::single(3, "PointZ"),
-        ))?;
+        let shape =
+            deserializer.deserialize_map(GeometryOuterVisitor::<CoordinatesSeed<PointZ>>::new(
+                "Point",
+                CoordinatesSeed::<PointZ>::single(3, "PointZ"),
+            ))?;
         shape
             .into_single()
             .ok_or_else(|| de::Error::custom("invalid coordinates: expected a PointZ"))
@@ -619,7 +622,12 @@ impl<T: GeoJsonGeometry<f64> + PointT> Serialize for MultiPoint<T> {
 
         let mut state = serializer.serialize_struct("MultiPoint", 2)?;
         state.serialize_field("type", "MultiPoint")?;
-        state.serialize_field("coordinates", &PointCoordinates { points: &self.points })?;
+        state.serialize_field(
+            "coordinates",
+            &PointCoordinates {
+                points: &self.points,
+            },
+        )?;
         state.end()
     }
 }
@@ -629,10 +637,11 @@ impl<'de, T: GeoJsonGeometry<f64> + PointT> Deserialize<'de> for MultiPoint<T> {
     where
         D: Deserializer<'de>,
     {
-        let shape = deserializer.deserialize_map(GeometryOuterVisitor::<CoordinatesSeed<T>>::new(
-            "MultiPoint",
-            CoordinatesSeed::<T>::points(),
-        ))?;
+        let shape =
+            deserializer.deserialize_map(GeometryOuterVisitor::<CoordinatesSeed<T>>::new(
+                "MultiPoint",
+                CoordinatesSeed::<T>::points(),
+            ))?;
         let points = shape
             .into_points()
             .ok_or_else(|| de::Error::custom("invalid coordinates: expected a MultiPoint"))?;
@@ -672,7 +681,12 @@ impl<T: GeoJsonGeometry<f64> + PointT> Serialize for LineString<T> {
 
         let mut state = serializer.serialize_struct("LineString", 2)?;
         state.serialize_field("type", "LineString")?;
-        state.serialize_field("coordinates", &PointCoordinates { points: &self.points })?;
+        state.serialize_field(
+            "coordinates",
+            &PointCoordinates {
+                points: &self.points,
+            },
+        )?;
         state.end()
     }
 }
@@ -682,10 +696,11 @@ impl<'de, T: GeoJsonGeometry<f64> + PointT> Deserialize<'de> for LineString<T> {
     where
         D: Deserializer<'de>,
     {
-        let shape = deserializer.deserialize_map(GeometryOuterVisitor::<CoordinatesSeed<T>>::new(
-            "LineString",
-            CoordinatesSeed::<T>::points(),
-        ))?;
+        let shape =
+            deserializer.deserialize_map(GeometryOuterVisitor::<CoordinatesSeed<T>>::new(
+                "LineString",
+                CoordinatesSeed::<T>::points(),
+            ))?;
         let points = shape
             .into_points()
             .ok_or_else(|| de::Error::custom("invalid coordinates: expected a LineString"))?;
@@ -739,10 +754,11 @@ impl<'de, T: GeoJsonGeometry<f64> + PointT> Deserialize<'de> for MultiLineString
     where
         D: Deserializer<'de>,
     {
-        let shape = deserializer.deserialize_map(GeometryOuterVisitor::<CoordinatesSeed<T>>::new(
-            "MultiLineString",
-            CoordinatesSeed::<T>::rings(),
-        ))?;
+        let shape =
+            deserializer.deserialize_map(GeometryOuterVisitor::<CoordinatesSeed<T>>::new(
+                "MultiLineString",
+                CoordinatesSeed::<T>::rings(),
+            ))?;
         let lines = shape
             .into_rings()
             .ok_or_else(|| de::Error::custom("invalid coordinates: expected a MultiLineString"))?
@@ -803,10 +819,11 @@ impl<'de, T: GeoJsonGeometry<f64> + PointT> Deserialize<'de> for Polygon<T> {
     where
         D: Deserializer<'de>,
     {
-        let shape = deserializer.deserialize_map(GeometryOuterVisitor::<CoordinatesSeed<T>>::new(
-            "Polygon",
-            CoordinatesSeed::<T>::rings(),
-        ))?;
+        let shape =
+            deserializer.deserialize_map(GeometryOuterVisitor::<CoordinatesSeed<T>>::new(
+                "Polygon",
+                CoordinatesSeed::<T>::rings(),
+            ))?;
         let rings = shape
             .into_rings()
             .ok_or_else(|| de::Error::custom("invalid coordinates: expected a Polygon"))?;
@@ -851,7 +868,9 @@ impl<T: GeoJsonGeometry<f64> + PointT> Serialize for MultiPolygon<T> {
         state.serialize_field("type", "MultiPolygon")?;
         state.serialize_field(
             "coordinates",
-            &MultiPolygonCoordinates { polygons: &self.polygons },
+            &MultiPolygonCoordinates {
+                polygons: &self.polygons,
+            },
         )?;
         state.end()
     }
@@ -862,10 +881,11 @@ impl<'de, T: GeoJsonGeometry<f64> + PointT> Deserialize<'de> for MultiPolygon<T>
     where
         D: Deserializer<'de>,
     {
-        let shape = deserializer.deserialize_map(GeometryOuterVisitor::<CoordinatesSeed<T>>::new(
-            "MultiPolygon",
-            CoordinatesSeed::<T>::polygons(),
-        ))?;
+        let shape =
+            deserializer.deserialize_map(GeometryOuterVisitor::<CoordinatesSeed<T>>::new(
+                "MultiPolygon",
+                CoordinatesSeed::<T>::polygons(),
+            ))?;
         let polygons = shape
             .into_polygons()
             .ok_or_else(|| de::Error::custom("invalid coordinates: expected a MultiPolygon"))?

@@ -404,13 +404,7 @@ pub trait WirePoint: PointT {
 
     /// Construct from decoded wire parts. Caller guarantees the header's Z/M
     /// flags equal `expected_dimension_flags()`.
-    fn from_wire(
-        x: f64,
-        y: f64,
-        z: Option<f64>,
-        m: Option<f64>,
-        srid: Option<u32>,
-    ) -> Self;
+    fn from_wire(x: f64, y: f64, z: Option<f64>, m: Option<f64>, srid: Option<u32>) -> Self;
 }
 
 impl WirePoint for Point {
@@ -454,13 +448,7 @@ impl WirePoint for PointZM {
     fn expected_dimension_flags() -> Option<u32> {
         Some(Dimension::ZM)
     }
-    fn from_wire(
-        x: f64,
-        y: f64,
-        z: Option<f64>,
-        m: Option<f64>,
-        srid: Option<u32>,
-    ) -> Self {
+    fn from_wire(x: f64, y: f64, z: Option<f64>, m: Option<f64>, srid: Option<u32>) -> Self {
         PointZM {
             x,
             y,

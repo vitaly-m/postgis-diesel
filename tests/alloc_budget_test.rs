@@ -413,9 +413,7 @@ mod sqlite_budget {
     use diesel::serialize::ToSql as DieselToSql;
     use diesel::sqlite::Sqlite;
     use postgis_diesel::sql_types::Geometry;
-    use postgis_diesel::types::{
-        AnyPoint, GeometryCollection, GeometryContainer, MultiLineString,
-    };
+    use postgis_diesel::types::{AnyPoint, GeometryCollection, GeometryContainer, MultiLineString};
 
     /// Coordinate count of the SQLite fixtures (normative scenario size).
     const N: usize = 1_000;
@@ -448,8 +446,8 @@ mod sqlite_budget {
     where
         T: DieselToSql<Geometry, Sqlite>,
     {
-        let mut conn = diesel::sqlite::SqliteConnection::establish(":memory:")
-            .expect("in-memory sqlite");
+        let mut conn =
+            diesel::sqlite::SqliteConnection::establish(":memory:").expect("in-memory sqlite");
         let row: BlobRow = diesel::sql_query("SELECT ? AS blob")
             .bind::<Geometry, _>(value)
             .get_result(&mut conn)

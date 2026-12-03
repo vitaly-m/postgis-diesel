@@ -51,10 +51,8 @@ fn multi_line_string_fixture() -> MultiLineString<Point> {
     let mut mls = MultiLineString::new(SRID);
     for k in 0..2 {
         mls.add_line_with_cap(5);
-        mls.add_points(
-            (1..=5).map(|i| Point::new((k * 5 + i) as f64, 2.0 * i as f64, SRID)),
-        )
-        .unwrap();
+        mls.add_points((1..=5).map(|i| Point::new((k * 5 + i) as f64, 2.0 * i as f64, SRID)))
+            .unwrap();
     }
     mls
 }
@@ -98,17 +96,26 @@ fn serialize_point_matches_golden_bytes() {
 
 #[test]
 fn serialize_pointz_matches_golden_bytes() {
-    assert_eq!(serde_json::to_vec(&point_z_fixture()).unwrap(), POINT_Z_GOLDEN);
+    assert_eq!(
+        serde_json::to_vec(&point_z_fixture()).unwrap(),
+        POINT_Z_GOLDEN
+    );
 }
 
 #[test]
 fn serialize_multi_point_matches_golden_bytes() {
-    assert_eq!(serde_json::to_vec(&multi_point_fixture()).unwrap(), MULTI_POINT_GOLDEN);
+    assert_eq!(
+        serde_json::to_vec(&multi_point_fixture()).unwrap(),
+        MULTI_POINT_GOLDEN
+    );
 }
 
 #[test]
 fn serialize_line_string_matches_golden_bytes() {
-    assert_eq!(serde_json::to_vec(&line_string_fixture()).unwrap(), LINE_STRING_GOLDEN);
+    assert_eq!(
+        serde_json::to_vec(&line_string_fixture()).unwrap(),
+        LINE_STRING_GOLDEN
+    );
 }
 
 #[test]
@@ -121,12 +128,18 @@ fn serialize_multi_line_string_matches_golden_bytes() {
 
 #[test]
 fn serialize_polygon_matches_golden_bytes() {
-    assert_eq!(serde_json::to_vec(&polygon_fixture()).unwrap(), POLYGON_GOLDEN);
+    assert_eq!(
+        serde_json::to_vec(&polygon_fixture()).unwrap(),
+        POLYGON_GOLDEN
+    );
 }
 
 #[test]
 fn serialize_multi_polygon_matches_golden_bytes() {
-    assert_eq!(serde_json::to_vec(&multi_polygon_fixture()).unwrap(), MULTI_POLYGON_GOLDEN);
+    assert_eq!(
+        serde_json::to_vec(&multi_polygon_fixture()).unwrap(),
+        MULTI_POLYGON_GOLDEN
+    );
 }
 
 // ------------------------------------------------- non-WGS84 serialize
@@ -153,14 +166,20 @@ fn serialize_non_wgs84_line_string_rejected_with_same_message() {
 fn deserialize_string_in_coordinate_line_string_message_pinned() {
     let bad = "{\"type\":\"LineString\",\"coordinates\":[[\"a\",2.0],[3.0,4.0]]}";
     let err = serde_json::from_str::<LineString<Point>>(bad).unwrap_err();
-    assert_eq!(err.to_string(), "invalid type: string \"a\", expected f64 at line 1 column 40");
+    assert_eq!(
+        err.to_string(),
+        "invalid type: string \"a\", expected f64 at line 1 column 40"
+    );
 }
 
 #[test]
 fn deserialize_string_in_coordinate_polygon_message_pinned() {
     let bad = "{\"type\":\"Polygon\",\"coordinates\":[[[1.0,2.0],[\"a\",4.0]]]}";
     let err = serde_json::from_str::<Polygon<Point>>(bad).unwrap_err();
-    assert_eq!(err.to_string(), "invalid type: string \"a\", expected f64 at line 1 column 48");
+    assert_eq!(
+        err.to_string(),
+        "invalid type: string \"a\", expected f64 at line 1 column 48"
+    );
 }
 
 // ------------------------------------------------ parse-result parity

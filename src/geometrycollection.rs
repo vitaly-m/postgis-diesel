@@ -88,9 +88,12 @@ where
             let g_container = match geom_type {
                 GeometryType::Point => {
                     if fast_point {
-                        GeometryContainer::Point(
-                            read_point::<Endianness, P>(reader, header.srid, has_z, has_m)?,
-                        )
+                        GeometryContainer::Point(read_point::<Endianness, P>(
+                            reader,
+                            header.srid,
+                            has_z,
+                            has_m,
+                        )?)
                     } else {
                         GeometryContainer::Point(P::read_body::<Endianness>(header, reader)?)
                     }

@@ -1,7 +1,7 @@
 use byteorder::{LittleEndian, ReadBytesExt, WriteBytesExt};
 
-use crate::write_to_read_from_sql::{ewkb_point_body_len, EwkbReader, ReadFromSql, WriteToSql};
 use crate::points::{Dimension, WirePoint};
+use crate::write_to_read_from_sql::{ewkb_point_body_len, EwkbReader, ReadFromSql, WriteToSql};
 use crate::{
     ewkb::{EwkbSerializable, GeometryType},
     types::{PointT, Polygon},
