@@ -481,3 +481,57 @@ fn decode_matrix_geometrycollection() {
         encode_geometry_collection
     );
 }
+
+// --------------------------------------------------- scalar point parity
+
+/// Scalar point parity: Point/PointZ/PointM/PointZM, LE and BE, with and
+/// without SRID. LE fixtures come from `write_to_sql(true, ..)`; BE fixtures
+/// are hand-encoded (independent of the crate writer).
+#[test]
+fn decode_scalar_point_parity() {
+    const SCRID: u32 = 4326;
+
+    fn scalar_fixture<P: FixturePoint>(srid: Option<u32>) -> P {
+        P::new_point(
+            1.5,
+            2.5,
+            srid,
+            if P::HAS_Z { Some(3.5) } else { None },
+            if P::HAS_M { Some(4.5) } else { None },
+        )
+        .expect("scalar fixture coordinates must match the point dimension")
+    }
+
+    fn check<P: FixturePoint + ReadFromSql + WriteToSql + PartialEq + core::fmt::Debug>(
+        label: &str,
+    ) {
+        for srid in [Some(SCRID), None] {
+            let expected = scalar_fixture::<P>(srid);
+
+            // LE: fixture is exactly what the crate writer emits.
+            let mut le = Vec::new();
+            expected
+                .write_to_sql(true, &mut le)
+                .expect("scalar LE serialization");
+            assert_eq!(le[0], LE_BYTE, "[{}/LE] endianness byte", label);
+            let decoded_le = P::read_from_sql(&le).unwrap_or_else(|e| panic!("[{}/LE] decode failed: {}", label, e));
+            assert_eq!(decoded_le, expected, "[{}/LE] LE decode differs (srid={:?})", label, srid);
+            assert_eq!(decoded_le.get_srid(), srid, "[{}/LE] SRID", label);
+
+            // BE: independently hand-encoded.
+            let mut enc = Enc::new(true);
+            enc.header(TYPE_POINT | P::dim_flags(), srid);
+            enc.point(&expected);
+            let be = enc.finish();
+            assert_eq!(be.bytes[0], BE_BYTE, "[{}/BE] endianness byte", label);
+            let decoded_be = P::read_from_sql(&be.bytes).unwrap_or_else(|e| panic!("[{}/BE] decode failed: {}", label, e));
+            assert_eq!(decoded_be, expected, "[{}/BE] BE decode differs (srid={:?})", label, srid);
+            assert_eq!(decoded_be.get_srid(), srid, "[{}/BE] SRID", label);
+        }
+    }
+
+    check::<Point>("Point");
+    check::<PointZ>("PointZ");
+    check::<PointM>("PointM");
+    check::<PointZM>("PointZM");
+}
