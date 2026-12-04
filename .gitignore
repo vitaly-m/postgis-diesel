@@ -7,3 +7,5 @@ Cargo.lock
 test.sqlite
 integration_test.sqlite
 test_*.sqlite
+dhat-heap.json
+
