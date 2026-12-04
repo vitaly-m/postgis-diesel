@@ -494,25 +494,33 @@ where
     P: WirePoint,
 {
     let g_flag = header.g_type & (Dimension::Z | Dimension::M);
-    let x = reader.read_f64::<Endianness>()?;
-    let y = reader.read_f64::<Endianness>()?;
     // Fast path for concrete point types whose header flags match the type's
-    // expected Z/M flags: direct construction, no per-point validation.
-    if P::expected_dimension_flags() == Some(g_flag) {
-        let has_z = g_flag & Dimension::Z == Dimension::Z;
-        let has_m = g_flag & Dimension::M == Dimension::M;
-        let mut z = None;
-        let mut m = None;
-        if has_z {
-            z = Some(reader.read_f64::<Endianness>()?);
+    // expected Z/M flags: single bounds-checked take(body_len) decode.
+    if let Some(expected_flags) = P::expected_dimension_flags() {
+        if g_flag == expected_flags {
+            let has_z = g_flag & Dimension::Z == Dimension::Z;
+            let has_m = g_flag & Dimension::M == Dimension::M;
+            let body_len = 16 + usize::from(has_z) * 8 + usize::from(has_m) * 8;
+            let body = reader.take(body_len)?;
+            let x = Endianness::read_f64(&body[0..8]);
+            let y = Endianness::read_f64(&body[8..16]);
+            let mut offset = 16;
+            let mut z = None;
+            let mut m = None;
+            if has_z {
+                z = Some(Endianness::read_f64(&body[offset..offset + 8]));
+                offset += 8;
+            }
+            if has_m {
+                m = Some(Endianness::read_f64(&body[offset..offset + 8]));
+            }
+            return Ok(P::from_wire(x, y, z, m, header.srid));
         }
-        if has_m {
-            m = Some(reader.read_f64::<Endianness>()?);
-        }
-        return Ok(P::from_wire(x, y, z, m, header.srid));
     }
     // Legacy path (AnyPoint or header/type mismatch): runtime-dimension branches
     // and full `new_point` validation, unchanged.
+    let x = reader.read_f64::<Endianness>()?;
+    let y = reader.read_f64::<Endianness>()?;
     let mut z = None;
     if g_flag & Dimension::Z == Dimension::Z {
         z = Some(reader.read_f64::<Endianness>()?);
