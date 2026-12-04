@@ -514,8 +514,13 @@ fn decode_scalar_point_parity() {
                 .write_to_sql(true, &mut le)
                 .expect("scalar LE serialization");
             assert_eq!(le[0], LE_BYTE, "[{}/LE] endianness byte", label);
-            let decoded_le = P::read_from_sql(&le).unwrap_or_else(|e| panic!("[{}/LE] decode failed: {}", label, e));
-            assert_eq!(decoded_le, expected, "[{}/LE] LE decode differs (srid={:?})", label, srid);
+            let decoded_le = P::read_from_sql(&le)
+                .unwrap_or_else(|e| panic!("[{}/LE] decode failed: {}", label, e));
+            assert_eq!(
+                decoded_le, expected,
+                "[{}/LE] LE decode differs (srid={:?})",
+                label, srid
+            );
             assert_eq!(decoded_le.get_srid(), srid, "[{}/LE] SRID", label);
 
             // BE: independently hand-encoded.
@@ -524,8 +529,13 @@ fn decode_scalar_point_parity() {
             enc.point(&expected);
             let be = enc.finish();
             assert_eq!(be.bytes[0], BE_BYTE, "[{}/BE] endianness byte", label);
-            let decoded_be = P::read_from_sql(&be.bytes).unwrap_or_else(|e| panic!("[{}/BE] decode failed: {}", label, e));
-            assert_eq!(decoded_be, expected, "[{}/BE] BE decode differs (srid={:?})", label, srid);
+            let decoded_be = P::read_from_sql(&be.bytes)
+                .unwrap_or_else(|e| panic!("[{}/BE] decode failed: {}", label, e));
+            assert_eq!(
+                decoded_be, expected,
+                "[{}/BE] BE decode differs (srid={:?})",
+                label, srid
+            );
             assert_eq!(decoded_be.get_srid(), srid, "[{}/BE] SRID", label);
         }
     }
