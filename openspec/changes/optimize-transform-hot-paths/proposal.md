@@ -27,5 +27,5 @@ The benchmark harness (`add-transform-bench-harness`) and the spike experiments 
 
 - `src/write_to_read_from_sql.rs` (reader trait shape, slice-based reader), `src/points.rs` (point read fast path), `src/linestring.rs`, `src/multipoint.rs`, `src/polygon.rs`, `src/multiline.rs`, `src/multipolygon.rs`, `src/geometrycollection.rs`, `src/geometrycontainer.rs` (read rewrites); `src/to_and_from_sql_geometry.rs` (+`src/to_and_from_sql_geography.rs` delegation check) for the SQLite buffer reservation; `src/geojson.rs` (streaming Serialize/Deserialize).
 - Tests: `tests/alloc_budget_test.rs` extension (SQLite 1-allocation budget, read/GeoJSON budgets, byte-equality pins).
-- Dependency: benchmark tooling (`benches/`, feature `__bench_internals`) lives on `feature/add-transform-bench-harness`, not yet on `master` — this branch stacks on it (see design D6).
+- Dependency: benchmark tooling (`benches/`, feature `__bench_internals`) arrived with `feature/add-transform-bench-harness` (PR #52); that branch's commits are included in this branch, so this PR lands both changes together — #52 closed as superseded (see design D6).
 - Evidence: `evidence/exp1-read.md`, `evidence/exp1b-readpath.md`, `evidence/exp2-sqlbuf.md`, `evidence/exp3-geojson.md` (+ `.en.md` translations).
