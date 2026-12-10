@@ -18,7 +18,8 @@
 //! 1022 allocs per `evidence/exp3-geojson.md` vs the ≤ 8 / ≤ 16 budget).
 
 use postgis_diesel::types::{
-    LineString, MultiLineString, MultiPoint, MultiPolygon, Point, PointZ, Polygon,
+    GeometryContainer, LineString, MultiLineString, MultiPoint, MultiPolygon, Point, PointZ,
+    Polygon,
 };
 
 /// SRID carried by every fixture.
@@ -62,7 +63,7 @@ fn polygon_fixture() -> Polygon<Point> {
     poly.add_points((1..=5).map(|i| Point::new(i as f64, 2.0 * i as f64, SRID)))
         .unwrap();
     poly.add_ring_with_capacity(5);
-    poly.add_points((1..=5).map(|i| Point::new((10.0 + i as f64), 2.0 * i as f64, SRID)))
+    poly.add_points((1..=5).map(|i| Point::new(10.0 + i as f64, 2.0 * i as f64, SRID)))
         .unwrap();
     poly
 }
@@ -246,4 +247,42 @@ fn deserialize_short_coordinate_message_pinned() {
         err.to_string(),
         "invalid coordinates: can't construct point: invalid size 1 at line 1 column 42"
     );
+}
+
+// ---------------------------------------------------------------------------
+// GeoJsonGeometry surface pin (design D4, change `optimize-transform-hot-paths`).
+//
+// The `to_geo_coordinates` / `from_geo_coordinates` methods were removed as
+// dead code (design D4): after the streaming rewrite (tasks 4.2–4.3) they
+// had no production caller. The `GeoJsonGeometry` trait stays as a marker —
+// it backs the `T: GeoJsonGeometry<f64> + PointT` deserialize bound on
+// `GeometryContainer` (`src/types.rs:364-374`), `Feature`
+// (`src/types.rs:415-423`), `FeatureCollection` (`src/types.rs:429-437`) and
+// the manual composite `Deserialize` impls. The compile-time pins below fail
+// to build if any impl satisfying those bounds for the concrete point types
+// disappears; the round-trip test pins the derived `Deserialize` impls
+// behaviorally.
+#[test]
+fn geojson_geometry_trait_bounds_stay_satisfiable() {
+    use postgis_diesel::types::{Feature, FeatureCollection};
+
+    fn require_deserialize<'de, T: serde::Deserialize<'de>>() {}
+
+    require_deserialize::<GeometryContainer<Point>>();
+    require_deserialize::<GeometryContainer<PointZ>>();
+    require_deserialize::<Feature<Point, serde_json::Value>>();
+    require_deserialize::<FeatureCollection<Point, serde_json::Value>>();
+}
+
+#[test]
+fn geometry_container_geojson_round_trip() {
+    let point_container = GeometryContainer::Point(point_fixture());
+    let json = serde_json::to_string(&point_container).unwrap();
+    let back: GeometryContainer<Point> = serde_json::from_str(&json).unwrap();
+    assert_eq!(back, point_container);
+
+    let line_container = GeometryContainer::LineString(line_string_fixture());
+    let json = serde_json::to_string(&line_container).unwrap();
+    let back: GeometryContainer<Point> = serde_json::from_str(&json).unwrap();
+    assert_eq!(back, line_container);
 }

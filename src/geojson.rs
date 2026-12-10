@@ -18,12 +18,20 @@ macro_rules! check_srid_wgs84 {
     };
 }
 
-pub trait GeoJsonGeometry<V> {
-    fn to_geo_coordinates(&self) -> Vec<V>;
-    fn from_geo_coordinates(coordinates: Vec<V>) -> Result<Self, PointConstructorError>
-    where
-        Self: Sized;
-}
+/// Crate-internal marker trait backing the `T: GeoJsonGeometry<f64>`
+/// deserialize bounds on the geometry types: the manual `Deserialize` impls
+/// in this module, and `GeometryContainer`/`Feature`/`FeatureCollection`
+/// (`src/types.rs`). The bounds are pinned by `tests/geojson_parity_test.rs`.
+///
+/// History: introduced with the original geojson (de-)serialization (PR #17)
+/// as the coordinate-materialization bridge (`to_geo_coordinates` /
+/// `from_geo_coordinates`). After the streaming rewrite (change
+/// `optimize-transform-hot-paths`, design D4) both methods lost their
+/// production callers — the only call sites left were the recursive ones
+/// between the trait's own impls — and were removed. The trait stays because
+/// the bounds reference it. This is NOT public API: the `geojson` module is
+/// private and nothing re-exports it.
+pub trait GeoJsonGeometry<V> {}
 
 // ---------------------------------------------------------------------------
 // Crate-internal fixed-arity coordinate-sequence emitters.
@@ -500,20 +508,7 @@ impl<'de, Inner: DeserializeSeed<'de> + Clone> Visitor<'de> for GeometryOuterVis
     }
 }
 
-impl GeoJsonGeometry<f64> for Point {
-    fn to_geo_coordinates(&self) -> Vec<f64> {
-        vec![self.x, self.y]
-    }
-
-    fn from_geo_coordinates(coordinates: Vec<f64>) -> Result<Self, PointConstructorError> {
-        if coordinates.len() != 2 {
-            return Err(PointConstructorError {
-                reason: format!("invalid size {:?} for Point", coordinates.len()).to_string(),
-            });
-        }
-        Ok(Point::new(coordinates[0], coordinates[1], WGS84_SRID))
-    }
-}
+impl GeoJsonGeometry<f64> for Point {}
 
 impl Serialize for Point {
     fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
@@ -544,25 +539,7 @@ impl<'de> Deserialize<'de> for Point {
     }
 }
 
-impl GeoJsonGeometry<f64> for PointZ {
-    fn to_geo_coordinates(&self) -> Vec<f64> {
-        vec![self.x, self.y, self.z]
-    }
-
-    fn from_geo_coordinates(coordinates: Vec<f64>) -> Result<Self, PointConstructorError> {
-        if coordinates.len() != 3 {
-            return Err(PointConstructorError {
-                reason: format!("invalid size {:?} for PointZ", coordinates.len()).to_string(),
-            });
-        }
-        Ok(PointZ::new(
-            coordinates[0],
-            coordinates[1],
-            coordinates[2],
-            WGS84_SRID,
-        ))
-    }
-}
+impl GeoJsonGeometry<f64> for PointZ {}
 
 impl Serialize for PointZ {
     fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
@@ -590,26 +567,6 @@ impl<'de> Deserialize<'de> for PointZ {
         shape
             .into_single()
             .ok_or_else(|| de::Error::custom("invalid coordinates: expected a PointZ"))
-    }
-}
-
-impl<T: GeoJsonGeometry<f64> + PointT> GeoJsonGeometry<Vec<f64>> for MultiPoint<T> {
-    fn to_geo_coordinates(&self) -> Vec<Vec<f64>> {
-        self.points
-            .iter()
-            .map(|p| p.to_geo_coordinates())
-            .collect::<Vec<Vec<f64>>>()
-    }
-
-    fn from_geo_coordinates(coordinates: Vec<Vec<f64>>) -> Result<Self, PointConstructorError> {
-        let mut multi_point = MultiPoint::<T> {
-            points: vec![],
-            srid: WGS84_SRID,
-        };
-        for p in coordinates {
-            multi_point.points.push(T::from_geo_coordinates(p)?);
-        }
-        Ok(multi_point)
     }
 }
 
@@ -652,26 +609,6 @@ impl<'de, T: GeoJsonGeometry<f64> + PointT> Deserialize<'de> for MultiPoint<T> {
     }
 }
 
-impl<T: GeoJsonGeometry<f64> + PointT> GeoJsonGeometry<Vec<f64>> for LineString<T> {
-    fn to_geo_coordinates(&self) -> Vec<Vec<f64>> {
-        self.points
-            .iter()
-            .map(|p| p.to_geo_coordinates())
-            .collect::<Vec<Vec<f64>>>()
-    }
-
-    fn from_geo_coordinates(coordinates: Vec<Vec<f64>>) -> Result<Self, PointConstructorError> {
-        let mut multi_point = LineString::<T> {
-            points: vec![],
-            srid: WGS84_SRID,
-        };
-        for p in coordinates {
-            multi_point.points.push(T::from_geo_coordinates(p)?);
-        }
-        Ok(multi_point)
-    }
-}
-
 impl<T: GeoJsonGeometry<f64> + PointT> Serialize for LineString<T> {
     fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
     where
@@ -708,30 +645,6 @@ impl<'de, T: GeoJsonGeometry<f64> + PointT> Deserialize<'de> for LineString<T> {
             points,
             srid: WGS84_SRID,
         })
-    }
-}
-
-impl<T: GeoJsonGeometry<f64> + PointT> GeoJsonGeometry<Vec<Vec<f64>>> for MultiLineString<T> {
-    fn to_geo_coordinates(&self) -> Vec<Vec<Vec<f64>>> {
-        self.lines
-            .iter()
-            .map(|line| line.to_geo_coordinates())
-            .collect::<Vec<Vec<Vec<f64>>>>()
-    }
-
-    fn from_geo_coordinates(
-        coordinates: Vec<Vec<Vec<f64>>>,
-    ) -> Result<Self, PointConstructorError> {
-        let mut multi_line_string = MultiLineString::<T> {
-            lines: vec![],
-            srid: WGS84_SRID,
-        };
-        for line in coordinates {
-            multi_line_string
-                .lines
-                .push(LineString::from_geo_coordinates(line)?);
-        }
-        Ok(multi_line_string)
     }
 }
 
@@ -775,31 +688,6 @@ impl<'de, T: GeoJsonGeometry<f64> + PointT> Deserialize<'de> for MultiLineString
     }
 }
 
-impl<T: GeoJsonGeometry<f64> + PointT> GeoJsonGeometry<Vec<Vec<f64>>> for Polygon<T> {
-    fn to_geo_coordinates(&self) -> Vec<Vec<Vec<f64>>> {
-        self.rings
-            .iter()
-            .map(|ring| ring.iter().map(|p| p.to_geo_coordinates()).collect())
-            .collect::<Vec<Vec<Vec<f64>>>>()
-    }
-
-    fn from_geo_coordinates(
-        coordinates: Vec<Vec<Vec<f64>>>,
-    ) -> Result<Self, PointConstructorError> {
-        let mut polygon = Polygon::<T> {
-            rings: vec![],
-            srid: WGS84_SRID,
-        };
-        for ring in coordinates {
-            polygon.add_ring();
-            for p in ring {
-                polygon.add_point(T::from_geo_coordinates(p)?).unwrap();
-            }
-        }
-        Ok(polygon)
-    }
-}
-
 impl<T: GeoJsonGeometry<f64> + PointT> Serialize for Polygon<T> {
     fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
     where
@@ -831,29 +719,6 @@ impl<'de, T: GeoJsonGeometry<f64> + PointT> Deserialize<'de> for Polygon<T> {
             rings,
             srid: WGS84_SRID,
         })
-    }
-}
-
-impl<T: GeoJsonGeometry<f64> + PointT> GeoJsonGeometry<Vec<Vec<Vec<f64>>>> for MultiPolygon<T> {
-    fn to_geo_coordinates(&self) -> Vec<Vec<Vec<Vec<f64>>>> {
-        self.polygons
-            .iter()
-            .map(|polygon| polygon.to_geo_coordinates())
-            .collect::<Vec<Vec<Vec<Vec<f64>>>>>()
-    }
-
-    fn from_geo_coordinates(
-        coordinates: Vec<Vec<Vec<Vec<f64>>>>,
-    ) -> Result<Self, PointConstructorError> {
-        let mut multi_polygon = MultiPolygon::<T> {
-            polygons: vec![],
-            srid: WGS84_SRID,
-        };
-        for coordinate in coordinates {
-            let polygon = Polygon::<T>::from_geo_coordinates(coordinate)?;
-            multi_polygon.polygons.push(polygon);
-        }
-        Ok(multi_polygon)
     }
 }
 
