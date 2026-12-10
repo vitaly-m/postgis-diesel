@@ -1,13 +1,14 @@
 //! Submodule implementing with a macro the `ToSql` and `FromSql` of the Geography variant for several types.
 
 /// Macro implementing the `ToSql` and `FromSql` trait for the Geography variant.
+/// `$point_bound` selects the point-type bound (see `impl_to_sql_geometry`).
 macro_rules! impl_to_sql_geography {
-	($($type:ty),+) => {
+	($($type:ty),+; $point_bound:path) => {
 		$(
 			#[cfg(feature = "diesel")]
 			impl<B, P> diesel::serialize::ToSql<crate::sql_types::Geography, B> for $type
 			where
-				P: crate::types::PointT,
+				P: $point_bound,
 				B: diesel::backend::Backend,
 				Self: diesel::serialize::ToSql<crate::sql_types::Geometry, B>,
 			{
@@ -22,7 +23,7 @@ macro_rules! impl_to_sql_geography {
 			#[cfg(feature = "diesel")]
 			impl<B, P> diesel::deserialize::FromSql<crate::sql_types::Geography, B> for $type
 			where
-				P: crate::types::PointT,
+				P: $point_bound,
 				B: diesel::backend::Backend,
 				Self: diesel::deserialize::FromSql<crate::sql_types::Geometry, B>,
 			{
@@ -67,13 +68,14 @@ macro_rules! impl_point_to_sql_geography {
 }
 
 impl_to_sql_geography!(
-    crate::types::MultiPoint<P>,
+    crate::types::LineString<P>,
     crate::types::MultiLineString<P>,
-    crate::types::MultiPolygon<P>,
+    crate::types::MultiPoint<P>,
     crate::types::GeometryCollection<P>,
     crate::types::GeometryContainer<P>,
-    crate::types::LineString<P>,
-    crate::types::Polygon<P>
+    crate::types::Polygon<P>,
+    crate::types::MultiPolygon<P>;
+    crate::points::WirePoint
 );
 
 impl_point_to_sql_geography!(

@@ -1,10 +1,10 @@
 use crate::{
     ewkb::{EwkbSerializable, GeometryType},
-    points::Dimension,
+    points::{Dimension, WirePoint},
     types::*,
 };
 
-use crate::write_to_read_from_sql::{ReadFromSql, WriteToSql};
+use crate::write_to_read_from_sql::{EwkbReader, ReadFromSql, WriteToSql};
 
 use byteorder::{LittleEndian, ReadBytesExt, WriteBytesExt};
 
@@ -66,17 +66,20 @@ where
 
 impl<P> ReadFromSql for GeometryCollection<P>
 where
-    P: PointT,
+    P: WirePoint,
 {
-    fn read_body<Endianness, Reader>(
+    fn read_body<Endianness>(
         header: crate::ewkb::EwkbHeader,
-        reader: &mut Reader,
+        reader: &mut EwkbReader,
     ) -> Result<Self, std::io::Error>
     where
-        Reader: std::io::Read,
         Endianness: byteorder::ByteOrder,
     {
         let geometries_n = reader.read_u32::<Endianness>()?;
+        let g_flag = header.g_type & (Dimension::Z | Dimension::M);
+        let fast_point = P::expected_dimension_flags() == Some(g_flag);
+        let has_z = g_flag & Dimension::Z == Dimension::Z;
+        let has_m = g_flag & Dimension::M == Dimension::M;
         let mut g_collection = GeometryCollection::new(header.srid);
         for _i in 0..geometries_n {
             // skip 1 byte for byte order and 4 bytes for point type
@@ -84,36 +87,39 @@ where
             let geom_type = GeometryType::from(reader.read_u32::<Endianness>()?);
             let g_container = match geom_type {
                 GeometryType::Point => {
-                    GeometryContainer::Point(P::read_body::<Endianness, Reader>(header, reader)?)
+                    if fast_point {
+                        GeometryContainer::Point(read_point::<Endianness, P>(
+                            reader,
+                            header.srid,
+                            has_z,
+                            has_m,
+                        )?)
+                    } else {
+                        GeometryContainer::Point(P::read_body::<Endianness>(header, reader)?)
+                    }
                 }
                 GeometryType::LineString => {
-                    GeometryContainer::LineString(LineString::read_body::<Endianness, Reader>(
+                    GeometryContainer::LineString(LineString::read_body::<Endianness>(
                         header, reader,
                     )?)
                 }
                 GeometryType::Polygon => {
-                    GeometryContainer::Polygon(Polygon::read_body::<Endianness, Reader>(
-                        header, reader,
-                    )?)
+                    GeometryContainer::Polygon(Polygon::read_body::<Endianness>(header, reader)?)
                 }
                 GeometryType::MultiPoint => {
-                    GeometryContainer::MultiPoint(MultiPoint::read_body::<Endianness, Reader>(
+                    GeometryContainer::MultiPoint(MultiPoint::read_body::<Endianness>(
                         header, reader,
                     )?)
                 }
-                GeometryType::MultiLineString => {
-                    GeometryContainer::MultiLineString(MultiLineString::read_body::<
-                        Endianness,
-                        Reader,
-                    >(header, reader)?)
-                }
+                GeometryType::MultiLineString => GeometryContainer::MultiLineString(
+                    MultiLineString::read_body::<Endianness>(header, reader)?,
+                ),
                 GeometryType::MultiPolygon => GeometryContainer::MultiPolygon(
-                    MultiPolygon::read_body::<Endianness, Reader>(header, reader)?,
+                    MultiPolygon::read_body::<Endianness>(header, reader)?,
                 ),
                 GeometryType::GeometryCollection => {
                     GeometryContainer::GeometryCollection(GeometryCollection::read_body::<
                         Endianness,
-                        Reader,
                     >(header, reader)?)
                 }
             };
@@ -121,6 +127,34 @@ where
         }
         Ok(g_collection)
     }
+}
+
+/// Direct wire decode for a concrete point type (Z/M presence and stride
+/// hoisted by the caller). Only used when the header Z/M flags match the
+/// type's expected flags — otherwise the caller falls back to the legacy
+/// `P::read_body` path.
+#[inline]
+fn read_point<Endianness, P>(
+    reader: &mut EwkbReader,
+    srid: Option<u32>,
+    has_z: bool,
+    has_m: bool,
+) -> Result<P, std::io::Error>
+where
+    Endianness: byteorder::ByteOrder,
+    P: WirePoint,
+{
+    let x = reader.read_f64::<Endianness>()?;
+    let y = reader.read_f64::<Endianness>()?;
+    let mut z = None;
+    let mut m = None;
+    if has_z {
+        z = Some(reader.read_f64::<Endianness>()?);
+    }
+    if has_m {
+        m = Some(reader.read_f64::<Endianness>()?);
+    }
+    Ok(P::from_wire(x, y, z, m, srid))
 }
 
 impl<P> WriteToSql for GeometryCollection<P>
@@ -144,6 +178,16 @@ where
             };
         }
         Ok(())
+    }
+
+    fn ewkb_len(&self) -> usize {
+        self.ewkb_header_len()
+            + 4
+            + self
+                .geometries
+                .iter()
+                .map(|g_container| 5 + g_container.ewkb_body_len())
+                .sum::<usize>()
     }
 }
 
