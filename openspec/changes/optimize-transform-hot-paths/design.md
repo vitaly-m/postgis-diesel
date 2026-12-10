@@ -34,7 +34,7 @@ Constraints: public API must not change; `WriteToSql`/`ReadFromSql` are crate-pr
 
 **D5 — Benchmark methodology for before/after reports.** Every report states the exact criterion command, sample config and run count; numbers are medians of at least 2 consistent full runs, outliers (loader noise) discarded and named; bimodality is expected, so conclusions are drawn from before/after ratios measured in the same session where possible. Reports live in `reports/` of this change; `reports/baseline.md` is captured before any implementation task.
 
-**D6 — Branch stacking on the bench harness.** `benches/`, `tests/alloc_budget_test.rs` and feature `__bench_internals` exist only on `feature/add-transform-bench-harness` (unmerged). This branch merges that branch first (task 1.1); if it lands on `master` meanwhile, rebase instead. The MR for this change targets whatever base contains the harness.
+**D6 — Bench harness bundled with this PR.** `benches/`, `tests/alloc_budget_test.rs` and feature `__bench_internals` originally existed only on `feature/add-transform-bench-harness` (PR #52). The original plan stacked this branch on that branch and merged #52 first; final decision: close #52 as superseded — its 16 commits (head `d80cb59`) are ancestors of this branch, the harness files there are identical, so merging this PR lands both changes (`add-transform-bench-harness` + `optimize-transform-hot-paths`) together.
 
 **D7 — Improvement order B → A → C.** B is the smallest, lowest-risk and independently mergeable; A carries the big CPU win but the widest blast radius; C is independent of both. Within A: LineString first (validated by spike), then remaining composites per task.
 
