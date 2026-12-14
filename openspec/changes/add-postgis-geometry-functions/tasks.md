@@ -32,9 +32,9 @@ Anchors are `path:lines` from the repository root (the change worktree), readabl
 
 ## 6. Geometry processing
 
-- [ ] 6.1 **Preparation** — fill the `processing_fns!` table with all 63 declarations (54 SQL names) per the normative table, including `st_union`/`st_union_gridsize`, `st_intersection_gridsize` and the suffix arities per the naming table. Anchor: `openspec/changes/add-postgis-geometry-functions/specs/postgis-sql-functions/spec.md:213-295`, `openspec/changes/add-postgis-geometry-functions/design.md:65-67`. Check: `cargo check --all-features`.
-- [ ] 6.2 **Test** — `tests/geom_processing_test.rs`: buffer area ≈ π, union of two squares = 2.0, `st_make_valid` on a bowtie → valid, `st_simplify` reduces point count, `st_difference`/`st_symmetric_difference` areas, `st_convex_hull`/`st_concave_hull` decodes, nullable check. Anchor: `openspec/changes/add-postgis-geometry-functions/specs/postgis-sql-functions/spec.md:284-295`. Check: `cargo test --all-features --test geom_processing_test` → FAIL.
-- [ ] 6.3 **Implementation** — real SQL names. Check: `cargo test --all-features --test geom_processing_test` → PASS.
+- [x] 6.1 **Preparation** — fill the `processing_fns!` table with all 63 declarations (54 SQL names) per the normative table, including `st_union`/`st_union_gridsize`, `st_intersection_gridsize` and the suffix arities per the naming table. Anchor: `openspec/changes/add-postgis-geometry-functions/specs/postgis-sql-functions/spec.md:213-295`, `openspec/changes/add-postgis-geometry-functions/design.md:65-67`. Check: `cargo check --all-features`.
+- [x] 6.2 **Test** — `tests/geom_processing_test.rs`: buffer area ≈ π, union of two squares = 2.0, `st_make_valid` on a bowtie → valid, `st_simplify` reduces point count, `st_difference`/`st_symmetric_difference` areas, `st_convex_hull`/`st_concave_hull` decodes, nullable check. Anchor: `openspec/changes/add-postgis-geometry-functions/specs/postgis-sql-functions/spec.md:284-295`. Check: `cargo test --all-features --test geom_processing_test` → FAIL.
+- [x] 6.3 **Implementation** — real SQL names. Check: `cargo test --all-features --test geom_processing_test` → PASS.
 
 ## 7. Predicates and measurement completion
 
