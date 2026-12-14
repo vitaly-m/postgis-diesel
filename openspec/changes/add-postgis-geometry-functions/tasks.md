@@ -44,8 +44,8 @@ Anchors are `path:lines` from the repository root (the change worktree), readabl
 
 ## 8. Geometry return typing
 
-- [ ] 8.1 **Test** — `tests/geom_return_typing_test.rs`: exact decode `st_centroid` → `Point`, `st_exterior_ring` → `LineString`, `st_make_envelope`/`st_envelope`/`st_tile_envelope` → `Polygon`, constructor types (`st_point` → `Point`, `st_point_z` → `PointZ`); container decode `st_buffer` → `GeometryContainer<Point<2>>`; generic `st_set_srid`/`st_intersection` return `G`. Anchor: `openspec/changes/add-postgis-geometry-functions/specs/postgis-sql-functions/spec.md:332-355`, `openspec/changes/add-postgis-geometry-functions/design.md:61-63`. Check: `cargo test --all-features --test geom_return_typing_test` → PASS once groups 2–6 are implemented (red beforehand only for names still stubbed).
-- [ ] 8.2 **Implementation** — adjust declared Rust result types where the typing test exposes a mismatch with the mapping table. Check: `cargo test --all-features --test geom_return_typing_test` → PASS.
+- [x] 8.1 **Test** — `tests/geom_return_typing_test.rs`: exact decode `st_centroid` → `Point`, `st_exterior_ring` → `LineString`, `st_make_envelope`/`st_envelope`/`st_tile_envelope` → `Polygon`, constructor types (`st_point` → `Point`, `st_point_z` → `PointZ`); container decode `st_buffer` → `GeometryContainer<Point<2>>`; generic `st_set_srid`/`st_intersection` return `G`. Anchor: `openspec/changes/add-postgis-geometry-functions/specs/postgis-sql-functions/spec.md:332-355`, `openspec/changes/add-postgis-geometry-functions/design.md:61-63`. Check: `cargo test --all-features --test geom_return_typing_test` → PASS once groups 2–6 are implemented (red beforehand only for names still stubbed).
+- [x] 8.2 **Implementation** — adjust declared Rust result types where the typing test exposes a mismatch with the mapping table. Check: `cargo test --all-features --test geom_return_typing_test` → PASS.
 
 ## 9. Contract
 
