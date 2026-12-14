@@ -53,7 +53,7 @@ Anchors are `path:lines` from the repository root (the change worktree), readabl
 
 ## 10. Documentation
 
-- [ ] 10.1 **Documentation** — README "Supported functions": new subsections per group with links to the PostGIS 3.4 manual; note per-function PostGIS availability floors above 3.0 (verified against the manual during implementation); rustdoc comments on the group macros and hand-written generics. Anchor: `openspec/changes/add-postgis-geometry-functions/design.md:87-89`. Check: `cargo doc --all-features --no-deps` without broken-link warnings.
+- [x] 10.1 **Documentation** — README "Supported functions": new subsections per group with links to the PostGIS 3.4 manual; note per-function PostGIS availability floors above 3.0 (verified against the manual during implementation); rustdoc comments on the group macros and hand-written generics. Anchor: `openspec/changes/add-postgis-geometry-functions/design.md:87-89`. Check: `cargo doc --all-features --no-deps` without broken-link warnings.
 
 ## 11. Change verification
 
