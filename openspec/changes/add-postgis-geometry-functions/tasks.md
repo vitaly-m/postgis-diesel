@@ -57,4 +57,4 @@ Anchors are `path:lines` from the repository root (the change worktree), readabl
 
 ## 11. Change verification
 
-- [ ] 11.1 **Verification** — full static run: `cargo fmt --check && cargo clippy --all-features -- -D warnings && cargo test --all-features --no-run` and `mise x node@22.21.1 -- openspec validate add-postgis-geometry-functions --strict` (from the worktree root); `tests/legacy_api_compat_probe.rs` still passes. Check: exit 0 for all commands; DB-backed integration tests are run by the lead. Anchor: `openspec/changes/add-postgis-geometry-functions/design.md:96-98`.
+- [x] 11.1 **Verification** — full static run: `cargo fmt --check && cargo clippy --all-features -- -D warnings && cargo test --all-features --no-run` and `mise x node@22.21.1 -- openspec validate add-postgis-geometry-functions --strict` (from the worktree root); `tests/legacy_api_compat_probe.rs` still passes. Check: exit 0 for all commands; DB-backed integration tests are run by the lead. Anchor: `openspec/changes/add-postgis-geometry-functions/design.md:96-98`.
