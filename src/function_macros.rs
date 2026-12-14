@@ -4,7 +4,10 @@
 //! A single declaration source for both module flavours:
 //! `geo_nul!($flag, T)` wraps a type in `Nullable<T>` driven by the `yes|no`
 //! flag; the group macros (`legacy_fns!`, `accessors_fns!`, `measures_fns!`,
-//! `validation_fns!`, `output_fns!`) expand into `diesel::define_sql_function!`
+//! `validation_fns!`, `output_fns!` — wave 1; `constructors_parse_fns!`,
+//! `constructors_direct_fns!`, `linear_ref_fns!`, `transform_fns!`,
+//! `processing_fns!`, `predicates_fns!`, `measures2_fns!` — wave 2,
+//! `add-postgis-geometry-functions`) expand into `diesel::define_sql_function!`
 //! blocks (one per declaration — the diesel proc-macro parses a single `fn`
 //! per invocation) and are called twice — with `no` for `functions` and `yes`
 //! for `functions_nullable`. Types in the expansion use full paths, otherwise
@@ -1026,4 +1029,188 @@ pub mod output_generated_strict {
 #[doc(hidden)]
 pub mod output_generated_nullable {
     crate::output_fns!(yes);
+}
+
+// ---------------------------------------------------------------------------
+// Wave 2 (add-postgis-geometry-functions): the seven group tables below are
+// preparation-stage scaffolding — each macro is an empty table filled by its
+// group's Preparation task (tasks 2.1, 3.1, 4.1, 5.1, 6.1, 7.1) with the
+// declarations of the normative spec table, `sql_name` values as
+// `__stub_<SQL>` placeholders until the group's implementation task replaces
+// them with the real PostGIS names. Geometry results need no new
+// nullability handling — the existing `geo_nul!` mechanism already covers
+// `Nullable<Geometry>` etc. (design D1). The two `G: GeoType`-generic
+// declarations (`st_set_srid`, `st_intersection`) do not fit the macro
+// shape and are hand-written in `src/functions.rs` /
+// `src/functions_nullable.rs` instead.
+// ---------------------------------------------------------------------------
+
+/// Geometry constructors (parsing) — parsers of text/binary/WKB-variants/
+/// geohash/GML/KML/GeoJSON encodings (63 declarations / 38 SQL names,
+/// specs/postgis-sql-functions/spec.md:3-85). Table filled by task 2.1.
+#[doc(hidden)]
+#[macro_export]
+macro_rules! constructors_parse_fns {
+    ($flag:tt) => {
+        //Constructors (parsing)
+        // Table filled by task 2.1 of add-postgis-geometry-functions.
+    };
+}
+
+/// Generated NOT NULL constructor (parsing) declarations (re-exported from `functions`).
+#[doc(hidden)]
+pub mod constructors_parse_generated_strict {
+    crate::constructors_parse_fns!(no);
+}
+
+/// Generated nullable constructor (parsing) declarations (re-exported from `functions_nullable`).
+#[doc(hidden)]
+pub mod constructors_parse_generated_nullable {
+    crate::constructors_parse_fns!(yes);
+}
+
+/// Geometry constructors (direct and grid) — points, envelopes, grids and
+/// other direct constructors (23 declarations / 21 SQL names,
+/// specs/postgis-sql-functions/spec.md:86-128). Table filled by task 3.1.
+#[doc(hidden)]
+#[macro_export]
+macro_rules! constructors_direct_fns {
+    ($flag:tt) => {
+        //Constructors (direct and grid)
+        // Table filled by task 3.1 of add-postgis-geometry-functions.
+    };
+}
+
+/// Generated NOT NULL direct/grid constructor declarations (re-exported from `functions`).
+#[doc(hidden)]
+pub mod constructors_direct_generated_strict {
+    crate::constructors_direct_fns!(no);
+}
+
+/// Generated nullable direct/grid constructor declarations (re-exported from `functions_nullable`).
+#[doc(hidden)]
+pub mod constructors_direct_generated_nullable {
+    crate::constructors_direct_fns!(yes);
+}
+
+/// Linear referencing functions — interpolated points, measures, project
+/// (14 declarations / 13 SQL names, specs/postgis-sql-functions/spec.md:129-158).
+/// Table filled by task 4.1.
+#[doc(hidden)]
+#[macro_export]
+macro_rules! linear_ref_fns {
+    ($flag:tt) => {
+        //Linear referencing
+        // Table filled by task 4.1 of add-postgis-geometry-functions.
+    };
+}
+
+/// Generated NOT NULL linear-referencing declarations (re-exported from `functions`).
+#[doc(hidden)]
+pub mod linear_ref_generated_strict {
+    crate::linear_ref_fns!(no);
+}
+
+/// Generated nullable linear-referencing declarations (re-exported from `functions_nullable`).
+#[doc(hidden)]
+pub mod linear_ref_generated_nullable {
+    crate::linear_ref_fns!(yes);
+}
+
+/// Transform and coordinate operations — affine, rotate, scale, transform,
+/// translate (34 declarations / 22 SQL names,
+/// specs/postgis-sql-functions/spec.md:159-212; `st_set_srid` is the
+/// hand-written generic, not a table row). Table filled by task 5.1.
+#[doc(hidden)]
+#[macro_export]
+macro_rules! transform_fns {
+    ($flag:tt) => {
+        //Transform and coordinate operations
+        // Table filled by task 5.1 of add-postgis-geometry-functions.
+    };
+}
+
+/// Generated NOT NULL transform declarations (re-exported from `functions`).
+#[doc(hidden)]
+pub mod transform_generated_strict {
+    crate::transform_fns!(no);
+}
+
+/// Generated nullable transform declarations (re-exported from `functions_nullable`).
+#[doc(hidden)]
+pub mod transform_generated_nullable {
+    crate::transform_fns!(yes);
+}
+
+/// Geometry processing — overlay, buffer, simplify, valid, union/collect/
+/// make-line f-overloads (63 declarations / 54 SQL names,
+/// specs/postgis-sql-functions/spec.md:213-295; `st_intersection` is the
+/// hand-written generic, not a table row). Table filled by task 6.1.
+#[doc(hidden)]
+#[macro_export]
+macro_rules! processing_fns {
+    ($flag:tt) => {
+        //Geometry processing
+        // Table filled by task 6.1 of add-postgis-geometry-functions.
+    };
+}
+
+/// Generated NOT NULL geometry-processing declarations (re-exported from `functions`).
+#[doc(hidden)]
+pub mod processing_generated_strict {
+    crate::processing_fns!(no);
+}
+
+/// Generated nullable geometry-processing declarations (re-exported from `functions_nullable`).
+#[doc(hidden)]
+pub mod processing_generated_nullable {
+    crate::processing_fns!(yes);
+}
+
+/// Distance-based predicate functions — `ST_DWithin` family and orientation
+/// (5 declarations / 5 SQL names,
+/// specs/postgis-sql-functions/spec.md:296-316). Table filled by task 7.1.
+#[doc(hidden)]
+#[macro_export]
+macro_rules! predicates_fns {
+    ($flag:tt) => {
+        //Distance-based predicates
+        // Table filled by task 7.1 of add-postgis-geometry-functions.
+    };
+}
+
+/// Generated NOT NULL distance-based predicate declarations (re-exported from `functions`).
+#[doc(hidden)]
+pub mod predicates_generated_strict {
+    crate::predicates_fns!(no);
+}
+
+/// Generated nullable distance-based predicate declarations (re-exported from `functions_nullable`).
+#[doc(hidden)]
+pub mod predicates_generated_nullable {
+    crate::predicates_fns!(yes);
+}
+
+/// Scalar measurement completion — `ST_Area2D`, `ST_NumPatches`,
+/// `ST_Length2DSpheroid` (3 declarations / 3 SQL names,
+/// specs/postgis-sql-functions/spec.md:317-331). Table filled by task 7.1.
+#[doc(hidden)]
+#[macro_export]
+macro_rules! measures2_fns {
+    ($flag:tt) => {
+        //Measurement completion
+        // Table filled by task 7.1 of add-postgis-geometry-functions.
+    };
+}
+
+/// Generated NOT NULL measurement-completion declarations (re-exported from `functions`).
+#[doc(hidden)]
+pub mod measures2_generated_strict {
+    crate::measures2_fns!(no);
+}
+
+/// Generated nullable measurement-completion declarations (re-exported from `functions_nullable`).
+#[doc(hidden)]
+pub mod measures2_generated_nullable {
+    crate::measures2_fns!(yes);
 }
