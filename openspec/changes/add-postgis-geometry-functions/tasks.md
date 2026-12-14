@@ -38,9 +38,9 @@ Anchors are `path:lines` from the repository root (the change worktree), readabl
 
 ## 7. Predicates and measurement completion
 
-- [ ] 7.1 **Preparation** — fill the `predicates_fns!` (5 declarations) and `measures2_fns!` (3 declarations) tables; `st_length_2d_spheroid` binds the spheroid WKT as `Text`. Anchor: `openspec/changes/add-postgis-geometry-functions/specs/postgis-sql-functions/spec.md:296-331`, `openspec/changes/add-postgis-geometry-functions/design.md:57-59`. Check: `cargo check --all-features`.
-- [ ] 7.2 **Test** — `tests/geom_predicates_test.rs` (d_within true/false, `st_3dd_within`, polygon CW/CCW orientation) and `tests/geom_measures2_test.rs` (`st_area_2d` = 4.0, `st_num_patches` on a CURVEPOLYGON literal, `st_length_2d_spheroid` with WGS 84 spheroid WKT); nullable checks in both. Anchor: `openspec/changes/add-postgis-geometry-functions/specs/postgis-sql-functions/spec.md:309-316`, `openspec/changes/add-postgis-geometry-functions/specs/postgis-sql-functions/spec.md:328-331`. Check: `cargo test --all-features --test geom_predicates_test --test geom_measures2_test` → FAIL.
-- [ ] 7.3 **Implementation** — real SQL names; spheroid-as-`Text` fallback from Risks if needed on 3.3. Check: both test files → PASS.
+- [x] 7.1 **Preparation** — fill the `predicates_fns!` (5 declarations) and `measures2_fns!` (3 declarations) tables; `st_length_2d_spheroid` binds the spheroid WKT as `Text`. Anchor: `openspec/changes/add-postgis-geometry-functions/specs/postgis-sql-functions/spec.md:296-331`, `openspec/changes/add-postgis-geometry-functions/design.md:57-59`. Check: `cargo check --all-features`.
+- [x] 7.2 **Test** — `tests/geom_predicates_test.rs` (d_within true/false, `st_3dd_within`, polygon CW/CCW orientation) and `tests/geom_measures2_test.rs` (`st_area_2d` = 4.0, `st_num_patches` on a CURVEPOLYGON literal, `st_length_2d_spheroid` with WGS 84 spheroid WKT); nullable checks in both. Anchor: `openspec/changes/add-postgis-geometry-functions/specs/postgis-sql-functions/spec.md:309-316`, `openspec/changes/add-postgis-geometry-functions/specs/postgis-sql-functions/spec.md:328-331`. Check: `cargo test --all-features --test geom_predicates_test --test geom_measures2_test` → FAIL.
+- [x] 7.3 **Implementation** — real SQL names; spheroid-as-`Text` fallback from Risks if needed on 3.3. Check: both test files → PASS.
 
 ## 8. Geometry return typing
 
