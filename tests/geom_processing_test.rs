@@ -98,16 +98,19 @@ fn buffer_area_test() {
     let inscribed_32gon = 16.0 * (std::f64::consts::PI / 16.0).sin();
     assert!(
         (area - inscribed_32gon).abs() < 1e-9,
-        "unit buffer area must be the inscribed 32-gon area {inscribed_32gon}, got {area}"
+        "unit buffer area must be the inscribed 32-gon area {}, got {}",
+        inscribed_32gon,
+        area
     );
     // Behavioral guards toward the scenario's intent: the buffer is a
     // polygonal approximation of the unit disk — strictly inside π, and
     // within a couple percent of it.
     assert!(
         area < std::f64::consts::PI,
-        "buffer area must stay below π, got {area}"
+        "buffer area must stay below π, got {}",
+        area
     );
-    assert!(area > 3.10, "buffer area must approximate π, got {area}");
+    assert!(area > 3.10, "buffer area must approximate π, got {}", area);
 }
 
 /// Scenario "Union of two squares" (spec.md:288-290): the union of the
@@ -128,7 +131,8 @@ fn union_two_squares_test() {
         .unwrap();
     assert!(
         (area - 2.0).abs() < 1e-9,
-        "union of two unit squares must be 2.0, got {area}"
+        "union of two unit squares must be 2.0, got {}",
+        area
     );
 
     let grid_area: f64 = geom_processing::table
@@ -141,7 +145,8 @@ fn union_two_squares_test() {
         .unwrap();
     assert!(
         (grid_area - 2.0).abs() < 1e-9,
-        "gridsize-0 union of two unit squares must be 2.0, got {grid_area}"
+        "gridsize-0 union of two unit squares must be 2.0, got {}",
+        grid_area
     );
 }
 
@@ -189,7 +194,9 @@ fn simplify_reduces_point_count_test() {
     assert_eq!(5, before, "the fixture linestring must have 5 points");
     assert!(
         after < before,
-        "st_simplify must reduce the point count: {after} !< {before}"
+        "st_simplify must reduce the point count: {} !< {}",
+        after,
+        before
     );
     assert_eq!(
         2, after,
@@ -214,7 +221,8 @@ fn difference_areas_test() {
         .unwrap();
     assert!(
         (diff - 1.0).abs() < 1e-9,
-        "A − B must have area 1.0, got {diff}"
+        "A − B must have area 1.0, got {}",
+        diff
     );
 
     let sym: f64 = geom_processing::table
@@ -223,7 +231,8 @@ fn difference_areas_test() {
         .unwrap();
     assert!(
         (sym - 2.0).abs() < 1e-9,
-        "the symmetric difference must have area 2.0, got {sym}"
+        "the symmetric difference must have area 2.0, got {}",
+        sym
     );
 
     let sym_grid: f64 = geom_processing::table
@@ -232,7 +241,8 @@ fn difference_areas_test() {
         .unwrap();
     assert!(
         (sym_grid - 2.0).abs() < 1e-9,
-        "the gridsize-0 symmetric difference must have area 2.0, got {sym_grid}"
+        "the gridsize-0 symmetric difference must have area 2.0, got {}",
+        sym_grid
     );
 }
 
@@ -282,7 +292,8 @@ fn hulls_decode_test() {
         .unwrap();
     assert!(
         concave_area > 0.0 && concave_area <= 1.0 + 1e-9,
-        "the concave hull must cover (0, 1] of area, got {concave_area}"
+        "the concave hull must cover (0, 1] of area, got {}",
+        concave_area
     );
 }
 
