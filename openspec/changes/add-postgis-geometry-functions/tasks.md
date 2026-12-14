@@ -49,7 +49,7 @@ Anchors are `path:lines` from the repository root (the change worktree), readabl
 
 ## 9. Contract
 
-- [ ] 9.1 **Contract** — public-name manifest: script `openspec/changes/add-postgis-geometry-functions/scripts/check_api_manifest.sh` verifies every Rust name from the spec tables is present exactly once in `src/function_macros.rs` (plus the two hand-written generics), the total declaration count is 24 legacy + 72 wave-1 + 204 wave-2 = 300, and no new name intersects an existing public name. Anchor: `openspec/changes/add-postgis-geometry-functions/specs/postgis-sql-functions/spec.md:356-361`. Check: the script exits 0 and prints per-group counts.
+- [x] 9.1 **Contract** — public-name manifest: script `openspec/changes/add-postgis-geometry-functions/scripts/check_api_manifest.sh` verifies every Rust name from the spec tables is present exactly once in `src/function_macros.rs` (plus the two hand-written generics), the total declaration count is 24 legacy + 72 wave-1 + 204 wave-2 = 300, and no new name intersects an existing public name. Anchor: `openspec/changes/add-postgis-geometry-functions/specs/postgis-sql-functions/spec.md:356-361`. Check: the script exits 0 and prints per-group counts.
 
 ## 10. Documentation
 
