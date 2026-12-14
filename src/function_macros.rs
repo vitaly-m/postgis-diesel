@@ -1610,13 +1610,243 @@ pub mod constructors_parse_generated_nullable {
 
 /// Geometry constructors (direct and grid) — points, envelopes, grids and
 /// other direct constructors (23 declarations / 21 SQL names,
-/// specs/postgis-sql-functions/spec.md:86-128). Table filled by task 3.1.
+/// specs/postgis-sql-functions/spec.md:86-128). Table filled per task 3.1 of
+/// add-postgis-geometry-functions; `sql_name` values are `__stub_<SQL>`
+/// placeholders so the integration test fails on behavior before
+/// implementation (task 3.3 replaces them with the real PostGIS names).
+/// Multi-arity names follow the design D2 naming table: `ST_AddPoint`
+/// (g,g) → `st_add_point`, (g,g,idx) → `st_add_point_index`; `ST_Point`
+/// (x,y) → `st_point`, (x,y,srid) → `st_point_srid`. `ST_PointInsideCircle`
+/// returns `Bool`; every other declaration returns `Geometry`.
 #[doc(hidden)]
 #[macro_export]
 macro_rules! constructors_direct_fns {
     ($flag:tt) => {
         //Constructors (direct and grid)
-        // Table filled by task 3.1 of add-postgis-geometry-functions.
+
+        diesel::define_sql_function! {
+            /// Returns a geometry with the additional point added at the end.
+            #[sql_name="__stub_ST_AddPoint"]
+            fn st_add_point(
+                geom1: $crate::geo_nul!($flag, $crate::sql_types::Geometry),
+                geom2: $crate::geo_nul!($flag, $crate::sql_types::Geometry)
+            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
+        }
+
+        diesel::define_sql_function! {
+            /// Returns a geometry with the additional point added at the given index position.
+            #[sql_name="__stub_ST_AddPoint"]
+            fn st_add_point_index(
+                p1: $crate::geo_nul!($flag, $crate::sql_types::Geometry),
+                p2: $crate::geo_nul!($flag, $crate::sql_types::Geometry),
+                p3: $crate::geo_nul!($flag, ::diesel::sql_types::Integer)
+            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
+        }
+
+        diesel::define_sql_function! {
+            /// Returns the exterior ring of a polygon as a LINESTRING.
+            #[sql_name="__stub_ST_ExteriorRing"]
+            fn st_exterior_ring(
+                p1: $crate::geo_nul!($flag, $crate::sql_types::Geometry)
+            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
+        }
+
+        diesel::define_sql_function! {
+            /// Returns the N-th geometry of a multi-geometry (1-based).
+            #[sql_name="__stub_ST_GeometryN"]
+            fn st_geometry_n(
+                p1: $crate::geo_nul!($flag, $crate::sql_types::Geometry),
+                p2: $crate::geo_nul!($flag, ::diesel::sql_types::Integer)
+            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
+        }
+
+        diesel::define_sql_function! {
+            /// Returns a single hexagonal tile of a hexagonal grid.
+            #[sql_name="__stub_ST_Hexagon"]
+            fn st_hexagon(
+                size: $crate::geo_nul!($flag, ::diesel::sql_types::Float8),
+                cell_i: $crate::geo_nul!($flag, ::diesel::sql_types::Integer),
+                cell_j: $crate::geo_nul!($flag, ::diesel::sql_types::Integer),
+                origin: $crate::geo_nul!($flag, $crate::sql_types::Geometry)
+            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
+        }
+
+        diesel::define_sql_function! {
+            /// Returns the N-th interior ring of a polygon as a LINESTRING.
+            #[sql_name="__stub_ST_InteriorRingN"]
+            fn st_interior_ring_n(
+                p1: $crate::geo_nul!($flag, $crate::sql_types::Geometry),
+                p2: $crate::geo_nul!($flag, ::diesel::sql_types::Integer)
+            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
+        }
+
+        diesel::define_sql_function! {
+            /// Returns a rectangular POLYGON envelope defined by its corner coordinates and SRID.
+            #[sql_name="__stub_ST_MakeEnvelope"]
+            fn st_make_envelope(
+                p1: $crate::geo_nul!($flag, ::diesel::sql_types::Float8),
+                p2: $crate::geo_nul!($flag, ::diesel::sql_types::Float8),
+                p3: $crate::geo_nul!($flag, ::diesel::sql_types::Float8),
+                p4: $crate::geo_nul!($flag, ::diesel::sql_types::Float8),
+                p5: $crate::geo_nul!($flag, ::diesel::sql_types::Integer)
+            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
+        }
+
+        diesel::define_sql_function! {
+            /// Returns a POLYGON from a LINESTRING shell.
+            #[sql_name="__stub_ST_MakePolygon"]
+            fn st_make_polygon(
+                p1: $crate::geo_nul!($flag, $crate::sql_types::Geometry)
+            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
+        }
+
+        diesel::define_sql_function! {
+            /// Converts a geometry into its multi-geometry representation.
+            #[sql_name="__stub_ST_Multi"]
+            fn st_multi(
+                p1: $crate::geo_nul!($flag, $crate::sql_types::Geometry)
+            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
+        }
+
+        diesel::define_sql_function! {
+            /// Returns the N-th patch of a polygonal geometry collection (1-based).
+            #[sql_name="__stub_ST_PatchN"]
+            fn st_patch_n(
+                p1: $crate::geo_nul!($flag, $crate::sql_types::Geometry),
+                p2: $crate::geo_nul!($flag, ::diesel::sql_types::Integer)
+            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
+        }
+
+        diesel::define_sql_function! {
+            /// Returns a POINT geometry from X and Y coordinates.
+            #[sql_name="__stub_ST_Point"]
+            fn st_point(
+                p1: $crate::geo_nul!($flag, ::diesel::sql_types::Float8),
+                p2: $crate::geo_nul!($flag, ::diesel::sql_types::Float8)
+            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
+        }
+
+        diesel::define_sql_function! {
+            /// Returns a POINT geometry from X and Y coordinates. The `srid` argument sets the spatial reference identifier explicitly.
+            #[sql_name="__stub_ST_Point"]
+            fn st_point_srid(
+                p1: $crate::geo_nul!($flag, ::diesel::sql_types::Float8),
+                p2: $crate::geo_nul!($flag, ::diesel::sql_types::Float8),
+                p3: $crate::geo_nul!($flag, ::diesel::sql_types::Integer)
+            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
+        }
+
+        diesel::define_sql_function! {
+            /// Returns true if the point lies inside the circle defined by its center and radius.
+            #[sql_name="__stub_ST_PointInsideCircle"]
+            fn st_point_inside_circle(
+                p1: $crate::geo_nul!($flag, $crate::sql_types::Geometry),
+                p2: $crate::geo_nul!($flag, ::diesel::sql_types::Float8),
+                p3: $crate::geo_nul!($flag, ::diesel::sql_types::Float8),
+                p4: $crate::geo_nul!($flag, ::diesel::sql_types::Float8)
+            ) -> $crate::geo_nul!($flag, ::diesel::sql_types::Bool);
+        }
+
+        diesel::define_sql_function! {
+            /// Returns a POINTM geometry from X, Y and M coordinates. The `srid` argument sets the spatial reference identifier explicitly.
+            #[sql_name="__stub_ST_PointM"]
+            fn st_point_m(
+                xcoordinate: $crate::geo_nul!($flag, ::diesel::sql_types::Float8),
+                ycoordinate: $crate::geo_nul!($flag, ::diesel::sql_types::Float8),
+                mcoordinate: $crate::geo_nul!($flag, ::diesel::sql_types::Float8),
+                srid: $crate::geo_nul!($flag, ::diesel::sql_types::Integer)
+            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
+        }
+
+        diesel::define_sql_function! {
+            /// Returns the N-th point of a LINESTRING or CIRCULARSTRING (1-based).
+            #[sql_name="__stub_ST_PointN"]
+            fn st_point_n(
+                p1: $crate::geo_nul!($flag, $crate::sql_types::Geometry),
+                p2: $crate::geo_nul!($flag, ::diesel::sql_types::Integer)
+            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
+        }
+
+        diesel::define_sql_function! {
+            /// Returns a POINT geometry guaranteed to lie on the surface of a geometry.
+            #[sql_name="__stub_ST_PointOnSurface"]
+            fn st_point_on_surface(
+                p1: $crate::geo_nul!($flag, $crate::sql_types::Geometry)
+            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
+        }
+
+        diesel::define_sql_function! {
+            /// Returns a POINTZ geometry from X, Y and Z coordinates. The `srid` argument sets the spatial reference identifier explicitly.
+            #[sql_name="__stub_ST_PointZ"]
+            fn st_point_z(
+                xcoordinate: $crate::geo_nul!($flag, ::diesel::sql_types::Float8),
+                ycoordinate: $crate::geo_nul!($flag, ::diesel::sql_types::Float8),
+                zcoordinate: $crate::geo_nul!($flag, ::diesel::sql_types::Float8),
+                srid: $crate::geo_nul!($flag, ::diesel::sql_types::Integer)
+            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
+        }
+
+        diesel::define_sql_function! {
+            /// Returns a POINTZM geometry from X, Y, Z and M coordinates. The `srid` argument sets the spatial reference identifier explicitly.
+            #[sql_name="__stub_ST_PointZM"]
+            fn st_point_zm(
+                xcoordinate: $crate::geo_nul!($flag, ::diesel::sql_types::Float8),
+                ycoordinate: $crate::geo_nul!($flag, ::diesel::sql_types::Float8),
+                zcoordinate: $crate::geo_nul!($flag, ::diesel::sql_types::Float8),
+                mcoordinate: $crate::geo_nul!($flag, ::diesel::sql_types::Float8),
+                srid: $crate::geo_nul!($flag, ::diesel::sql_types::Integer)
+            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
+        }
+
+        diesel::define_sql_function! {
+            /// Returns a MULTIPOINT of all vertices of a geometry.
+            #[sql_name="__stub_ST_Points"]
+            fn st_points(
+                p1: $crate::geo_nul!($flag, $crate::sql_types::Geometry)
+            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
+        }
+
+        diesel::define_sql_function! {
+            /// Returns a POLYGON with the given SRID from a LINESTRING shell.
+            #[sql_name="__stub_ST_Polygon"]
+            fn st_polygon(
+                p1: $crate::geo_nul!($flag, $crate::sql_types::Geometry),
+                p2: $crate::geo_nul!($flag, ::diesel::sql_types::Integer)
+            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
+        }
+
+        diesel::define_sql_function! {
+            /// Returns a geometry with the N-th point replaced by the given point.
+            #[sql_name="__stub_ST_SetPoint"]
+            fn st_set_point(
+                p1: $crate::geo_nul!($flag, $crate::sql_types::Geometry),
+                p2: $crate::geo_nul!($flag, ::diesel::sql_types::Integer),
+                p3: $crate::geo_nul!($flag, $crate::sql_types::Geometry)
+            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
+        }
+
+        diesel::define_sql_function! {
+            /// Returns a single square tile of a square grid.
+            #[sql_name="__stub_ST_Square"]
+            fn st_square(
+                size: $crate::geo_nul!($flag, ::diesel::sql_types::Float8),
+                cell_i: $crate::geo_nul!($flag, ::diesel::sql_types::Integer),
+                cell_j: $crate::geo_nul!($flag, ::diesel::sql_types::Integer),
+                origin: $crate::geo_nul!($flag, $crate::sql_types::Geometry)
+            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
+        }
+
+        diesel::define_sql_function! {
+            /// Returns a POLYGON envelope of a map tile in a web Mercator tile grid.
+            #[sql_name="__stub_ST_TileEnvelope"]
+            fn st_tile_envelope(
+                zoom: $crate::geo_nul!($flag, ::diesel::sql_types::Integer),
+                x: $crate::geo_nul!($flag, ::diesel::sql_types::Integer),
+                y: $crate::geo_nul!($flag, ::diesel::sql_types::Integer),
+                bounds: $crate::geo_nul!($flag, $crate::sql_types::Geometry),
+                margin: $crate::geo_nul!($flag, ::diesel::sql_types::Float8)
+            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
+        }
     };
 }
 
