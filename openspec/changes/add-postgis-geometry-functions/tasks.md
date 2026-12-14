@@ -20,9 +20,9 @@ Anchors are `path:lines` from the repository root (the change worktree), readabl
 
 ## 4. Linear referencing
 
-- [ ] 4.1 **Preparation** — fill the `linear_ref_fns!` table with all 14 declarations (13 SQL names), `st_project` on `Geography`. Anchor: `openspec/changes/add-postgis-geometry-functions/specs/postgis-sql-functions/spec.md:129-158`. Check: `cargo check --all-features`.
-- [ ] 4.2 **Test** — `tests/geom_linear_ref_test.rs`: interpolated point on a known line, `st_line_locate_point` measure, `st_add_measure` round trip, `st_project` distance/azimuth sanity, nullable check. Anchor: `openspec/changes/add-postgis-geometry-functions/specs/postgis-sql-functions/spec.md:151-158`. Check: `cargo test --all-features --test geom_linear_ref_test` → FAIL.
-- [ ] 4.3 **Implementation** — real SQL names. Check: `cargo test --all-features --test geom_linear_ref_test` → PASS.
+- [x] 4.1 **Preparation** — fill the `linear_ref_fns!` table with all 14 declarations (13 SQL names), `st_project` on `Geography`. Anchor: `openspec/changes/add-postgis-geometry-functions/specs/postgis-sql-functions/spec.md:129-158`. Check: `cargo check --all-features`.
+- [x] 4.2 **Test** — `tests/geom_linear_ref_test.rs`: interpolated point on a known line, `st_line_locate_point` measure, `st_add_measure` round trip, `st_project` distance/azimuth sanity, nullable check. Anchor: `openspec/changes/add-postgis-geometry-functions/specs/postgis-sql-functions/spec.md:151-158`. Check: `cargo test --all-features --test geom_linear_ref_test` → FAIL.
+- [x] 4.3 **Implementation** — real SQL names. Check: `cargo test --all-features --test geom_linear_ref_test` → PASS.
 
 ## 5. Transform and coordinate operations
 
