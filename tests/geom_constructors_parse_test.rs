@@ -109,12 +109,14 @@ fn text_round_trip_test() {
 }
 
 /// Scenario "WKB with SRID" (spec.md:78-80):
-/// `st_point_from_wkb_srid(decode('0101...40', 'base64'), 4326)` is a point
-/// with SRID 4326.
+/// `st_point_from_wkb_srid(decode('0101...40', 'hex'), 4326)` is a point
+/// with SRID 4326. (The scenario's `decode(..., 'base64')` label is a
+/// catalog typo: the literal is the 42-digit hex of the 21-byte WKB of
+/// POINT(1 2), which only decodes with the `hex` format.)
 #[test]
 fn wkb_with_srid_test() {
     let mut conn = initialize();
-    let wkb = sql::<Bytea>("decode('0101000000000000000000F03F0000000000000040', 'base64')");
+    let wkb = sql::<Bytea>("decode('0101000000000000000000F03F0000000000000040', 'hex')");
     let srid: i32 = geom_constructors_parse::table
         .select(st_srid(st_point_from_wkb_srid(wkb.clone(), 4326)))
         .get_result(&mut conn)
