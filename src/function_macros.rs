@@ -2424,16 +2424,582 @@ pub mod transform_generated_nullable {
     crate::transform_fns!(yes);
 }
 
-/// Geometry processing — overlay, buffer, simplify, valid, union/collect/
+/// Geometry processing — overlay, simplify, valid, hull, union/collect/
 /// make-line f-overloads (63 declarations / 54 SQL names,
 /// specs/postgis-sql-functions/spec.md:213-295; `st_intersection` is the
-/// hand-written generic, not a table row). Table filled by task 6.1.
+/// hand-written generic, not a table row). Table filled per task 6.1 of
+/// add-postgis-geometry-functions; `sql_name` values are `__stub_<SQL>`
+/// placeholders until the group's implementation task (6.3) replaces them
+/// with the real PostGIS names.
+/// `ST_Centroid`, `ST_CollectionExtract`, `ST_Intersection`, `ST_MakeValid`,
+/// `ST_Simplify`, `ST_SnapToGrid` and `ST_Union` carry several Rust names
+/// for their arities — design D2 suffix naming; every declaration returns
+/// `Geometry` except `st_centroid_spheroid` (`Geography`).
 #[doc(hidden)]
 #[macro_export]
 macro_rules! processing_fns {
     ($flag:tt) => {
         //Geometry processing
-        // Table filled by task 6.1 of add-postgis-geometry-functions.
+
+        diesel::define_sql_function! {
+            /// Returns the closest points of two geometries joined by a shortest 3D line.
+            #[sql_name="__stub_ST_3DClosestPoint"]
+            fn st_3d_closest_point(
+                geom1: $crate::geo_nul!($flag, $crate::sql_types::Geometry),
+                geom2: $crate::geo_nul!($flag, $crate::sql_types::Geometry)
+            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
+        }
+
+        diesel::define_sql_function! {
+            /// Returns the longest 3D line between two geometries.
+            #[sql_name="__stub_ST_3DLongestLine"]
+            fn st_3d_longest_line(
+                geom1: $crate::geo_nul!($flag, $crate::sql_types::Geometry),
+                geom2: $crate::geo_nul!($flag, $crate::sql_types::Geometry)
+            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
+        }
+
+        diesel::define_sql_function! {
+            /// Returns the shortest 3D line between two geometries.
+            #[sql_name="__stub_ST_3DShortestLine"]
+            fn st_3d_shortest_line(
+                geom1: $crate::geo_nul!($flag, $crate::sql_types::Geometry),
+                geom2: $crate::geo_nul!($flag, $crate::sql_types::Geometry)
+            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
+        }
+
+        diesel::define_sql_function! {
+            /// Returns the boundary of a geometry.
+            #[sql_name="__stub_ST_Boundary"]
+            fn st_boundary(
+                p1: $crate::geo_nul!($flag, $crate::sql_types::Geometry)
+            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
+        }
+
+        diesel::define_sql_function! {
+            /// Returns the bounding diagonal (a line segment) of a geometry.
+            #[sql_name="__stub_ST_BoundingDiagonal"]
+            fn st_bounding_diagonal(
+                geom: $crate::geo_nul!($flag, $crate::sql_types::Geometry),
+                fits: $crate::geo_nul!($flag, ::diesel::sql_types::Bool)
+            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
+        }
+
+        diesel::define_sql_function! {
+            /// Builds an area geometry covering the elements of a point/line collection.
+            #[sql_name="__stub_ST_BuildArea"]
+            fn st_build_area(
+                p1: $crate::geo_nul!($flag, $crate::sql_types::Geometry)
+            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
+        }
+
+        diesel::define_sql_function! {
+            /// Returns the geometric centroid of a geometry.
+            #[sql_name="__stub_ST_Centroid"]
+            fn st_centroid(
+                p1: $crate::geo_nul!($flag, $crate::sql_types::Geometry)
+            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
+        }
+
+        diesel::define_sql_function! {
+            /// Returns the centroid of a geography, optionally computed on the spheroid.
+            #[sql_name="__stub_ST_Centroid"]
+            fn st_centroid_spheroid(
+                p1: $crate::geo_nul!($flag, $crate::sql_types::Geography),
+                p2: $crate::geo_nul!($flag, ::diesel::sql_types::Bool)
+            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geography);
+        }
+
+        diesel::define_sql_function! {
+            /// Smooths a geometry with the Chaikin subdivision algorithm.
+            #[sql_name="__stub_ST_ChaikinSmoothing"]
+            fn st_chaikin_smoothing(
+                p1: $crate::geo_nul!($flag, $crate::sql_types::Geometry),
+                p2: $crate::geo_nul!($flag, ::diesel::sql_types::Integer),
+                p3: $crate::geo_nul!($flag, ::diesel::sql_types::Bool)
+            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
+        }
+
+        diesel::define_sql_function! {
+            /// Cleans and normalizes the internal structure of a geometry.
+            #[sql_name="__stub_ST_CleanGeometry"]
+            fn st_clean_geometry(
+                p1: $crate::geo_nul!($flag, $crate::sql_types::Geometry)
+            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
+        }
+
+        diesel::define_sql_function! {
+            /// Returns the point on a geometry closest to another geometry.
+            #[sql_name="__stub_ST_ClosestPoint"]
+            fn st_closest_point(
+                geom1: $crate::geo_nul!($flag, $crate::sql_types::Geometry),
+                geom2: $crate::geo_nul!($flag, $crate::sql_types::Geometry)
+            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
+        }
+
+        diesel::define_sql_function! {
+            /// Collects two geometries into a geometry collection.
+            #[sql_name="__stub_ST_Collect"]
+            fn st_collect(
+                geom1: $crate::geo_nul!($flag, $crate::sql_types::Geometry),
+                geom2: $crate::geo_nul!($flag, $crate::sql_types::Geometry)
+            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
+        }
+
+        diesel::define_sql_function! {
+            /// Extracts the sub-geometries of one type from a geometry collection.
+            #[sql_name="__stub_ST_CollectionExtract"]
+            fn st_collection_extract(
+                p1: $crate::geo_nul!($flag, $crate::sql_types::Geometry)
+            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
+        }
+
+        diesel::define_sql_function! {
+            /// Extracts the sub-geometries of the given type number from a geometry collection.
+            #[sql_name="__stub_ST_CollectionExtract"]
+            fn st_collection_extract_type(
+                p1: $crate::geo_nul!($flag, $crate::sql_types::Geometry),
+                p2: $crate::geo_nul!($flag, ::diesel::sql_types::Integer)
+            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
+        }
+
+        diesel::define_sql_function! {
+            /// Homogenizes a geometry collection so all elements share one type.
+            #[sql_name="__stub_ST_CollectionHomogenize"]
+            fn st_collection_homogenize(
+                p1: $crate::geo_nul!($flag, $crate::sql_types::Geometry)
+            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
+        }
+
+        diesel::define_sql_function! {
+            /// Returns a concave polygonal hull covering the given geometry.
+            #[sql_name="__stub_ST_ConcaveHull"]
+            fn st_concave_hull(
+                param_geom: $crate::geo_nul!($flag, $crate::sql_types::Geometry),
+                param_pctconvex: $crate::geo_nul!($flag, ::diesel::sql_types::Float8),
+                param_allow_holes: $crate::geo_nul!($flag, ::diesel::sql_types::Bool)
+            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
+        }
+
+        diesel::define_sql_function! {
+            /// Returns the minimal convex polygon covering the given geometry.
+            #[sql_name="__stub_ST_ConvexHull"]
+            fn st_convex_hull(
+                p1: $crate::geo_nul!($flag, $crate::sql_types::Geometry)
+            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
+        }
+
+        diesel::define_sql_function! {
+            /// Computes the Delaunay triangulation of the vertices of a geometry.
+            #[sql_name="__stub_ST_DelaunayTriangles"]
+            fn st_delaunay_triangles(
+                g1: $crate::geo_nul!($flag, $crate::sql_types::Geometry),
+                tolerance: $crate::geo_nul!($flag, ::diesel::sql_types::Float8),
+                flags: $crate::geo_nul!($flag, ::diesel::sql_types::Integer)
+            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
+        }
+
+        diesel::define_sql_function! {
+            /// Returns the part of the first geometry not covered by the second, snapped to `gridsize`.
+            #[sql_name="__stub_ST_Difference"]
+            fn st_difference(
+                geom1: $crate::geo_nul!($flag, $crate::sql_types::Geometry),
+                geom2: $crate::geo_nul!($flag, $crate::sql_types::Geometry),
+                gridsize: $crate::geo_nul!($flag, ::diesel::sql_types::Float8)
+            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
+        }
+
+        diesel::define_sql_function! {
+            /// Returns the end point of a linestring or circular string.
+            #[sql_name="__stub_ST_EndPoint"]
+            fn st_end_point(
+                p1: $crate::geo_nul!($flag, $crate::sql_types::Geometry)
+            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
+        }
+
+        diesel::define_sql_function! {
+            /// Returns the bounding envelope (polygon) of a geometry.
+            #[sql_name="__stub_ST_Envelope"]
+            fn st_envelope(
+                p1: $crate::geo_nul!($flag, $crate::sql_types::Geometry)
+            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
+        }
+
+        diesel::define_sql_function! {
+            /// Forces a geometry into a collection of dimension one.
+            #[sql_name="__stub_ST_ForceCollection"]
+            fn st_force_collection(
+                p1: $crate::geo_nul!($flag, $crate::sql_types::Geometry)
+            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
+        }
+
+        diesel::define_sql_function! {
+            /// Forces the exterior ring of polygons to counter-clockwise winding.
+            #[sql_name="__stub_ST_ForcePolygonCCW"]
+            fn st_force_polygon_ccw(
+                p1: $crate::geo_nul!($flag, $crate::sql_types::Geometry)
+            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
+        }
+
+        diesel::define_sql_function! {
+            /// Forces the exterior ring of polygons to clockwise winding.
+            #[sql_name="__stub_ST_ForcePolygonCW"]
+            fn st_force_polygon_cw(
+                p1: $crate::geo_nul!($flag, $crate::sql_types::Geometry)
+            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
+        }
+
+        diesel::define_sql_function! {
+            /// Forces all rings of polygons to right-hand-rule (clockwise) orientation.
+            #[sql_name="__stub_ST_ForceRHR"]
+            fn st_force_rhr(
+                p1: $crate::geo_nul!($flag, $crate::sql_types::Geometry)
+            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
+        }
+
+        diesel::define_sql_function! {
+            /// Computes the geometric median (point of minimal total distance) of a geometry.
+            #[sql_name="__stub_ST_GeometricMedian"]
+            fn st_geometric_median(
+                g: $crate::geo_nul!($flag, $crate::sql_types::Geometry),
+                tolerance: $crate::geo_nul!($flag, ::diesel::sql_types::Float8),
+                max_iter: $crate::geo_nul!($flag, ::diesel::sql_types::Integer),
+                fail_if_not_converged: $crate::geo_nul!($flag, ::diesel::sql_types::Bool)
+            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
+        }
+
+        diesel::define_sql_function! {
+            /// Returns the intersection of two geometries, snapped to `gridsize`.
+            #[sql_name="__stub_ST_Intersection"]
+            fn st_intersection_gridsize(
+                geom1: $crate::geo_nul!($flag, $crate::sql_types::Geometry),
+                geom2: $crate::geo_nul!($flag, $crate::sql_types::Geometry),
+                gridsize: $crate::geo_nul!($flag, ::diesel::sql_types::Float8)
+            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
+        }
+
+        diesel::define_sql_function! {
+            /// Returns the longest line between two geometries.
+            #[sql_name="__stub_ST_LongestLine"]
+            fn st_longest_line(
+                geom1: $crate::geo_nul!($flag, $crate::sql_types::Geometry),
+                geom2: $crate::geo_nul!($flag, $crate::sql_types::Geometry)
+            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
+        }
+
+        diesel::define_sql_function! {
+            /// Creates a linestring from two geometries.
+            #[sql_name="__stub_ST_MakeLine"]
+            fn st_make_line(
+                geom1: $crate::geo_nul!($flag, $crate::sql_types::Geometry),
+                geom2: $crate::geo_nul!($flag, $crate::sql_types::Geometry)
+            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
+        }
+
+        diesel::define_sql_function! {
+            /// Returns a valid representation of an invalid geometry.
+            #[sql_name="__stub_ST_MakeValid"]
+            fn st_make_valid(
+                p1: $crate::geo_nul!($flag, $crate::sql_types::Geometry)
+            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
+        }
+
+        diesel::define_sql_function! {
+            /// Returns a valid representation of a geometry using the given validity parameters.
+            #[sql_name="__stub_ST_MakeValid"]
+            fn st_make_valid_params(
+                geom: $crate::geo_nul!($flag, $crate::sql_types::Geometry),
+                params: $crate::geo_nul!($flag, ::diesel::sql_types::Text)
+            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
+        }
+
+        diesel::define_sql_function! {
+            /// Returns the minimum bounding circle (polygonal approximation) of a geometry.
+            #[sql_name="__stub_ST_MinimumBoundingCircle"]
+            fn st_minimum_bounding_circle(
+                inputgeom: $crate::geo_nul!($flag, $crate::sql_types::Geometry),
+                segs_per_quarter: $crate::geo_nul!($flag, ::diesel::sql_types::Integer)
+            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
+        }
+
+        diesel::define_sql_function! {
+            /// Returns the line segment of minimum clearance of a geometry.
+            #[sql_name="__stub_ST_MinimumClearanceLine"]
+            fn st_minimum_clearance_line(
+                p1: $crate::geo_nul!($flag, $crate::sql_types::Geometry)
+            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
+        }
+
+        diesel::define_sql_function! {
+            /// Nodes a set of linestrings at all shared crossing points.
+            #[sql_name="__stub_ST_Node"]
+            fn st_node(
+                g: $crate::geo_nul!($flag, $crate::sql_types::Geometry)
+            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
+        }
+
+        diesel::define_sql_function! {
+            /// Canonicalizes the vertex order and orientation of a geometry.
+            #[sql_name="__stub_ST_Normalize"]
+            fn st_normalize(
+                geom: $crate::geo_nul!($flag, $crate::sql_types::Geometry)
+            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
+        }
+
+        diesel::define_sql_function! {
+            /// Returns the minimum-area envelope rotated to fit the geometry.
+            #[sql_name="__stub_ST_OrientedEnvelope"]
+            fn st_oriented_envelope(
+                p1: $crate::geo_nul!($flag, $crate::sql_types::Geometry)
+            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
+        }
+
+        diesel::define_sql_function! {
+            /// Removes the point at the given index from a linestring or circular string.
+            #[sql_name="__stub_ST_RemovePoint"]
+            fn st_remove_point(
+                p1: $crate::geo_nul!($flag, $crate::sql_types::Geometry),
+                p2: $crate::geo_nul!($flag, ::diesel::sql_types::Integer)
+            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
+        }
+
+        diesel::define_sql_function! {
+            /// Removes repeated (consecutive) points of a geometry within `tolerance`.
+            #[sql_name="__stub_ST_RemoveRepeatedPoints"]
+            fn st_remove_repeated_points(
+                geom: $crate::geo_nul!($flag, $crate::sql_types::Geometry),
+                tolerance: $crate::geo_nul!($flag, ::diesel::sql_types::Float8)
+            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
+        }
+
+        diesel::define_sql_function! {
+            /// Reverses the vertex order of a geometry.
+            #[sql_name="__stub_ST_Reverse"]
+            fn st_reverse(
+                p1: $crate::geo_nul!($flag, $crate::sql_types::Geometry)
+            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
+        }
+
+        diesel::define_sql_function! {
+            /// Sets the effective area threshold of each vertex of a triangulated surface.
+            #[sql_name="__stub_ST_SetEffectiveArea"]
+            fn st_set_effective_area(
+                p1: $crate::geo_nul!($flag, $crate::sql_types::Geometry),
+                p2: $crate::geo_nul!($flag, ::diesel::sql_types::Float8),
+                p3: $crate::geo_nul!($flag, ::diesel::sql_types::Integer)
+            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
+        }
+
+        diesel::define_sql_function! {
+            /// Returns the shared directional paths of two line geometries.
+            #[sql_name="__stub_ST_SharedPaths"]
+            fn st_shared_paths(
+                geom1: $crate::geo_nul!($flag, $crate::sql_types::Geometry),
+                geom2: $crate::geo_nul!($flag, $crate::sql_types::Geometry)
+            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
+        }
+
+        diesel::define_sql_function! {
+            /// Returns the shortest line between two geometries.
+            #[sql_name="__stub_ST_ShortestLine"]
+            fn st_shortest_line(
+                geom1: $crate::geo_nul!($flag, $crate::sql_types::Geometry),
+                geom2: $crate::geo_nul!($flag, $crate::sql_types::Geometry)
+            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
+        }
+
+        diesel::define_sql_function! {
+            /// Simplifies a geometry with the Douglas-Peucker algorithm.
+            #[sql_name="__stub_ST_Simplify"]
+            fn st_simplify(
+                p1: $crate::geo_nul!($flag, $crate::sql_types::Geometry),
+                p2: $crate::geo_nul!($flag, ::diesel::sql_types::Float8)
+            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
+        }
+
+        diesel::define_sql_function! {
+            /// Simplifies a geometry, optionally preserving the input topology.
+            #[sql_name="__stub_ST_Simplify"]
+            fn st_simplify_preserved(
+                p1: $crate::geo_nul!($flag, $crate::sql_types::Geometry),
+                p2: $crate::geo_nul!($flag, ::diesel::sql_types::Float8),
+                p3: $crate::geo_nul!($flag, ::diesel::sql_types::Bool)
+            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
+        }
+
+        diesel::define_sql_function! {
+            /// Simplifies a polygonal hull down to at most the given vertex fraction.
+            #[sql_name="__stub_ST_SimplifyPolygonHull"]
+            fn st_simplify_polygon_hull(
+                geom: $crate::geo_nul!($flag, $crate::sql_types::Geometry),
+                vertex_fraction: $crate::geo_nul!($flag, ::diesel::sql_types::Float8),
+                is_outer: $crate::geo_nul!($flag, ::diesel::sql_types::Bool)
+            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
+        }
+
+        diesel::define_sql_function! {
+            /// Returns a simplified geometry that preserves the input topology (Visvalingam-Whyatt).
+            #[sql_name="__stub_ST_SimplifyPreserveTopology"]
+            fn st_simplify_preserve_topology(
+                p1: $crate::geo_nul!($flag, $crate::sql_types::Geometry),
+                p2: $crate::geo_nul!($flag, ::diesel::sql_types::Float8)
+            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
+        }
+
+        diesel::define_sql_function! {
+            /// Simplifies a geometry with the Visvalingam-Whyatt algorithm.
+            #[sql_name="__stub_ST_SimplifyVW"]
+            fn st_simplify_vw(
+                p1: $crate::geo_nul!($flag, $crate::sql_types::Geometry),
+                p2: $crate::geo_nul!($flag, ::diesel::sql_types::Float8)
+            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
+        }
+
+        diesel::define_sql_function! {
+            /// Snaps the first geometry to the second within a tolerance.
+            #[sql_name="__stub_ST_Snap"]
+            fn st_snap(
+                p1: $crate::geo_nul!($flag, $crate::sql_types::Geometry),
+                p2: $crate::geo_nul!($flag, $crate::sql_types::Geometry),
+                p3: $crate::geo_nul!($flag, ::diesel::sql_types::Float8)
+            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
+        }
+
+        diesel::define_sql_function! {
+            /// Snaps the vertices of a geometry to a grid of the given size.
+            #[sql_name="__stub_ST_SnapToGrid"]
+            fn st_snap_to_grid(
+                p1: $crate::geo_nul!($flag, $crate::sql_types::Geometry),
+                p2: $crate::geo_nul!($flag, ::diesel::sql_types::Float8)
+            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
+        }
+
+        diesel::define_sql_function! {
+            /// Snaps the vertices of a geometry to a grid of the given size anchored at an origin.
+            #[sql_name="__stub_ST_SnapToGrid"]
+            fn st_snap_to_grid_origin(
+                p1: $crate::geo_nul!($flag, $crate::sql_types::Geometry),
+                p2: $crate::geo_nul!($flag, ::diesel::sql_types::Float8),
+                p3: $crate::geo_nul!($flag, ::diesel::sql_types::Float8),
+                p4: $crate::geo_nul!($flag, ::diesel::sql_types::Float8),
+                p5: $crate::geo_nul!($flag, ::diesel::sql_types::Float8)
+            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
+        }
+
+        diesel::define_sql_function! {
+            /// Snaps one geometry to another, both snapped to grids of the given sizes.
+            #[sql_name="__stub_ST_SnapToGrid"]
+            fn st_snap_to_grid_pair(
+                p1: $crate::geo_nul!($flag, $crate::sql_types::Geometry),
+                p2: $crate::geo_nul!($flag, $crate::sql_types::Geometry),
+                p3: $crate::geo_nul!($flag, ::diesel::sql_types::Float8),
+                p4: $crate::geo_nul!($flag, ::diesel::sql_types::Float8),
+                p5: $crate::geo_nul!($flag, ::diesel::sql_types::Float8),
+                p6: $crate::geo_nul!($flag, ::diesel::sql_types::Float8)
+            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
+        }
+
+        diesel::define_sql_function! {
+            /// Snaps the vertices of a geometry to a grid with separate x and y sizes.
+            #[sql_name="__stub_ST_SnapToGrid"]
+            fn st_snap_to_grid_sx_sy(
+                p1: $crate::geo_nul!($flag, $crate::sql_types::Geometry),
+                p2: $crate::geo_nul!($flag, ::diesel::sql_types::Float8),
+                p3: $crate::geo_nul!($flag, ::diesel::sql_types::Float8)
+            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
+        }
+
+        diesel::define_sql_function! {
+            /// Splits a geometry with a blade geometry.
+            #[sql_name="__stub_ST_Split"]
+            fn st_split(
+                geom1: $crate::geo_nul!($flag, $crate::sql_types::Geometry),
+                geom2: $crate::geo_nul!($flag, $crate::sql_types::Geometry)
+            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
+        }
+
+        diesel::define_sql_function! {
+            /// Returns the start point of a linestring or circular string.
+            #[sql_name="__stub_ST_StartPoint"]
+            fn st_start_point(
+                p1: $crate::geo_nul!($flag, $crate::sql_types::Geometry)
+            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
+        }
+
+        diesel::define_sql_function! {
+            /// Returns the symmetric difference (XOR) of two geometries, snapped to `gridsize`.
+            #[sql_name="__stub_ST_SymDifference"]
+            fn st_sym_difference(
+                geom1: $crate::geo_nul!($flag, $crate::sql_types::Geometry),
+                geom2: $crate::geo_nul!($flag, $crate::sql_types::Geometry),
+                gridsize: $crate::geo_nul!($flag, ::diesel::sql_types::Float8)
+            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
+        }
+
+        diesel::define_sql_function! {
+            /// Returns the symmetric difference (XOR) of two geometries.
+            #[sql_name="__stub_ST_SymmetricDifference"]
+            fn st_symmetric_difference(
+                geom1: $crate::geo_nul!($flag, $crate::sql_types::Geometry),
+                geom2: $crate::geo_nul!($flag, $crate::sql_types::Geometry)
+            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
+        }
+
+        diesel::define_sql_function! {
+            /// Triangulates a polygon into a set of triangles.
+            #[sql_name="__stub_ST_TriangulatePolygon"]
+            fn st_triangulate_polygon(
+                g1: $crate::geo_nul!($flag, $crate::sql_types::Geometry)
+            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
+        }
+
+        diesel::define_sql_function! {
+            /// Unions the members of a geometry collection within a grid size.
+            #[sql_name="__stub_ST_UnaryUnion"]
+            fn st_unary_union(
+                p1: $crate::geo_nul!($flag, $crate::sql_types::Geometry),
+                p2: $crate::geo_nul!($flag, ::diesel::sql_types::Float8)
+            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
+        }
+
+        diesel::define_sql_function! {
+            /// Unions two geometries into one (no grid snapping).
+            #[sql_name="__stub_ST_Union"]
+            fn st_union(
+                geom1: $crate::geo_nul!($flag, $crate::sql_types::Geometry),
+                geom2: $crate::geo_nul!($flag, $crate::sql_types::Geometry)
+            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
+        }
+
+        diesel::define_sql_function! {
+            /// Unions two geometries into one, snapped to `gridsize`.
+            #[sql_name="__stub_ST_Union"]
+            fn st_union_gridsize(
+                geom1: $crate::geo_nul!($flag, $crate::sql_types::Geometry),
+                geom2: $crate::geo_nul!($flag, $crate::sql_types::Geometry),
+                gridsize: $crate::geo_nul!($flag, ::diesel::sql_types::Float8)
+            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
+        }
+
+        diesel::define_sql_function! {
+            /// Computes the Voronoi diagram lines of a geometry.
+            #[sql_name="__stub_ST_VoronoiLines"]
+            fn st_voronoi_lines(
+                g1: $crate::geo_nul!($flag, $crate::sql_types::Geometry),
+                tolerance: $crate::geo_nul!($flag, ::diesel::sql_types::Float8),
+                extend_to: $crate::geo_nul!($flag, $crate::sql_types::Geometry)
+            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
+        }
+
+        diesel::define_sql_function! {
+            /// Computes the Voronoi diagram polygons of a geometry.
+            #[sql_name="__stub_ST_VoronoiPolygons"]
+            fn st_voronoi_polygons(
+                g1: $crate::geo_nul!($flag, $crate::sql_types::Geometry),
+                tolerance: $crate::geo_nul!($flag, ::diesel::sql_types::Float8),
+                extend_to: $crate::geo_nul!($flag, $crate::sql_types::Geometry)
+            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
+        }
     };
 }
 
