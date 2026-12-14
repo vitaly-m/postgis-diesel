@@ -158,7 +158,8 @@ fn hexagon_grid_cell_test() {
         .unwrap();
     assert!(
         wkt.starts_with("POLYGON"),
-        "hexagon cell must be a POLYGON, got: {wkt}"
+        "hexagon cell must be a POLYGON, got: {}",
+        wkt
     );
 
     let npoints: i32 = geom_constructors_direct::table

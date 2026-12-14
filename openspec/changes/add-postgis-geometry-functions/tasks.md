@@ -16,7 +16,7 @@ Anchors are `path:lines` from the repository root (the change worktree), readabl
 
 - [x] 3.1 **Preparation** — fill the `constructors_direct_fns!` table with all 23 declarations (21 SQL names), including the `ST_Point`/`ST_PointZ`/`ST_PointM`/`ST_PointZM` constructors and the `_srid`/`_origin`/`_index` suffix arities per the naming table. Anchor: `openspec/changes/add-postgis-geometry-functions/specs/postgis-sql-functions/spec.md:86-128`, `openspec/changes/add-postgis-geometry-functions/design.md:29-55`. Check: `cargo check --all-features`.
 - [x] 3.2 **Test** — `tests/geom_constructors_direct_test.rs`: point-from-coordinates round trip, `st_make_envelope` → POLYGON with SRID, `st_hexagon` grid cell decodes as POLYGON, `st_point_z`/`st_point_zm` coordinate checks, nullable check. Anchor: `openspec/changes/add-postgis-geometry-functions/specs/postgis-sql-functions/spec.md:117-128`. Check: `cargo test --all-features --test geom_constructors_direct_test` → FAIL.
-- [ ] 3.3 **Implementation** — real SQL names. Check: `cargo test --all-features --test geom_constructors_direct_test` → PASS.
+- [x] 3.3 **Implementation** — real SQL names. Check: `cargo test --all-features --test geom_constructors_direct_test` → PASS.
 
 ## 4. Linear referencing
 
