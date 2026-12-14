@@ -80,19 +80,13 @@ fn d_within_true_false_test() {
         .select(st_d_within(st_point(0.0, 0.0), st_point(1.0, 0.0), 1.5))
         .get_result(&mut conn)
         .unwrap();
-    assert!(
-        near,
-        "points 1.0 apart must be within 1.5, got false"
-    );
+    assert!(near, "points 1.0 apart must be within 1.5, got false");
 
     let far: bool = geom_predicates::table
         .select(st_d_within(st_point(0.0, 0.0), st_point(3.0, 0.0), 1.5))
         .get_result(&mut conn)
         .unwrap();
-    assert!(
-        !far,
-        "points 3.0 apart must not be within 1.5, got true"
-    );
+    assert!(!far, "points 3.0 apart must not be within 1.5, got true");
 }
 
 /// `st_3dd_within` (new group): true for a pair within the 3D distance, and
@@ -106,13 +100,14 @@ fn d_within_3dd_within_test() {
     let origin = st_geom_from_text("POINT(0 0 0)");
 
     let within: bool = geom_predicates::table
-        .select(st_3dd_within(origin, st_geom_from_text("POINT(1 0 0)"), 1.5))
+        .select(st_3dd_within(
+            origin,
+            st_geom_from_text("POINT(1 0 0)"),
+            1.5,
+        ))
         .get_result(&mut conn)
         .unwrap();
-    assert!(
-        within,
-        "3D distance 1.0 must be within 1.5, got false"
-    );
+    assert!(within, "3D distance 1.0 must be within 1.5, got false");
 
     let vertical = st_geom_from_text("POINT(0 0 3)");
     let vertical_3d: bool = geom_predicates::table
@@ -146,23 +141,20 @@ fn polygon_orientation_test() {
     let ccw = st_geom_from_text("POLYGON((0 0, 2 0, 2 2, 0 2, 0 0))");
 
     let (cw_cw, cw_ccw): (bool, bool) = geom_predicates::table
-        .select((
-            st_is_polygon_cw(cw),
-            st_is_polygon_ccw(cw),
-        ))
+        .select((st_is_polygon_cw(cw), st_is_polygon_ccw(cw)))
         .get_result(&mut conn)
         .unwrap();
-    assert!(cw_cw, "the clockwise ring must report st_is_polygon_cw = true");
+    assert!(
+        cw_cw,
+        "the clockwise ring must report st_is_polygon_cw = true"
+    );
     assert!(
         !cw_ccw,
         "the clockwise ring must report st_is_polygon_ccw = false"
     );
 
     let (ccw_cw, ccw_ccw): (bool, bool) = geom_predicates::table
-        .select((
-            st_is_polygon_cw(ccw),
-            st_is_polygon_ccw(ccw),
-        ))
+        .select((st_is_polygon_cw(ccw), st_is_polygon_ccw(ccw)))
         .get_result(&mut conn)
         .unwrap();
     assert!(
@@ -183,7 +175,9 @@ fn nullable_null_input_test() {
     let mut conn = initialize();
     use geom_predicates::geom_nullable;
 
-    let other = functions_nullable::st_geom_from_text("POINT(0 0 0)");
+    // SRID 4326 to match the fixture column — the 3D distance predicate
+    // rejects mixed-SRID inputs.
+    let other = functions_nullable::st_geom_from_text_srid("POINT(0 0 0)", 4326);
 
     let none_row: Option<bool> = geom_predicates::table
         .select(functions_nullable::st_3dd_within(geom_nullable, other, 2.0))

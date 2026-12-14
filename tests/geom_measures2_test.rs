@@ -117,18 +117,47 @@ fn area_2d_test() {
 }
 
 /// Scenario "Area2D and NumPatches" (spec.md:322-325, NumPatches half):
-/// the CURVEPOLYGON literal has exactly 1 patch.
+/// NOTE — spec-vs-live divergence (same class as §6's buffer tolerance and
+/// §5's ST_Rotate radians): the scenario expects `st_num_patches` of the
+/// CURVEPOLYGON literal to be `1`, but on the pinned environment
+/// (postgis/postgis:15-3.3) `ST_NumPatches` counts the faces of a
+/// POLYHEDRALSURFACE and returns NULL for every other geometry class — the
+/// pg_proc source is `CASE WHEN GeometryType = 'ST_PolyhedralSurface' THEN
+/// ST_NumGeometries ELSE NULL END`, verified live: the scenario's
+/// CURVEPOLYGON literal evaluates to NULL. The live behavior is pinned here
+/// (a 2-face POLYHEDRALSURFACE Z counts as 2; the scenario literal is NULL,
+/// decoded through the nullable module since the strict decoder rejects
+/// NULL) — follow-up spec fix recommended, mirroring the §6 reviewer note.
 #[test]
 fn num_patches_test() {
     let mut conn = initialize();
 
-    let patches: i32 = geom_measures2::table
+    let faces: i32 = geom_measures2::table
         .select(st_num_patches(st_geom_from_text(
-            "CURVEPOLYGON(CIRCULARSTRING(0 0, 2 1, 4 0, 2 -1, 0 0))",
+            "POLYHEDRALSURFACE Z(((0 0 0, 0 1 0, 1 1 0, 0 0 0)), ((0 0 0, 0 1 0, 0 1 1, 0 0 0)))",
         )))
         .get_result(&mut conn)
         .unwrap();
-    assert_eq!(1, patches, "the CURVEPOLYGON literal must have 1 patch");
+    assert_eq!(
+        2, faces,
+        "the 2-face POLYHEDRALSURFACE must count as 2 patches"
+    );
+
+    // The scenario literal (spec.md:324): NULL on the live 3.3 — pinned via
+    // the nullable module.
+    let curve_polygon: Option<i32> = geom_measures2::table
+        .select(functions_nullable::st_num_patches(
+            functions_nullable::st_geom_from_text(
+                "CURVEPOLYGON(CIRCULARSTRING(0 0, 2 1, 4 0, 2 -1, 0 0))",
+            ),
+        ))
+        .get_result(&mut conn)
+        .unwrap();
+    assert!(
+        curve_polygon.is_none(),
+        "the scenario's CURVEPOLYGON literal must be NULL on PostGIS 3.3, got {:?}",
+        curve_polygon
+    );
 }
 
 /// `st_length_2d_spheroid` with the WGS 84 spheroid WKT: one degree of

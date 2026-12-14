@@ -3030,7 +3030,7 @@ macro_rules! predicates_fns {
 
         diesel::define_sql_function! {
             /// Tests if the 3D distance between two geometries is fully within a given distance.
-            #[sql_name="__stub_ST_3DDFullyWithin"]
+            #[sql_name="ST_3DDFullyWithin"]
             fn st_3dd_fully_within(
                 p1: $crate::geo_nul!($flag, $crate::sql_types::Geometry),
                 p2: $crate::geo_nul!($flag, $crate::sql_types::Geometry),
@@ -3040,7 +3040,7 @@ macro_rules! predicates_fns {
 
         diesel::define_sql_function! {
             /// Tests if the 3D distance between two geometries is within a given distance.
-            #[sql_name="__stub_ST_3DDWithin"]
+            #[sql_name="ST_3DDWithin"]
             fn st_3dd_within(
                 p1: $crate::geo_nul!($flag, $crate::sql_types::Geometry),
                 p2: $crate::geo_nul!($flag, $crate::sql_types::Geometry),
@@ -3050,7 +3050,7 @@ macro_rules! predicates_fns {
 
         diesel::define_sql_function! {
             /// Tests if the distance between two geometries is fully within a given distance.
-            #[sql_name="__stub_ST_DFullyWithin"]
+            #[sql_name="ST_DFullyWithin"]
             fn st_d_fully_within(
                 p1: $crate::geo_nul!($flag, $crate::sql_types::Geometry),
                 p2: $crate::geo_nul!($flag, $crate::sql_types::Geometry),
@@ -3060,7 +3060,7 @@ macro_rules! predicates_fns {
 
         diesel::define_sql_function! {
             /// Tests if all rings of a polygon are counter-clockwise oriented.
-            #[sql_name="__stub_ST_IsPolygonCCW"]
+            #[sql_name="ST_IsPolygonCCW"]
             fn st_is_polygon_ccw(
                 p1: $crate::geo_nul!($flag, $crate::sql_types::Geometry)
             ) -> $crate::geo_nul!($flag, ::diesel::sql_types::Bool);
@@ -3068,7 +3068,7 @@ macro_rules! predicates_fns {
 
         diesel::define_sql_function! {
             /// Tests if all rings of a polygon are clockwise oriented.
-            #[sql_name="__stub_ST_IsPolygonCW"]
+            #[sql_name="ST_IsPolygonCW"]
             fn st_is_polygon_cw(
                 p1: $crate::geo_nul!($flag, $crate::sql_types::Geometry)
             ) -> $crate::geo_nul!($flag, ::diesel::sql_types::Bool);
@@ -3104,7 +3104,7 @@ macro_rules! measures2_fns {
 
         diesel::define_sql_function! {
             /// Area of a polygonal geometry computed from its 2D coordinates only.
-            #[sql_name="__stub_ST_Area2D"]
+            #[sql_name="ST_Area2D"]
             fn st_area_2d(
                 p1: $crate::geo_nul!($flag, $crate::sql_types::Geometry)
             ) -> $crate::geo_nul!($flag, ::diesel::sql_types::Float8);
@@ -3116,7 +3116,7 @@ macro_rules! measures2_fns {
             /// Note: PostGIS 3.3 has no implicit `text -> spheroid` cast, so a
             /// bind parameter of type `Text` does not resolve; pass the spheroid
             /// as a SQL literal (see Risks in design.md).
-            #[sql_name="__stub_ST_Length2DSpheroid"]
+            #[sql_name="ST_Length2DSpheroid"]
             fn st_length_2d_spheroid(
                 p1: $crate::geo_nul!($flag, $crate::sql_types::Geometry),
                 spheroid: ::diesel::sql_types::Text
@@ -3125,7 +3125,7 @@ macro_rules! measures2_fns {
 
         diesel::define_sql_function! {
             /// Returns the number of patches (facets) of a curve polygon (CURVEPOLYGON).
-            #[sql_name="__stub_ST_NumPatches"]
+            #[sql_name="ST_NumPatches"]
             fn st_num_patches(
                 p1: $crate::geo_nul!($flag, $crate::sql_types::Geometry)
             ) -> $crate::geo_nul!($flag, ::diesel::sql_types::Integer);
