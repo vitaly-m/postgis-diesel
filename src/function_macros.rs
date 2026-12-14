@@ -1864,13 +1864,167 @@ pub mod constructors_direct_generated_nullable {
 
 /// Linear referencing functions — interpolated points, measures, project
 /// (14 declarations / 13 SQL names, specs/postgis-sql-functions/spec.md:129-158).
-/// Table filled by task 4.1.
+/// Table filled per task 4.1 of add-postgis-geometry-functions; `sql_name` —
+/// real PostGIS names (`ST_*`); at step 4.1 they were `__stub_<SQL>`
+/// placeholders so the integration test failed on behavior before
+/// implementation (task 4.3 replaced them). `ST_GeneratePoints` carries two
+/// Rust names for its two arities: `st_generate_points` (area, npoints) and
+/// `st_generate_points_seed` (area, npoints, seed) — design D2 suffix naming.
+/// `ST_FilterByM` takes a `Bool` flag; every other declaration returns
+/// `Geometry`, except `ST_InterpolatePoint`/`ST_LineLocatePoint` returning
+/// `Float8` and `ST_Project` operating on and returning `Geography`.
 #[doc(hidden)]
 #[macro_export]
 macro_rules! linear_ref_fns {
     ($flag:tt) => {
         //Linear referencing
-        // Table filled by task 4.1 of add-postgis-geometry-functions.
+
+        diesel::define_sql_function! {
+            /// Returns a 3D point interpolated along a 3D line at a given fraction.
+            #[sql_name="__stub_ST_3DLineInterpolatePoint"]
+            fn st_3d_line_interpolate_point(
+                p1: $crate::geo_nul!($flag, $crate::sql_types::Geometry),
+                p2: $crate::geo_nul!($flag, ::diesel::sql_types::Float8)
+            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
+        }
+
+        diesel::define_sql_function! {
+            /// Returns a geometric object with start and end measures inserted.
+            #[sql_name="__stub_ST_AddMeasure"]
+            fn st_add_measure(
+                p1: $crate::geo_nul!($flag, $crate::sql_types::Geometry),
+                p2: $crate::geo_nul!($flag, ::diesel::sql_types::Float8),
+                p3: $crate::geo_nul!($flag, ::diesel::sql_types::Float8)
+            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
+        }
+
+        diesel::define_sql_function! {
+            /// Removes elements whose M value is outside the given range; the flag
+            /// selects whether the endpoints are dropped too.
+            #[sql_name="__stub_ST_FilterByM"]
+            fn st_filter_by_m(
+                p1: $crate::geo_nul!($flag, $crate::sql_types::Geometry),
+                p2: $crate::geo_nul!($flag, ::diesel::sql_types::Float8),
+                p3: $crate::geo_nul!($flag, ::diesel::sql_types::Float8),
+                p4: $crate::geo_nul!($flag, ::diesel::sql_types::Bool)
+            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
+        }
+
+        diesel::define_sql_function! {
+            /// Generates a collection of random points within the given area.
+            #[sql_name="__stub_ST_GeneratePoints"]
+            fn st_generate_points(
+                area: $crate::geo_nul!($flag, $crate::sql_types::Geometry),
+                npoints: $crate::geo_nul!($flag, ::diesel::sql_types::Integer)
+            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
+        }
+
+        diesel::define_sql_function! {
+            /// Generates a collection of random points within the given area
+            /// using an explicit random seed (reproducible).
+            #[sql_name="__stub_ST_GeneratePoints"]
+            fn st_generate_points_seed(
+                area: $crate::geo_nul!($flag, $crate::sql_types::Geometry),
+                npoints: $crate::geo_nul!($flag, ::diesel::sql_types::Integer),
+                seed: $crate::geo_nul!($flag, ::diesel::sql_types::Integer)
+            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
+        }
+
+        diesel::define_sql_function! {
+            /// Returns the distance from the start of the line to the point
+            /// projected onto the line.
+            #[sql_name="__stub_ST_InterpolatePoint"]
+            fn st_interpolate_point(
+                line: $crate::geo_nul!($flag, $crate::sql_types::Geometry),
+                point: $crate::geo_nul!($flag, $crate::sql_types::Geometry)
+            ) -> $crate::geo_nul!($flag, ::diesel::sql_types::Float8);
+        }
+
+        diesel::define_sql_function! {
+            /// Returns a point interpolated along a line at a given fraction
+            /// of its length.
+            #[sql_name="__stub_ST_LineInterpolatePoint"]
+            fn st_line_interpolate_point(
+                p1: $crate::geo_nul!($flag, $crate::sql_types::Geometry),
+                p2: $crate::geo_nul!($flag, ::diesel::sql_types::Float8)
+            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
+        }
+
+        diesel::define_sql_function! {
+            /// Returns points interpolated along a line at evenly spaced
+            /// fractions; the flag selects whether endpoints are included.
+            #[sql_name="__stub_ST_LineInterpolatePoints"]
+            fn st_line_interpolate_points(
+                p1: $crate::geo_nul!($flag, $crate::sql_types::Geometry),
+                p2: $crate::geo_nul!($flag, ::diesel::sql_types::Float8),
+                p3: $crate::geo_nul!($flag, ::diesel::sql_types::Bool)
+            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
+        }
+
+        diesel::define_sql_function! {
+            /// Returns the 2D distance from the start of the line to the point
+            /// closest to it on the line.
+            #[sql_name="__stub_ST_LineLocatePoint"]
+            fn st_line_locate_point(
+                geom1: $crate::geo_nul!($flag, $crate::sql_types::Geometry),
+                geom2: $crate::geo_nul!($flag, $crate::sql_types::Geometry)
+            ) -> $crate::geo_nul!($flag, ::diesel::sql_types::Float8);
+        }
+
+        diesel::define_sql_function! {
+            /// Returns a substring of a line between the given fractional
+            /// start and end positions.
+            #[sql_name="__stub_ST_LineSubstring"]
+            fn st_line_substring(
+                p1: $crate::geo_nul!($flag, $crate::sql_types::Geometry),
+                p2: $crate::geo_nul!($flag, ::diesel::sql_types::Float8),
+                p3: $crate::geo_nul!($flag, ::diesel::sql_types::Float8)
+            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
+        }
+
+        diesel::define_sql_function! {
+            /// Returns the geometry at a given measure along the line, offset
+            /// laterally by the given amount.
+            #[sql_name="__stub_ST_LocateAlong"]
+            fn st_locate_along(
+                geometry: $crate::geo_nul!($flag, $crate::sql_types::Geometry),
+                measure: $crate::geo_nul!($flag, ::diesel::sql_types::Float8),
+                leftrightoffset: $crate::geo_nul!($flag, ::diesel::sql_types::Float8)
+            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
+        }
+
+        diesel::define_sql_function! {
+            /// Returns the portions of a geometry whose measures fall between
+            /// the given range, offset laterally by the given amount.
+            #[sql_name="__stub_ST_LocateBetween"]
+            fn st_locate_between(
+                geometry: $crate::geo_nul!($flag, $crate::sql_types::Geometry),
+                frommeasure: $crate::geo_nul!($flag, ::diesel::sql_types::Float8),
+                tomeasure: $crate::geo_nul!($flag, ::diesel::sql_types::Float8),
+                leftrightoffset: $crate::geo_nul!($flag, ::diesel::sql_types::Float8)
+            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
+        }
+
+        diesel::define_sql_function! {
+            /// Returns the portions of a geometry whose Z values fall between
+            /// the given elevations.
+            #[sql_name="__stub_ST_LocateBetweenElevations"]
+            fn st_locate_between_elevations(
+                geometry: $crate::geo_nul!($flag, $crate::sql_types::Geometry),
+                fromelevation: $crate::geo_nul!($flag, ::diesel::sql_types::Float8),
+                toelevation: $crate::geo_nul!($flag, ::diesel::sql_types::Float8)
+            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
+        }
+
+        diesel::define_sql_function! {
+            /// Projects a point on a geography by distance along an azimuth.
+            #[sql_name="__stub_ST_Project"]
+            fn st_project(
+                geog: $crate::geo_nul!($flag, $crate::sql_types::Geography),
+                distance: $crate::geo_nul!($flag, ::diesel::sql_types::Float8),
+                azimuth: $crate::geo_nul!($flag, ::diesel::sql_types::Float8)
+            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geography);
+        }
     };
 }
 
