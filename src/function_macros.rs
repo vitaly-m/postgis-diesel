@@ -1047,13 +1047,550 @@ pub mod output_generated_nullable {
 
 /// Geometry constructors (parsing) — parsers of text/binary/WKB-variants/
 /// geohash/GML/KML/GeoJSON encodings (63 declarations / 38 SQL names,
-/// specs/postgis-sql-functions/spec.md:3-85). Table filled by task 2.1.
+/// specs/postgis-sql-functions/spec.md:3-85). Table filled per task 2.1 of
+/// add-postgis-geometry-functions; `sql_name` values are `__stub_<SQL>`
+/// placeholders until task 2.3 replaces them with the real PostGIS names.
+/// Two-argument `*FromText`/`*FromWKB`/`*FromGML` overloads carry the `_srid`
+/// suffix per design D2. Geography-returning parsers (`ST_GeogFromText`,
+/// `ST_GeogFromWKB`, `ST_GeographyFromText`) return `Geography`; every other
+/// declaration returns `Geometry`.
 #[doc(hidden)]
 #[macro_export]
 macro_rules! constructors_parse_fns {
     ($flag:tt) => {
         //Constructors (parsing)
-        // Table filled by task 2.1 of add-postgis-geometry-functions.
+
+        diesel::define_sql_function! {
+            /// Returns a geography value from a WKT text representation.
+            #[sql_name="__stub_ST_GeogFromText"]
+            fn st_geog_from_text(
+                p1: $crate::geo_nul!($flag, ::diesel::sql_types::Text)
+            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geography);
+        }
+
+        diesel::define_sql_function! {
+            /// Returns a geography value from OGC WKB binary.
+            #[sql_name="__stub_ST_GeogFromWKB"]
+            fn st_geog_from_wkb(
+                p1: $crate::geo_nul!($flag, ::diesel::sql_types::Bytea)
+            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geography);
+        }
+
+        diesel::define_sql_function! {
+            /// Returns a geography value from a WKT text representation (alias of ST_GeogFromText).
+            #[sql_name="__stub_ST_GeographyFromText"]
+            fn st_geography_from_text(
+                p1: $crate::geo_nul!($flag, ::diesel::sql_types::Text)
+            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geography);
+        }
+
+        diesel::define_sql_function! {
+            /// Returns a GEOMETRYCOLLECTION from a WKT text representation.
+            #[sql_name="__stub_ST_GeomCollFromText"]
+            fn st_geom_coll_from_text(
+                p1: $crate::geo_nul!($flag, ::diesel::sql_types::Text)
+            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
+        }
+
+        diesel::define_sql_function! {
+            /// Returns a GEOMETRYCOLLECTION from a WKT text representation. The `srid` argument sets the spatial reference identifier explicitly.
+            #[sql_name="__stub_ST_GeomCollFromText"]
+            fn st_geom_coll_from_text_srid(
+                p1: $crate::geo_nul!($flag, ::diesel::sql_types::Text),
+                p2: $crate::geo_nul!($flag, ::diesel::sql_types::Integer)
+            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
+        }
+
+        diesel::define_sql_function! {
+            /// Returns a GEOMETRYCOLLECTION from OGC WKB binary.
+            #[sql_name="__stub_ST_GeomCollFromWKB"]
+            fn st_geom_coll_from_wkb(
+                p1: $crate::geo_nul!($flag, ::diesel::sql_types::Bytea)
+            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
+        }
+
+        diesel::define_sql_function! {
+            /// Returns a GEOMETRYCOLLECTION from OGC WKB binary. The `srid` argument sets the spatial reference identifier explicitly.
+            #[sql_name="__stub_ST_GeomCollFromWKB"]
+            fn st_geom_coll_from_wkb_srid(
+                p1: $crate::geo_nul!($flag, ::diesel::sql_types::Bytea),
+                p2: $crate::geo_nul!($flag, ::diesel::sql_types::Integer)
+            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
+        }
+
+        diesel::define_sql_function! {
+            /// Returns a geometry from extended WKB (includes the SRID).
+            #[sql_name="__stub_ST_GeomFromEWKB"]
+            fn st_geom_from_ewkb(
+                p1: $crate::geo_nul!($flag, ::diesel::sql_types::Bytea)
+            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
+        }
+
+        diesel::define_sql_function! {
+            /// Returns a geometry from EWKT text (includes the SRID).
+            #[sql_name="__stub_ST_GeomFromEWKT"]
+            fn st_geom_from_ewkt(
+                p1: $crate::geo_nul!($flag, ::diesel::sql_types::Text)
+            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
+        }
+
+        diesel::define_sql_function! {
+            /// Returns a geometry from GML text.
+            #[sql_name="__stub_ST_GeomFromGML"]
+            fn st_geom_from_gml(
+                p1: $crate::geo_nul!($flag, ::diesel::sql_types::Text)
+            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
+        }
+
+        diesel::define_sql_function! {
+            /// Returns a geometry from GML text. The `srid` argument sets the spatial reference identifier explicitly.
+            #[sql_name="__stub_ST_GeomFromGML"]
+            fn st_geom_from_gml_srid(
+                p1: $crate::geo_nul!($flag, ::diesel::sql_types::Text),
+                p2: $crate::geo_nul!($flag, ::diesel::sql_types::Integer)
+            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
+        }
+
+        diesel::define_sql_function! {
+            /// Returns a geometry from a geohash string, precise to `p2` characters.
+            #[sql_name="__stub_ST_GeomFromGeoHash"]
+            fn st_geom_from_geo_hash(
+                p1: $crate::geo_nul!($flag, ::diesel::sql_types::Text),
+                p2: $crate::geo_nul!($flag, ::diesel::sql_types::Integer)
+            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
+        }
+
+        diesel::define_sql_function! {
+            /// Returns a geometry from a GeoJSON text representation.
+            #[sql_name="__stub_ST_GeomFromGeoJSON"]
+            fn st_geom_from_geo_json(
+                p1: $crate::geo_nul!($flag, ::diesel::sql_types::Text)
+            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
+        }
+
+        diesel::define_sql_function! {
+            /// Returns a geometry from KML text.
+            #[sql_name="__stub_ST_GeomFromKML"]
+            fn st_geom_from_kml(
+                p1: $crate::geo_nul!($flag, ::diesel::sql_types::Text)
+            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
+        }
+
+        diesel::define_sql_function! {
+            /// Returns a geometry from a WKT text representation.
+            #[sql_name="__stub_ST_GeomFromText"]
+            fn st_geom_from_text(
+                p1: $crate::geo_nul!($flag, ::diesel::sql_types::Text)
+            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
+        }
+
+        diesel::define_sql_function! {
+            /// Returns a geometry from a WKT text representation. The `srid` argument sets the spatial reference identifier explicitly.
+            #[sql_name="__stub_ST_GeomFromText"]
+            fn st_geom_from_text_srid(
+                p1: $crate::geo_nul!($flag, ::diesel::sql_types::Text),
+                p2: $crate::geo_nul!($flag, ::diesel::sql_types::Integer)
+            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
+        }
+
+        diesel::define_sql_function! {
+            /// Returns a geometry from OGC WKB binary.
+            #[sql_name="__stub_ST_GeomFromWKB"]
+            fn st_geom_from_wkb(
+                p1: $crate::geo_nul!($flag, ::diesel::sql_types::Bytea)
+            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
+        }
+
+        diesel::define_sql_function! {
+            /// Returns a geometry from OGC WKB binary. The `srid` argument sets the spatial reference identifier explicitly.
+            #[sql_name="__stub_ST_GeomFromWKB"]
+            fn st_geom_from_wkb_srid(
+                p1: $crate::geo_nul!($flag, ::diesel::sql_types::Bytea),
+                p2: $crate::geo_nul!($flag, ::diesel::sql_types::Integer)
+            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
+        }
+
+        diesel::define_sql_function! {
+            /// Returns a geometry from a WKT text representation (alias of ST_GeomFromText).
+            #[sql_name="__stub_ST_GeometryFromText"]
+            fn st_geometry_from_text(
+                p1: $crate::geo_nul!($flag, ::diesel::sql_types::Text)
+            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
+        }
+
+        diesel::define_sql_function! {
+            /// Returns a geometry from a WKT text representation. The `srid` argument sets the spatial reference identifier explicitly.
+            #[sql_name="__stub_ST_GeometryFromText"]
+            fn st_geometry_from_text_srid(
+                p1: $crate::geo_nul!($flag, ::diesel::sql_types::Text),
+                p2: $crate::geo_nul!($flag, ::diesel::sql_types::Integer)
+            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
+        }
+
+        diesel::define_sql_function! {
+            /// Returns a LINESTRING from a Google encoded polyline (`nprecision` significant digits).
+            #[sql_name="__stub_ST_LineFromEncodedPolyline"]
+            fn st_line_from_encoded_polyline(
+                txtin: $crate::geo_nul!($flag, ::diesel::sql_types::Text),
+                nprecision: $crate::geo_nul!($flag, ::diesel::sql_types::Integer)
+            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
+        }
+
+        diesel::define_sql_function! {
+            /// Returns a LINESTRING from a MULTIPOINT.
+            #[sql_name="__stub_ST_LineFromMultiPoint"]
+            fn st_line_from_multi_point(
+                p1: $crate::geo_nul!($flag, $crate::sql_types::Geometry)
+            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
+        }
+
+        diesel::define_sql_function! {
+            /// Returns a LINESTRING from a WKT text representation.
+            #[sql_name="__stub_ST_LineFromText"]
+            fn st_line_from_text(
+                p1: $crate::geo_nul!($flag, ::diesel::sql_types::Text)
+            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
+        }
+
+        diesel::define_sql_function! {
+            /// Returns a LINESTRING from a WKT text representation. The `srid` argument sets the spatial reference identifier explicitly.
+            #[sql_name="__stub_ST_LineFromText"]
+            fn st_line_from_text_srid(
+                p1: $crate::geo_nul!($flag, ::diesel::sql_types::Text),
+                p2: $crate::geo_nul!($flag, ::diesel::sql_types::Integer)
+            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
+        }
+
+        diesel::define_sql_function! {
+            /// Returns a LINESTRING from OGC WKB binary.
+            #[sql_name="__stub_ST_LineFromWKB"]
+            fn st_line_from_wkb(
+                p1: $crate::geo_nul!($flag, ::diesel::sql_types::Bytea)
+            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
+        }
+
+        diesel::define_sql_function! {
+            /// Returns a LINESTRING from OGC WKB binary. The `srid` argument sets the spatial reference identifier explicitly.
+            #[sql_name="__stub_ST_LineFromWKB"]
+            fn st_line_from_wkb_srid(
+                p1: $crate::geo_nul!($flag, ::diesel::sql_types::Bytea),
+                p2: $crate::geo_nul!($flag, ::diesel::sql_types::Integer)
+            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
+        }
+
+        diesel::define_sql_function! {
+            /// Returns a LINESTRING from OGC WKB binary (alias of ST_LineFromWKB).
+            #[sql_name="__stub_ST_LinestringFromWKB"]
+            fn st_linestring_from_wkb(
+                p1: $crate::geo_nul!($flag, ::diesel::sql_types::Bytea)
+            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
+        }
+
+        diesel::define_sql_function! {
+            /// Returns a LINESTRING from OGC WKB binary. The `srid` argument sets the spatial reference identifier explicitly.
+            #[sql_name="__stub_ST_LinestringFromWKB"]
+            fn st_linestring_from_wkb_srid(
+                p1: $crate::geo_nul!($flag, ::diesel::sql_types::Bytea),
+                p2: $crate::geo_nul!($flag, ::diesel::sql_types::Integer)
+            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
+        }
+
+        diesel::define_sql_function! {
+            /// Returns a MULTILINESTRING from a WKT text representation.
+            #[sql_name="__stub_ST_MLineFromText"]
+            fn st_m_line_from_text(
+                p1: $crate::geo_nul!($flag, ::diesel::sql_types::Text)
+            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
+        }
+
+        diesel::define_sql_function! {
+            /// Returns a MULTILINESTRING from a WKT text representation. The `srid` argument sets the spatial reference identifier explicitly.
+            #[sql_name="__stub_ST_MLineFromText"]
+            fn st_m_line_from_text_srid(
+                p1: $crate::geo_nul!($flag, ::diesel::sql_types::Text),
+                p2: $crate::geo_nul!($flag, ::diesel::sql_types::Integer)
+            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
+        }
+
+        diesel::define_sql_function! {
+            /// Returns a MULTILINESTRING from OGC WKB binary.
+            #[sql_name="__stub_ST_MLineFromWKB"]
+            fn st_m_line_from_wkb(
+                p1: $crate::geo_nul!($flag, ::diesel::sql_types::Bytea)
+            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
+        }
+
+        diesel::define_sql_function! {
+            /// Returns a MULTILINESTRING from OGC WKB binary. The `srid` argument sets the spatial reference identifier explicitly.
+            #[sql_name="__stub_ST_MLineFromWKB"]
+            fn st_m_line_from_wkb_srid(
+                p1: $crate::geo_nul!($flag, ::diesel::sql_types::Bytea),
+                p2: $crate::geo_nul!($flag, ::diesel::sql_types::Integer)
+            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
+        }
+
+        diesel::define_sql_function! {
+            /// Returns a MULTIPOINT from a WKT text representation.
+            #[sql_name="__stub_ST_MPointFromText"]
+            fn st_m_point_from_text(
+                p1: $crate::geo_nul!($flag, ::diesel::sql_types::Text)
+            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
+        }
+
+        diesel::define_sql_function! {
+            /// Returns a MULTIPOINT from a WKT text representation. The `srid` argument sets the spatial reference identifier explicitly.
+            #[sql_name="__stub_ST_MPointFromText"]
+            fn st_m_point_from_text_srid(
+                p1: $crate::geo_nul!($flag, ::diesel::sql_types::Text),
+                p2: $crate::geo_nul!($flag, ::diesel::sql_types::Integer)
+            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
+        }
+
+        diesel::define_sql_function! {
+            /// Returns a MULTIPOINT from OGC WKB binary.
+            #[sql_name="__stub_ST_MPointFromWKB"]
+            fn st_m_point_from_wkb(
+                p1: $crate::geo_nul!($flag, ::diesel::sql_types::Bytea)
+            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
+        }
+
+        diesel::define_sql_function! {
+            /// Returns a MULTIPOINT from OGC WKB binary. The `srid` argument sets the spatial reference identifier explicitly.
+            #[sql_name="__stub_ST_MPointFromWKB"]
+            fn st_m_point_from_wkb_srid(
+                p1: $crate::geo_nul!($flag, ::diesel::sql_types::Bytea),
+                p2: $crate::geo_nul!($flag, ::diesel::sql_types::Integer)
+            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
+        }
+
+        diesel::define_sql_function! {
+            /// Returns a MULTIPOLYGON from a WKT text representation.
+            #[sql_name="__stub_ST_MPolyFromText"]
+            fn st_m_poly_from_text(
+                p1: $crate::geo_nul!($flag, ::diesel::sql_types::Text)
+            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
+        }
+
+        diesel::define_sql_function! {
+            /// Returns a MULTIPOLYGON from a WKT text representation. The `srid` argument sets the spatial reference identifier explicitly.
+            #[sql_name="__stub_ST_MPolyFromText"]
+            fn st_m_poly_from_text_srid(
+                p1: $crate::geo_nul!($flag, ::diesel::sql_types::Text),
+                p2: $crate::geo_nul!($flag, ::diesel::sql_types::Integer)
+            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
+        }
+
+        diesel::define_sql_function! {
+            /// Returns a MULTIPOLYGON from OGC WKB binary.
+            #[sql_name="__stub_ST_MPolyFromWKB"]
+            fn st_m_poly_from_wkb(
+                p1: $crate::geo_nul!($flag, ::diesel::sql_types::Bytea)
+            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
+        }
+
+        diesel::define_sql_function! {
+            /// Returns a MULTIPOLYGON from OGC WKB binary. The `srid` argument sets the spatial reference identifier explicitly.
+            #[sql_name="__stub_ST_MPolyFromWKB"]
+            fn st_m_poly_from_wkb_srid(
+                p1: $crate::geo_nul!($flag, ::diesel::sql_types::Bytea),
+                p2: $crate::geo_nul!($flag, ::diesel::sql_types::Integer)
+            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
+        }
+
+        diesel::define_sql_function! {
+            /// Returns a MULTILINESTRING from OGC WKB binary (alias of ST_MLineFromWKB).
+            #[sql_name="__stub_ST_MultiLineFromWKB"]
+            fn st_multi_line_from_wkb(
+                p1: $crate::geo_nul!($flag, ::diesel::sql_types::Bytea)
+            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
+        }
+
+        diesel::define_sql_function! {
+            /// Returns a MULTILINESTRING from a WKT text representation (alias of ST_MLineFromText).
+            #[sql_name="__stub_ST_MultiLineStringFromText"]
+            fn st_multi_line_string_from_text(
+                p1: $crate::geo_nul!($flag, ::diesel::sql_types::Text)
+            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
+        }
+
+        diesel::define_sql_function! {
+            /// Returns a MULTILINESTRING from a WKT text representation. The `srid` argument sets the spatial reference identifier explicitly.
+            #[sql_name="__stub_ST_MultiLineStringFromText"]
+            fn st_multi_line_string_from_text_srid(
+                p1: $crate::geo_nul!($flag, ::diesel::sql_types::Text),
+                p2: $crate::geo_nul!($flag, ::diesel::sql_types::Integer)
+            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
+        }
+
+        diesel::define_sql_function! {
+            /// Returns a MULTIPOINT from a WKT text representation (alias of ST_MPointFromText).
+            #[sql_name="__stub_ST_MultiPointFromText"]
+            fn st_multi_point_from_text(
+                p1: $crate::geo_nul!($flag, ::diesel::sql_types::Text)
+            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
+        }
+
+        diesel::define_sql_function! {
+            /// Returns a MULTIPOINT from OGC WKB binary (alias of ST_MPointFromWKB).
+            #[sql_name="__stub_ST_MultiPointFromWKB"]
+            fn st_multi_point_from_wkb(
+                p1: $crate::geo_nul!($flag, ::diesel::sql_types::Bytea)
+            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
+        }
+
+        diesel::define_sql_function! {
+            /// Returns a MULTIPOINT from OGC WKB binary. The `srid` argument sets the spatial reference identifier explicitly.
+            #[sql_name="__stub_ST_MultiPointFromWKB"]
+            fn st_multi_point_from_wkb_srid(
+                p1: $crate::geo_nul!($flag, ::diesel::sql_types::Bytea),
+                p2: $crate::geo_nul!($flag, ::diesel::sql_types::Integer)
+            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
+        }
+
+        diesel::define_sql_function! {
+            /// Returns a MULTIPOLYGON from OGC WKB binary (alias of ST_MPolyFromWKB).
+            #[sql_name="__stub_ST_MultiPolyFromWKB"]
+            fn st_multi_poly_from_wkb(
+                p1: $crate::geo_nul!($flag, ::diesel::sql_types::Bytea)
+            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
+        }
+
+        diesel::define_sql_function! {
+            /// Returns a MULTIPOLYGON from OGC WKB binary. The `srid` argument sets the spatial reference identifier explicitly.
+            #[sql_name="__stub_ST_MultiPolyFromWKB"]
+            fn st_multi_poly_from_wkb_srid(
+                p1: $crate::geo_nul!($flag, ::diesel::sql_types::Bytea),
+                p2: $crate::geo_nul!($flag, ::diesel::sql_types::Integer)
+            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
+        }
+
+        diesel::define_sql_function! {
+            /// Returns a MULTIPOLYGON from a WKT text representation (alias of ST_MPolyFromText).
+            #[sql_name="__stub_ST_MultiPolygonFromText"]
+            fn st_multi_polygon_from_text(
+                p1: $crate::geo_nul!($flag, ::diesel::sql_types::Text)
+            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
+        }
+
+        diesel::define_sql_function! {
+            /// Returns a MULTIPOLYGON from a WKT text representation. The `srid` argument sets the spatial reference identifier explicitly.
+            #[sql_name="__stub_ST_MultiPolygonFromText"]
+            fn st_multi_polygon_from_text_srid(
+                p1: $crate::geo_nul!($flag, ::diesel::sql_types::Text),
+                p2: $crate::geo_nul!($flag, ::diesel::sql_types::Integer)
+            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
+        }
+
+        diesel::define_sql_function! {
+            /// Returns a POINT from a geohash string, precise to `p2` characters.
+            #[sql_name="__stub_ST_PointFromGeoHash"]
+            fn st_point_from_geo_hash(
+                p1: $crate::geo_nul!($flag, ::diesel::sql_types::Text),
+                p2: $crate::geo_nul!($flag, ::diesel::sql_types::Integer)
+            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
+        }
+
+        diesel::define_sql_function! {
+            /// Returns a POINT from a WKT text representation.
+            #[sql_name="__stub_ST_PointFromText"]
+            fn st_point_from_text(
+                p1: $crate::geo_nul!($flag, ::diesel::sql_types::Text)
+            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
+        }
+
+        diesel::define_sql_function! {
+            /// Returns a POINT from a WKT text representation. The `srid` argument sets the spatial reference identifier explicitly.
+            #[sql_name="__stub_ST_PointFromText"]
+            fn st_point_from_text_srid(
+                p1: $crate::geo_nul!($flag, ::diesel::sql_types::Text),
+                p2: $crate::geo_nul!($flag, ::diesel::sql_types::Integer)
+            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
+        }
+
+        diesel::define_sql_function! {
+            /// Returns a POINT from OGC WKB binary.
+            #[sql_name="__stub_ST_PointFromWKB"]
+            fn st_point_from_wkb(
+                p1: $crate::geo_nul!($flag, ::diesel::sql_types::Bytea)
+            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
+        }
+
+        diesel::define_sql_function! {
+            /// Returns a POINT from OGC WKB binary. The `srid` argument sets the spatial reference identifier explicitly.
+            #[sql_name="__stub_ST_PointFromWKB"]
+            fn st_point_from_wkb_srid(
+                p1: $crate::geo_nul!($flag, ::diesel::sql_types::Bytea),
+                p2: $crate::geo_nul!($flag, ::diesel::sql_types::Integer)
+            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
+        }
+
+        diesel::define_sql_function! {
+            /// Returns a POLYGON from a WKT text representation.
+            #[sql_name="__stub_ST_PolyFromText"]
+            fn st_poly_from_text(
+                p1: $crate::geo_nul!($flag, ::diesel::sql_types::Text)
+            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
+        }
+
+        diesel::define_sql_function! {
+            /// Returns a POLYGON from a WKT text representation. The `srid` argument sets the spatial reference identifier explicitly.
+            #[sql_name="__stub_ST_PolyFromText"]
+            fn st_poly_from_text_srid(
+                p1: $crate::geo_nul!($flag, ::diesel::sql_types::Text),
+                p2: $crate::geo_nul!($flag, ::diesel::sql_types::Integer)
+            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
+        }
+
+        diesel::define_sql_function! {
+            /// Returns a POLYGON from OGC WKB binary.
+            #[sql_name="__stub_ST_PolyFromWKB"]
+            fn st_poly_from_wkb(
+                p1: $crate::geo_nul!($flag, ::diesel::sql_types::Bytea)
+            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
+        }
+
+        diesel::define_sql_function! {
+            /// Returns a POLYGON from OGC WKB binary. The `srid` argument sets the spatial reference identifier explicitly.
+            #[sql_name="__stub_ST_PolyFromWKB"]
+            fn st_poly_from_wkb_srid(
+                p1: $crate::geo_nul!($flag, ::diesel::sql_types::Bytea),
+                p2: $crate::geo_nul!($flag, ::diesel::sql_types::Integer)
+            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
+        }
+
+        diesel::define_sql_function! {
+            /// Returns a POLYGON from a WKT text representation (alias of ST_PolyFromText).
+            #[sql_name="__stub_ST_PolygonFromText"]
+            fn st_polygon_from_text(
+                p1: $crate::geo_nul!($flag, ::diesel::sql_types::Text)
+            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
+        }
+
+        diesel::define_sql_function! {
+            /// Returns a POLYGON from a WKT text representation. The `srid` argument sets the spatial reference identifier explicitly.
+            #[sql_name="__stub_ST_PolygonFromText"]
+            fn st_polygon_from_text_srid(
+                p1: $crate::geo_nul!($flag, ::diesel::sql_types::Text),
+                p2: $crate::geo_nul!($flag, ::diesel::sql_types::Integer)
+            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
+        }
+
+        diesel::define_sql_function! {
+            /// Returns a POLYGON from OGC WKB binary (alias of ST_PolyFromWKB).
+            #[sql_name="__stub_ST_PolygonFromWKB"]
+            fn st_polygon_from_wkb(
+                p1: $crate::geo_nul!($flag, ::diesel::sql_types::Bytea)
+            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
+        }
+
+        diesel::define_sql_function! {
+            /// Returns a POLYGON from OGC WKB binary. The `srid` argument sets the spatial reference identifier explicitly.
+            #[sql_name="__stub_ST_PolygonFromWKB"]
+            fn st_polygon_from_wkb_srid(
+                p1: $crate::geo_nul!($flag, ::diesel::sql_types::Bytea),
+                p2: $crate::geo_nul!($flag, ::diesel::sql_types::Integer)
+            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
+        }
     };
 }
 

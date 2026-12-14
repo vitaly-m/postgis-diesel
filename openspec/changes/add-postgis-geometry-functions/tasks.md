@@ -8,7 +8,7 @@ Anchors are `path:lines` from the repository root (the change worktree), readabl
 
 ## 2. Constructors (parsing)
 
-- [ ] 2.1 **Preparation** — fill the `constructors_parse_fns!` table with all 63 declarations (38 SQL names) of the normative table: argument/return types per the table (`_srid` suffix arities where stated, `spheroid`→`Text`), `sql_name` — placeholders. Anchor: `openspec/changes/add-postgis-geometry-functions/specs/postgis-sql-functions/spec.md:3-85`, `openspec/changes/add-postgis-geometry-functions/design.md:57-59`. Check: `cargo check --all-features`.
+- [x] 2.1 **Preparation** — fill the `constructors_parse_fns!` table with all 63 declarations (38 SQL names) of the normative table: argument/return types per the table (`_srid` suffix arities where stated, `spheroid`→`Text`), `sql_name` — placeholders. Anchor: `openspec/changes/add-postgis-geometry-functions/specs/postgis-sql-functions/spec.md:3-85`, `openspec/changes/add-postgis-geometry-functions/design.md:57-59`. Check: `cargo check --all-features`.
 - [ ] 2.2 **Test** — `tests/geom_constructors_parse_test.rs` (`#![cfg(feature = "postgres")]`, fixture table modeled on `tests/geom_accessors_functions_test.rs`): text round trip, WKB+SRID, `st_geog_from_text` → `Geography`, `functions_nullable::st_geom_from_text` on NULL → `None`. Anchor: `openspec/changes/add-postgis-geometry-functions/specs/postgis-sql-functions/spec.md:74-85`. Check: `docker compose up -d && cargo test --all-features --test geom_constructors_parse_test` → FAIL (`__stub_... does not exist`).
 - [ ] 2.3 **Implementation** — replace `__stub_*` with the real SQL names from the table. Check: `cargo test --all-features --test geom_constructors_parse_test` → PASS.
 
