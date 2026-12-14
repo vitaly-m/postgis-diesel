@@ -2044,9 +2044,10 @@ pub mod linear_ref_generated_nullable {
 /// translate (34 declarations / 22 SQL names,
 /// specs/postgis-sql-functions/spec.md:159-212; `st_set_srid` is the
 /// hand-written generic, not a table row). Table filled per task 5.1 of
-/// add-postgis-geometry-functions; `sql_name` values are `__stub_<SQL>`
-/// placeholders so the integration test fails on behavior before
-/// implementation (task 5.3 replaces them with the real PostGIS names).
+/// add-postgis-geometry-functions; `sql_name` — real PostGIS names
+/// (`ST_*`); at step 5.1 they were `__stub_<SQL>` placeholders so the
+/// integration test failed on behavior before implementation (task 5.3
+/// replaced them).
 /// `ST_Affine`, `ST_ForceSFS`, `ST_Rotate`, `ST_Scale`, `ST_Transform` and
 /// `ST_Translate` carry several Rust names for their arities — design D2
 /// suffix naming; every declaration returns `Geometry`.
@@ -2058,7 +2059,7 @@ macro_rules! transform_fns {
 
         diesel::define_sql_function! {
             /// Applies an affine transformation to a geometry.
-            #[sql_name="__stub_ST_Affine"]
+            #[sql_name="ST_Affine"]
             fn st_affine(
                 p1: $crate::geo_nul!($flag, $crate::sql_types::Geometry),
                 p2: $crate::geo_nul!($flag, ::diesel::sql_types::Float8),
@@ -2073,7 +2074,7 @@ macro_rules! transform_fns {
         diesel::define_sql_function! {
             /// Applies a full affine transformation matrix (with translation,
             /// scaling and shearing) to a geometry.
-            #[sql_name="__stub_ST_Affine"]
+            #[sql_name="ST_Affine"]
             fn st_affine_matrix(
                 p1: $crate::geo_nul!($flag, $crate::sql_types::Geometry),
                 p2: $crate::geo_nul!($flag, ::diesel::sql_types::Float8),
@@ -2093,7 +2094,7 @@ macro_rules! transform_fns {
 
         diesel::define_sql_function! {
             /// Flips the x and y coordinates of a geometry.
-            #[sql_name="__stub_ST_FlipCoordinates"]
+            #[sql_name="ST_FlipCoordinates"]
             fn st_flip_coordinates(
                 p1: $crate::geo_nul!($flag, $crate::sql_types::Geometry)
             ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
@@ -2101,7 +2102,7 @@ macro_rules! transform_fns {
 
         diesel::define_sql_function! {
             /// Forces the geometry into two-dimensional (2D) format.
-            #[sql_name="__stub_ST_Force2D"]
+            #[sql_name="ST_Force2D"]
             fn st_force2_d(
                 p1: $crate::geo_nul!($flag, $crate::sql_types::Geometry)
             ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
@@ -2110,7 +2111,7 @@ macro_rules! transform_fns {
         diesel::define_sql_function! {
             /// Forces the geometry into three-dimensional (3D) format with
             /// the given Z value.
-            #[sql_name="__stub_ST_Force3D"]
+            #[sql_name="ST_Force3D"]
             fn st_force3_d(
                 geom: $crate::geo_nul!($flag, $crate::sql_types::Geometry),
                 zvalue: $crate::geo_nul!($flag, ::diesel::sql_types::Float8)
@@ -2120,7 +2121,7 @@ macro_rules! transform_fns {
         diesel::define_sql_function! {
             /// Forces the geometry into three-dimensional (3D) format with
             /// the given M value.
-            #[sql_name="__stub_ST_Force3DM"]
+            #[sql_name="ST_Force3DM"]
             fn st_force3_dm(
                 geom: $crate::geo_nul!($flag, $crate::sql_types::Geometry),
                 mvalue: $crate::geo_nul!($flag, ::diesel::sql_types::Float8)
@@ -2130,7 +2131,7 @@ macro_rules! transform_fns {
         diesel::define_sql_function! {
             /// Forces the geometry into three-dimensional (3DZ) format with
             /// the given Z value.
-            #[sql_name="__stub_ST_Force3DZ"]
+            #[sql_name="ST_Force3DZ"]
             fn st_force3_dz(
                 geom: $crate::geo_nul!($flag, $crate::sql_types::Geometry),
                 zvalue: $crate::geo_nul!($flag, ::diesel::sql_types::Float8)
@@ -2140,7 +2141,7 @@ macro_rules! transform_fns {
         diesel::define_sql_function! {
             /// Forces the geometry into four-dimensional (4D) format with the
             /// given Z and M values.
-            #[sql_name="__stub_ST_Force4D"]
+            #[sql_name="ST_Force4D"]
             fn st_force4_d(
                 geom: $crate::geo_nul!($flag, $crate::sql_types::Geometry),
                 zvalue: $crate::geo_nul!($flag, ::diesel::sql_types::Float8),
@@ -2151,7 +2152,7 @@ macro_rules! transform_fns {
         diesel::define_sql_function! {
             /// Forces the geometry into the SFS (Simple Feature)
             /// representation.
-            #[sql_name="__stub_ST_ForceSFS"]
+            #[sql_name="ST_ForceSFS"]
             fn st_force_sfs(
                 p1: $crate::geo_nul!($flag, $crate::sql_types::Geometry)
             ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
@@ -2160,7 +2161,7 @@ macro_rules! transform_fns {
         diesel::define_sql_function! {
             /// Forces the geometry into the SFS (Simple Feature)
             /// representation, with the given version.
-            #[sql_name="__stub_ST_ForceSFS"]
+            #[sql_name="ST_ForceSFS"]
             fn st_force_sfs_version(
                 p1: $crate::geo_nul!($flag, $crate::sql_types::Geometry),
                 p2: $crate::geo_nul!($flag, ::diesel::sql_types::Text)
@@ -2170,7 +2171,7 @@ macro_rules! transform_fns {
         diesel::define_sql_function! {
             /// Rounds all coordinate values to the given precision;
             /// coordinates that become equal are dropped.
-            #[sql_name="__stub_ST_QuantizeCoordinates"]
+            #[sql_name="ST_QuantizeCoordinates"]
             fn st_quantize_coordinates(
                 g: $crate::geo_nul!($flag, $crate::sql_types::Geometry),
                 prec_x: $crate::geo_nul!($flag, ::diesel::sql_types::Integer),
@@ -2183,7 +2184,7 @@ macro_rules! transform_fns {
         diesel::define_sql_function! {
             /// Reduces the precision of a geometry by snapping the
             /// coordinates to a grid of the given size.
-            #[sql_name="__stub_ST_ReducePrecision"]
+            #[sql_name="ST_ReducePrecision"]
             fn st_reduce_precision(
                 geom: $crate::geo_nul!($flag, $crate::sql_types::Geometry),
                 gridsize: $crate::geo_nul!($flag, ::diesel::sql_types::Float8)
@@ -2193,7 +2194,7 @@ macro_rules! transform_fns {
         diesel::define_sql_function! {
             /// Rotates the geometry counter-clockwise by the given amount of
             /// radians about the origin point.
-            #[sql_name="__stub_ST_Rotate"]
+            #[sql_name="ST_Rotate"]
             fn st_rotate(
                 p1: $crate::geo_nul!($flag, $crate::sql_types::Geometry),
                 p2: $crate::geo_nul!($flag, ::diesel::sql_types::Float8)
@@ -2203,7 +2204,7 @@ macro_rules! transform_fns {
         diesel::define_sql_function! {
             /// Rotates the geometry counter-clockwise by the given amount of
             /// radians about the given origin point.
-            #[sql_name="__stub_ST_Rotate"]
+            #[sql_name="ST_Rotate"]
             fn st_rotate_point(
                 p1: $crate::geo_nul!($flag, $crate::sql_types::Geometry),
                 p2: $crate::geo_nul!($flag, ::diesel::sql_types::Float8),
@@ -2214,7 +2215,7 @@ macro_rules! transform_fns {
         diesel::define_sql_function! {
             /// Rotates the geometry around the x, y and z axes by the given
             /// amounts (in radians).
-            #[sql_name="__stub_ST_Rotate"]
+            #[sql_name="ST_Rotate"]
             fn st_rotate_xyz(
                 p1: $crate::geo_nul!($flag, $crate::sql_types::Geometry),
                 p2: $crate::geo_nul!($flag, ::diesel::sql_types::Float8),
@@ -2226,7 +2227,7 @@ macro_rules! transform_fns {
         diesel::define_sql_function! {
             /// Rotates the geometry around the x-axis by the given amount
             /// (in radians).
-            #[sql_name="__stub_ST_RotateX"]
+            #[sql_name="ST_RotateX"]
             fn st_rotate_x(
                 p1: $crate::geo_nul!($flag, $crate::sql_types::Geometry),
                 p2: $crate::geo_nul!($flag, ::diesel::sql_types::Float8)
@@ -2236,7 +2237,7 @@ macro_rules! transform_fns {
         diesel::define_sql_function! {
             /// Rotates the geometry around the y-axis by the given amount
             /// (in radians).
-            #[sql_name="__stub_ST_RotateY"]
+            #[sql_name="ST_RotateY"]
             fn st_rotate_y(
                 p1: $crate::geo_nul!($flag, $crate::sql_types::Geometry),
                 p2: $crate::geo_nul!($flag, ::diesel::sql_types::Float8)
@@ -2246,7 +2247,7 @@ macro_rules! transform_fns {
         diesel::define_sql_function! {
             /// Rotates the geometry around the z-axis by the given amount
             /// (in radians).
-            #[sql_name="__stub_ST_RotateZ"]
+            #[sql_name="ST_RotateZ"]
             fn st_rotate_z(
                 p1: $crate::geo_nul!($flag, $crate::sql_types::Geometry),
                 p2: $crate::geo_nul!($flag, ::diesel::sql_types::Float8)
@@ -2255,7 +2256,7 @@ macro_rules! transform_fns {
 
         diesel::define_sql_function! {
             /// Scales the geometry by the given scaling factor.
-            #[sql_name="__stub_ST_Scale"]
+            #[sql_name="ST_Scale"]
             fn st_scale_factor(
                 p1: $crate::geo_nul!($flag, $crate::sql_types::Geometry),
                 p2: $crate::geo_nul!($flag, $crate::sql_types::Geometry)
@@ -2265,7 +2266,7 @@ macro_rules! transform_fns {
         diesel::define_sql_function! {
             /// Scales the geometry by the given scaling factor around the
             /// given origin point.
-            #[sql_name="__stub_ST_Scale"]
+            #[sql_name="ST_Scale"]
             fn st_scale_factor_origin(
                 p1: $crate::geo_nul!($flag, $crate::sql_types::Geometry),
                 p2: $crate::geo_nul!($flag, $crate::sql_types::Geometry),
@@ -2276,7 +2277,7 @@ macro_rules! transform_fns {
         diesel::define_sql_function! {
             /// Scales the geometry by the given factors around the origin
             /// point.
-            #[sql_name="__stub_ST_Scale"]
+            #[sql_name="ST_Scale"]
             fn st_scale_origin(
                 p1: $crate::geo_nul!($flag, $crate::sql_types::Geometry),
                 p2: $crate::geo_nul!($flag, ::diesel::sql_types::Float8),
@@ -2287,7 +2288,7 @@ macro_rules! transform_fns {
 
         diesel::define_sql_function! {
             /// Scales the geometry by the given x and y factors.
-            #[sql_name="__stub_ST_Scale"]
+            #[sql_name="ST_Scale"]
             fn st_scale_xf_yf(
                 p1: $crate::geo_nul!($flag, $crate::sql_types::Geometry),
                 p2: $crate::geo_nul!($flag, ::diesel::sql_types::Float8),
@@ -2298,7 +2299,7 @@ macro_rules! transform_fns {
         diesel::define_sql_function! {
             /// Scrolls (shifts) the geometry along the given scroll
             /// geometry.
-            #[sql_name="__stub_ST_Scroll"]
+            #[sql_name="ST_Scroll"]
             fn st_scroll(
                 p1: $crate::geo_nul!($flag, $crate::sql_types::Geometry),
                 p2: $crate::geo_nul!($flag, $crate::sql_types::Geometry)
@@ -2308,7 +2309,7 @@ macro_rules! transform_fns {
         diesel::define_sql_function! {
             /// Shifts the longitudes of a geometry for antimeridian
             /// normalization.
-            #[sql_name="__stub_ST_ShiftLongitude"]
+            #[sql_name="ST_ShiftLongitude"]
             fn st_shift_longitude(
                 p1: $crate::geo_nul!($flag, $crate::sql_types::Geometry)
             ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
@@ -2317,7 +2318,7 @@ macro_rules! transform_fns {
         diesel::define_sql_function! {
             /// Applies a combined translation and scaling transformation to
             /// a geometry.
-            #[sql_name="__stub_ST_TransScale"]
+            #[sql_name="ST_TransScale"]
             fn st_trans_scale(
                 p1: $crate::geo_nul!($flag, $crate::sql_types::Geometry),
                 p2: $crate::geo_nul!($flag, ::diesel::sql_types::Float8),
@@ -2330,7 +2331,7 @@ macro_rules! transform_fns {
         diesel::define_sql_function! {
             /// Converts a geometry from its current spatial reference system
             /// to the given target SRID.
-            #[sql_name="__stub_ST_Transform"]
+            #[sql_name="ST_Transform"]
             fn st_transform(
                 geom: $crate::geo_nul!($flag, $crate::sql_types::Geometry),
                 to_proj: $crate::geo_nul!($flag, ::diesel::sql_types::Integer)
@@ -2340,7 +2341,7 @@ macro_rules! transform_fns {
         diesel::define_sql_function! {
             /// Converts a geometry from the given source projection to the
             /// given target SRID.
-            #[sql_name="__stub_ST_Transform"]
+            #[sql_name="ST_Transform"]
             fn st_transform_from_proj_to_srid(
                 geom: $crate::geo_nul!($flag, $crate::sql_types::Geometry),
                 from_proj: $crate::geo_nul!($flag, ::diesel::sql_types::Text),
@@ -2351,7 +2352,7 @@ macro_rules! transform_fns {
         diesel::define_sql_function! {
             /// Converts a geometry from the given source projection to the
             /// given target projection.
-            #[sql_name="__stub_ST_Transform"]
+            #[sql_name="ST_Transform"]
             fn st_transform_from_to(
                 geom: $crate::geo_nul!($flag, $crate::sql_types::Geometry),
                 from_proj: $crate::geo_nul!($flag, ::diesel::sql_types::Text),
@@ -2361,7 +2362,7 @@ macro_rules! transform_fns {
 
         diesel::define_sql_function! {
             /// Converts a geometry to the given target projection.
-            #[sql_name="__stub_ST_Transform"]
+            #[sql_name="ST_Transform"]
             fn st_transform_to_proj(
                 geom: $crate::geo_nul!($flag, $crate::sql_types::Geometry),
                 to_proj: $crate::geo_nul!($flag, ::diesel::sql_types::Text)
@@ -2370,7 +2371,7 @@ macro_rules! transform_fns {
 
         diesel::define_sql_function! {
             /// Translates the geometry by the given x and y amounts.
-            #[sql_name="__stub_ST_Translate"]
+            #[sql_name="ST_Translate"]
             fn st_translate(
                 p1: $crate::geo_nul!($flag, $crate::sql_types::Geometry),
                 p2: $crate::geo_nul!($flag, ::diesel::sql_types::Float8),
@@ -2380,7 +2381,7 @@ macro_rules! transform_fns {
 
         diesel::define_sql_function! {
             /// Translates the geometry by the given x, y and z amounts.
-            #[sql_name="__stub_ST_Translate"]
+            #[sql_name="ST_Translate"]
             fn st_translate_z(
                 p1: $crate::geo_nul!($flag, $crate::sql_types::Geometry),
                 p2: $crate::geo_nul!($flag, ::diesel::sql_types::Float8),
@@ -2396,7 +2397,7 @@ macro_rules! transform_fns {
             /// The normative table's `move` parameter (spec.md:199) is a Rust
             /// keyword, so the declaration names it `move_`; the parameter is
             /// positional, the SQL binding is unaffected.
-            #[sql_name="__stub_ST_WrapX"]
+            #[sql_name="ST_WrapX"]
             fn st_wrap_x(
                 geom: $crate::geo_nul!($flag, $crate::sql_types::Geometry),
                 wrap: $crate::geo_nul!($flag, ::diesel::sql_types::Float8),
@@ -2409,12 +2410,17 @@ macro_rules! transform_fns {
 /// Generated NOT NULL transform declarations (re-exported from `functions`).
 #[doc(hidden)]
 pub mod transform_generated_strict {
+    // `st_affine_matrix` binds the normative 13-argument `ST_Affine` overload
+    // (spec.md:167), so its generated wrapper necessarily takes 13 params.
+    #![allow(clippy::too_many_arguments)]
     crate::transform_fns!(no);
 }
 
 /// Generated nullable transform declarations (re-exported from `functions_nullable`).
 #[doc(hidden)]
 pub mod transform_generated_nullable {
+    // See `transform_generated_strict` — same 13-param `st_affine_matrix`.
+    #![allow(clippy::too_many_arguments)]
     crate::transform_fns!(yes);
 }
 

@@ -85,8 +85,9 @@ fn translate_rotate_round_trip_test() {
 
     // Translate (1, 0) by (0, 1) → (1, 1); rotate 90° CCW about the origin
     // → the scenario's POINT(-1 1).
+    let translated = st_translate(st_point(1.0, 0.0), 0.0, 1.0);
     let rotated: Point = geom_transform::table
-        .select(st_rotate(st_translate(st_point(1.0, 0.0), 0.0, 1.0), quarter_turn))
+        .select(st_rotate(translated, quarter_turn))
         .get_result(&mut conn)
         .unwrap();
     assert!(
@@ -100,11 +101,11 @@ fn translate_rotate_round_trip_test() {
         rotated.y
     );
 
-    // Round trip: rotating back by −90° and translating back by (0, −1)
-    // lands on the original POINT(1 0).
+    // Round trip: undo the rotation (−90°) and then the translation
+    // (0, −1) — back onto the original POINT(1 0).
     let back: Point = geom_transform::table
         .select(st_translate(
-            st_rotate(st_translate(st_point(1.0, 0.0), 0.0, 1.0), -quarter_turn),
+            st_rotate(st_rotate(translated, quarter_turn), -quarter_turn),
             0.0,
             -1.0,
         ))
@@ -185,7 +186,10 @@ fn transform_4326_to_3857_test() {
     let mut conn = initialize();
 
     let srid: i32 = geom_transform::table
-        .select(st_srid(st_transform(st_set_srid(st_point(0.0, 0.0), 4326), 3857)))
+        .select(st_srid(st_transform(
+            st_set_srid(st_point(0.0, 0.0), 4326),
+            3857,
+        )))
         .get_result(&mut conn)
         .unwrap();
     assert_eq!(3857, srid);
@@ -206,7 +210,10 @@ fn transform_4326_to_3857_test() {
     );
 
     let moscow: Point = geom_transform::table
-        .select(st_transform(st_set_srid(st_point(37.6173, 55.7558), 4326), 3857))
+        .select(st_transform(
+            st_set_srid(st_point(37.6173, 55.7558), 4326),
+            3857,
+        ))
         .get_result(&mut conn)
         .unwrap();
     assert!(
