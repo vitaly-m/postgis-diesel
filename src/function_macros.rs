@@ -3018,13 +3018,61 @@ pub mod processing_generated_nullable {
 
 /// Distance-based predicate functions — `ST_DWithin` family and orientation
 /// (5 declarations / 5 SQL names,
-/// specs/postgis-sql-functions/spec.md:296-316). Table filled by task 7.1.
+/// specs/postgis-sql-functions/spec.md:296-316). Table filled per task 7.1 of
+/// add-postgis-geometry-functions; `sql_name` — real PostGIS names (`ST_*`);
+/// at step 7.1 they were `__stub_<SQL>` placeholders so the integration test
+/// failed on behavior before implementation (task 7.3 replaced them).
 #[doc(hidden)]
 #[macro_export]
 macro_rules! predicates_fns {
     ($flag:tt) => {
         //Distance-based predicates
-        // Table filled by task 7.1 of add-postgis-geometry-functions.
+
+        diesel::define_sql_function! {
+            /// Tests if the 3D distance between two geometries is fully within a given distance.
+            #[sql_name="__stub_ST_3DDFullyWithin"]
+            fn st_3dd_fully_within(
+                p1: $crate::geo_nul!($flag, $crate::sql_types::Geometry),
+                p2: $crate::geo_nul!($flag, $crate::sql_types::Geometry),
+                p3: $crate::geo_nul!($flag, ::diesel::sql_types::Float8)
+            ) -> $crate::geo_nul!($flag, ::diesel::sql_types::Bool);
+        }
+
+        diesel::define_sql_function! {
+            /// Tests if the 3D distance between two geometries is within a given distance.
+            #[sql_name="__stub_ST_3DDWithin"]
+            fn st_3dd_within(
+                p1: $crate::geo_nul!($flag, $crate::sql_types::Geometry),
+                p2: $crate::geo_nul!($flag, $crate::sql_types::Geometry),
+                p3: $crate::geo_nul!($flag, ::diesel::sql_types::Float8)
+            ) -> $crate::geo_nul!($flag, ::diesel::sql_types::Bool);
+        }
+
+        diesel::define_sql_function! {
+            /// Tests if the distance between two geometries is fully within a given distance.
+            #[sql_name="__stub_ST_DFullyWithin"]
+            fn st_d_fully_within(
+                p1: $crate::geo_nul!($flag, $crate::sql_types::Geometry),
+                p2: $crate::geo_nul!($flag, $crate::sql_types::Geometry),
+                p3: $crate::geo_nul!($flag, ::diesel::sql_types::Float8)
+            ) -> $crate::geo_nul!($flag, ::diesel::sql_types::Bool);
+        }
+
+        diesel::define_sql_function! {
+            /// Tests if all rings of a polygon are counter-clockwise oriented.
+            #[sql_name="__stub_ST_IsPolygonCCW"]
+            fn st_is_polygon_ccw(
+                p1: $crate::geo_nul!($flag, $crate::sql_types::Geometry)
+            ) -> $crate::geo_nul!($flag, ::diesel::sql_types::Bool);
+        }
+
+        diesel::define_sql_function! {
+            /// Tests if all rings of a polygon are clockwise oriented.
+            #[sql_name="__stub_ST_IsPolygonCW"]
+            fn st_is_polygon_cw(
+                p1: $crate::geo_nul!($flag, $crate::sql_types::Geometry)
+            ) -> $crate::geo_nul!($flag, ::diesel::sql_types::Bool);
+        }
     };
 }
 
@@ -3042,13 +3090,46 @@ pub mod predicates_generated_nullable {
 
 /// Scalar measurement completion — `ST_Area2D`, `ST_NumPatches`,
 /// `ST_Length2DSpheroid` (3 declarations / 3 SQL names,
-/// specs/postgis-sql-functions/spec.md:317-331). Table filled by task 7.1.
+/// specs/postgis-sql-functions/spec.md:317-331). Table filled per task 7.1 of
+/// add-postgis-geometry-functions; `sql_name` — real PostGIS names (`ST_*`);
+/// at step 7.1 they were `__stub_<SQL>` placeholders so the integration test
+/// failed on behavior before implementation (task 7.3 replaced them).
+/// `st_length_2d_spheroid` binds the spheroid WKT as `Text` (design D3,
+/// wave-1 precedent) — pass it as a SQL literal on PostGIS 3.3 (Risks).
 #[doc(hidden)]
 #[macro_export]
 macro_rules! measures2_fns {
     ($flag:tt) => {
         //Measurement completion
-        // Table filled by task 7.1 of add-postgis-geometry-functions.
+
+        diesel::define_sql_function! {
+            /// Area of a polygonal geometry computed from its 2D coordinates only.
+            #[sql_name="__stub_ST_Area2D"]
+            fn st_area_2d(
+                p1: $crate::geo_nul!($flag, $crate::sql_types::Geometry)
+            ) -> $crate::geo_nul!($flag, ::diesel::sql_types::Float8);
+        }
+
+        diesel::define_sql_function! {
+            /// Spheroidal 2D length of a lon/lat LINESTRING (meters).
+            ///
+            /// Note: PostGIS 3.3 has no implicit `text -> spheroid` cast, so a
+            /// bind parameter of type `Text` does not resolve; pass the spheroid
+            /// as a SQL literal (see Risks in design.md).
+            #[sql_name="__stub_ST_Length2DSpheroid"]
+            fn st_length_2d_spheroid(
+                p1: $crate::geo_nul!($flag, $crate::sql_types::Geometry),
+                spheroid: ::diesel::sql_types::Text
+            ) -> $crate::geo_nul!($flag, ::diesel::sql_types::Float8);
+        }
+
+        diesel::define_sql_function! {
+            /// Returns the number of patches (facets) of a curve polygon (CURVEPOLYGON).
+            #[sql_name="__stub_ST_NumPatches"]
+            fn st_num_patches(
+                p1: $crate::geo_nul!($flag, $crate::sql_types::Geometry)
+            ) -> $crate::geo_nul!($flag, ::diesel::sql_types::Integer);
+        }
     };
 }
 
