@@ -62,17 +62,15 @@ pub use crate::function_macros::processing_generated_nullable::*;
 pub use crate::function_macros::transform_generated_nullable::*;
 
 // Hand-written `G: GeoType`-generic declarations (design D1 — they do not
-// fit the group-macro shape); identical SQL names as in `functions`.
-// `sql_name` values are `__stub_<SQL>` placeholders at the preparation
-// stage; the transform/processing implementation tasks replace them with
-// the real PostGIS names.
+// fit the group-macro shape); identical real PostGIS SQL names as in
+// `functions` (task 5.1).
 
 diesel::define_sql_function! {
     /// Returns the input with its SRID set to `srid`.
     ///
     /// One generic declaration covers both the `geometry` and `geography`
     /// overloads of `ST_SetSRID` (design D1 / normative transform table).
-    #[sql_name="__stub_ST_SetSRID"]
+    #[sql_name="ST_SetSRID"]
     fn st_set_srid<G: crate::sql_types::GeoType>(
         geog: ::diesel::sql_types::Nullable<G>,
         srid: ::diesel::sql_types::Nullable<::diesel::sql_types::Integer>
@@ -85,7 +83,7 @@ diesel::define_sql_function! {
     /// One generic declaration covers both the `geometry` and `geography`
     /// overloads of `ST_Intersection`; the gridsize arity is a separate
     /// table declaration (`st_intersection_gridsize`, task 6.1).
-    #[sql_name="__stub_ST_Intersection"]
+    #[sql_name="ST_Intersection"]
     fn st_intersection<G: crate::sql_types::GeoType>(
         p1: ::diesel::sql_types::Nullable<G>,
         p2: ::diesel::sql_types::Nullable<G>
