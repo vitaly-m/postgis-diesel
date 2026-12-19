@@ -1142,7 +1142,7 @@ macro_rules! processing_fns_merge_offset_expand {
             ///
             /// let _expr = st_expand(sql::<postgis_diesel::sql_types::Geometry>("ST_GeomFromText('POINT(1 2)')"), 1.0);
             /// ```
-            #[sql_name="__stub_ST_Expand"]
+            #[sql_name="ST_Expand"]
             fn st_expand(
                 geom: $crate::geo_nul!($flag, $crate::sql_types::Geometry),
                 dx: $crate::geo_nul!($flag, ::diesel::sql_types::Float8)
@@ -1161,7 +1161,7 @@ macro_rules! processing_fns_merge_offset_expand {
             ///
             /// let _expr = st_expand_dy(sql::<postgis_diesel::sql_types::Geometry>("ST_GeomFromText('POINT(1 2)')"), 1.0, 2.0, 0.0, 0.0);
             /// ```
-            #[sql_name="__stub_ST_Expand"]
+            #[sql_name="ST_Expand"]
             fn st_expand_dy(
                 geom: $crate::geo_nul!($flag, $crate::sql_types::Geometry),
                 dx: $crate::geo_nul!($flag, ::diesel::sql_types::Float8),
@@ -1183,7 +1183,7 @@ macro_rules! processing_fns_merge_offset_expand {
             ///
             /// let _expr = st_line_merge(sql::<postgis_diesel::sql_types::Geometry>("ST_GeomFromText('MULTILINESTRING((0 0, 1 1),(1 1, 2 2))')"));
             /// ```
-            #[sql_name="__stub_ST_LineMerge"]
+            #[sql_name="ST_LineMerge"]
             fn st_line_merge(
                 p1: $crate::geo_nul!($flag, $crate::sql_types::Geometry)
             ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
@@ -1202,7 +1202,7 @@ macro_rules! processing_fns_merge_offset_expand {
             ///
             /// let _expr = st_line_merge_directed(sql::<postgis_diesel::sql_types::Geometry>("ST_GeomFromText('MULTILINESTRING((0 0, 1 1),(1 1, 2 2))')"), true);
             /// ```
-            #[sql_name="__stub_ST_LineMerge"]
+            #[sql_name="ST_LineMerge"]
             fn st_line_merge_directed(
                 p1: $crate::geo_nul!($flag, $crate::sql_types::Geometry),
                 p2: $crate::geo_nul!($flag, ::diesel::sql_types::Bool)
@@ -1221,7 +1221,7 @@ macro_rules! processing_fns_merge_offset_expand {
             ///
             /// let _expr = st_offset_curve(sql::<postgis_diesel::sql_types::Geometry>("ST_GeomFromText('LINESTRING(0 0, 1 1)')"), 1.0, "quad_segs=4");
             /// ```
-            #[sql_name="__stub_ST_OffsetCurve"]
+            #[sql_name="ST_OffsetCurve"]
             fn st_offset_curve(
                 p1: $crate::geo_nul!($flag, $crate::sql_types::Geometry),
                 p2: $crate::geo_nul!($flag, ::diesel::sql_types::Float8),
