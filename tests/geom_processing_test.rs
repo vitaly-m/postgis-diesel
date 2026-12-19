@@ -407,9 +407,8 @@ fn line_merge_directed_test() {
     let directed_true = geom_processing::table
         .select(st_as_text(st_line_merge_directed(lines, true)))
         .get_result::<String>(&mut conn);
-    let err = directed_true.expect_err(
-        "ST_LineMerge(geom, true) must be rejected by the pinned GEOS 3.9",
-    );
+    let err = directed_true
+        .expect_err("ST_LineMerge(geom, true) must be rejected by the pinned GEOS 3.9");
     assert!(
         err.to_string().contains("GEOS"),
         "expected the GEOS-3.11 directed-merge rejection, got: {}",

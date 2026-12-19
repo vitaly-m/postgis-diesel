@@ -169,10 +169,7 @@ fn mem_size_grows_with_complexity_test() {
         line_bytes,
         point_bytes
     );
-    assert_eq!(
-        112, line_bytes,
-        "5-point linestring footprint pinned live"
-    );
+    assert_eq!(112, line_bytes, "5-point linestring footprint pinned live");
 }
 
 /// `ST_Summary` returns the ASCII summary of a geometry/geography —

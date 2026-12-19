@@ -662,6 +662,5 @@ macro_rules! constructors_parse_fns {
                 p2: $crate::geo_nul!($flag, ::diesel::sql_types::Integer)
             ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
         }
-
     };
 }

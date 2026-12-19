@@ -20,20 +20,20 @@
 // their group files; those two mods are #[macro_use]-imported so the
 // sub-table names resolve at the expansion site (macro_rules! macros are
 // not path-qualified).
-mod legacy;
 mod accessors;
-mod measures;
-mod validation;
-mod output;
-mod constructors_parse;
 mod constructors_direct;
+mod constructors_parse;
+mod legacy;
 mod linear_ref;
+mod measures;
+mod output;
+mod validation;
 #[macro_use]
 mod transform;
 #[macro_use]
 mod processing;
-mod predicates;
 mod measures2;
+mod predicates;
 
 /// Wraps a type in `Nullable<T>` driven by the nullability flag (`yes|no`).
 #[doc(hidden)]
@@ -219,4 +219,3 @@ pub mod measures2_generated_strict {
 pub mod measures2_generated_nullable {
     crate::measures2_fns!(yes);
 }
-
