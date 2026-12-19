@@ -1,8 +1,7 @@
 #![cfg(feature = "serde_geojson")]
-//! Characterization tests pinning
-//! `openspec/changes/optimize-transform-hot-paths/specs/transform-performance/spec.md:51-82`
-//! ("GeoJSON serialization output stays byte-identical" / "GeoJSON parsing
-//! preserves results with constant-per-geometry allocations").
+//! Characterization tests pinning "GeoJSON serialization output stays
+//! byte-identical" / "GeoJSON parsing preserves results with
+//! constant-per-geometry allocations".
 //!
 //! Golden `serde_json::to_vec` byte constants for `Point`, `PointZ`,
 //! `MultiPoint`, `LineString`, `MultiLineString`, `Polygon`, `MultiPolygon`
@@ -250,10 +249,10 @@ fn deserialize_short_coordinate_message_pinned() {
 }
 
 // ---------------------------------------------------------------------------
-// GeoJsonGeometry surface pin (design D4, change `optimize-transform-hot-paths`).
+// GeoJsonGeometry surface pin.
 //
 // The `to_geo_coordinates` / `from_geo_coordinates` methods were removed as
-// dead code (design D4): after the streaming rewrite (tasks 4.2–4.3) they
+// dead code: after the streaming rewrite they
 // had no production caller. The `GeoJsonGeometry` trait stays as a marker —
 // it backs the `T: GeoJsonGeometry<f64> + PointT` deserialize bound on
 // `GeometryContainer` (`src/types.rs:364-374`), `Feature`

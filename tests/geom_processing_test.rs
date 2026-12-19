@@ -1,7 +1,6 @@
-//! Integration tests for the geometry processing group — task 6.2 of
-//! add-postgis-geometry-functions, scenarios
-//! specs/postgis-sql-functions/spec.md:284-295 (buffer area, union of two
-//! squares, MakeValid on a bowtie) plus the card's coverage list:
+//! Integration tests for the geometry processing group —
+//! scenarios (buffer area, union of two squares, MakeValid on a bowtie)
+//! plus additional coverage:
 //! `st_simplify` point-count reduction, `st_difference` /
 //! `st_symmetric_difference` areas, `st_convex_hull` / `st_concave_hull`
 //! decode, and NULL input on the nullable module. Fixture table modeled on
@@ -70,9 +69,9 @@ fn initialize() -> PgConnection {
     conn
 }
 
-/// Scenario "Buffer" (spec.md:284-286): the unit buffer around the origin
+/// Scenario "Buffer": the unit buffer around the origin
 /// covers an area of π. NOTE: the declared two-argument `ST_Buffer`
-/// (legacy declaration, no `quad_segs` parameter — design D3 keeps SQL
+/// (legacy declaration, no `quad_segs` parameter — SQL
 /// DEFAULT values unexposed) buffers with the GEOS default of 8 segments per
 /// quarter circle, i.e. a regular 32-gon **inscribed** in the unit circle:
 /// area = (32/2)·sin(2π/32) = 16·sin(π/16) = 3.121445…, which is π −
@@ -87,7 +86,7 @@ fn buffer_area_test() {
     let mut conn = initialize();
 
     // The declared legacy signature carries the style-parameters argument
-    // (design D3 — SQL DEFAULT values are not exposed); `""` selects the
+    // (SQL DEFAULT values are not exposed); `""` selects the
     // PostGIS defaults, matching the scenario's two-argument call shape.
     let area: f64 = geom_processing::table
         .select(st_area(st_buffer(st_point(0.0, 0.0), 1.0, "")))
@@ -113,7 +112,7 @@ fn buffer_area_test() {
     assert!(area > 3.10, "buffer area must approximate π, got {}", area);
 }
 
-/// Scenario "Union of two squares" (spec.md:288-290): the union of the
+/// Scenario "Union of two squares": the union of the
 /// unit squares (0,0)-(1,1) and (1,0)-(2,1) has area exactly 2.0. The
 /// gridsize arity `st_union_gridsize` with gridsize 0.0 (grid snapping
 /// disabled — the live behavior of the pinned environment) unions to the
@@ -150,7 +149,7 @@ fn union_two_squares_test() {
     );
 }
 
-/// Scenario "MakeValid on a bowtie" (spec.md:292-294): the self-
+/// Scenario "MakeValid on a bowtie": the self-
 /// intersecting bowtie POLYGON is invalid as-is and becomes valid after
 /// `st_make_valid` — the invalid input is pinned first so the test fails
 /// on behavior, not on fixture drift.

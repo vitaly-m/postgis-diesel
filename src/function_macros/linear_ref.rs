@@ -1,9 +1,9 @@
 /// Linear referencing functions — interpolated points, measures, project
-/// (14 declarations / 13 SQL names, specs/postgis-sql-functions/spec.md:129-158).
+/// (14 declarations / 13 SQL names).
 /// `sql_name` values are the real PostGIS names. `ST_GeneratePoints` carries
 /// two Rust names for its two arities: `st_generate_points` (area, npoints)
-/// and `st_generate_points_seed` (area, npoints, seed) — design D2 suffix
-/// naming. `ST_FilterByM` takes a `Bool` flag; every other declaration
+/// and `st_generate_points_seed` (area, npoints, seed) — suffix naming.
+/// `ST_FilterByM` takes a `Bool` flag; every other declaration
 /// returns `Geometry`, except `ST_InterpolatePoint`/`ST_LineLocatePoint`
 /// returning `Float8` and `ST_Project` operating on and returning `Geography`.
 #[doc(hidden)]

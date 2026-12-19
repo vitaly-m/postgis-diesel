@@ -1,6 +1,6 @@
 /// Scalar accessor functions ("Accessors + SRID" section, 19 declarations).
 ///
-/// All geometry arguments are `Geometry` (design D3); coordinate `ST_M`/`ST_Z`
+/// All geometry arguments are `Geometry`; coordinate `ST_M`/`ST_Z`
 /// are `Float8`. `ST_CoordDim`, `ST_NDims`, `ST_Zmflag` return `SmallInt`:
 /// PostGIS 3.3 returns `smallint` for them (2 bytes) and `diesel` refuses to
 /// decode them as `Integer` ("Was a SmallInt expression accidentally

@@ -1,10 +1,10 @@
 /// Transform and coordinate operations — affine, rotate, scale, transform,
-/// translate (34 declarations / 22 SQL names,
-/// specs/postgis-sql-functions/spec.md:159-212; `st_set_srid` is the
+/// translate (34 declarations / 22 SQL names;
+/// `st_set_srid` is the
 /// hand-written generic, not a table row). `sql_name` values are the real
 /// PostGIS names. `ST_Affine`, `ST_ForceSFS`, `ST_Rotate`, `ST_Scale`,
 /// `ST_Transform` and `ST_Translate` carry several Rust names for their
-/// arities — design D2 suffix naming; every declaration returns `Geometry`.
+/// arities — suffix naming; every declaration returns `Geometry`.
 #[doc(hidden)]
 #[macro_export]
 macro_rules! transform_fns {
@@ -647,7 +647,7 @@ macro_rules! transform_fns_transform_translate {
             /// Wraps the geometry around the given wrap meridian, moving the
             /// wrapped coordinates by the given amount.
             ///
-            /// The normative table's `move` parameter (spec.md:199) is a Rust
+            /// The SQL signature's `move` parameter is a Rust
             /// keyword, so the declaration names it `move_`; the parameter is
             /// positional, the SQL binding is unaffected.
             ///

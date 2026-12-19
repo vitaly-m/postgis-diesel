@@ -1,5 +1,5 @@
 #![cfg(feature = "diesel")]
-//! Macro generator of SQL function declarations with dual nullability (design D1).
+//! Macro generator of SQL function declarations with dual nullability.
 //!
 //! A single declaration source for both module flavours:
 //! `geo_nul!($flag, T)` wraps a type in `Nullable<T>` driven by the `yes|no`
@@ -73,7 +73,7 @@ pub mod accessors_generated_nullable {
 
 // ---------------------------------------------------------------------------
 // Measurement functions of the "Measurement" section (19 SQL names / 23 table
-// declarations in specs/postgis-sql-functions/spec.md:71-93).
+// declarations).
 // ---------------------------------------------------------------------------
 
 /// Generated NOT NULL measurement declarations (re-exported from `functions`).
@@ -90,7 +90,7 @@ pub mod measures_generated_nullable {
 
 // ---------------------------------------------------------------------------
 // Validation functions of the "Validation" section (2 SQL names / 3 table
-// declarations in specs/postgis-sql-functions/spec.md:107-126).
+// declarations).
 // ---------------------------------------------------------------------------
 
 /// Generated NOT NULL validation declarations (re-exported from `functions`).
@@ -106,7 +106,7 @@ pub mod validation_generated_nullable {
 }
 
 // Output functions of the "Output" section (12 SQL names / 27 table
-// declarations in specs/postgis-sql-functions/spec.md:128-163).
+// declarations).
 // ---------------------------------------------------------------------------
 
 /// Generated NOT NULL output declarations (re-exported from `functions`).
@@ -123,11 +123,10 @@ pub mod output_generated_nullable {
 
 // ---------------------------------------------------------------------------
 // Group macros for the additional PostGIS function families. Each macro is
-// the single declaration source for one function group (normative tables in
-// `openspec/changes/add-postgis-geometry-functions/`); `sql_name` values are
+// the single declaration source for one function group; `sql_name` values are
 // the real PostGIS names. Geometry results need no new nullability handling —
 // the existing `geo_nul!` mechanism already covers `Nullable<Geometry>` etc.
-// (design D1). The two `G: GeoType`-generic declarations (`st_set_srid`,
+// The two `G: GeoType`-generic declarations (`st_set_srid`,
 // `st_intersection`) do not fit the macro shape and are hand-written in
 // `src/functions.rs` / `src/functions_nullable.rs` instead.
 // ---------------------------------------------------------------------------
@@ -171,8 +170,8 @@ pub mod linear_ref_generated_nullable {
 /// Generated NOT NULL transform declarations (re-exported from `functions`).
 #[doc(hidden)]
 pub mod transform_generated_strict {
-    // `st_affine_matrix` binds the normative 13-argument `ST_Affine` overload
-    // (spec.md:167), so its generated wrapper necessarily takes 13 params.
+    // `st_affine_matrix` binds the 13-argument `ST_Affine` overload, so its
+    // generated wrapper necessarily takes 13 params.
     #![allow(clippy::too_many_arguments)]
     crate::transform_fns!(no);
 }

@@ -1,10 +1,10 @@
 /// Geometry processing — overlay, simplify, valid, hull, union/collect/
-/// make-line f-overloads (63 declarations / 54 SQL names,
-/// specs/postgis-sql-functions/spec.md:213-295; `st_intersection` is the
+/// make-line f-overloads (63 declarations / 54 SQL names;
+/// `st_intersection` is the
 /// hand-written generic, not a table row). `sql_name` values are the real
 /// PostGIS names. `ST_Centroid`, `ST_CollectionExtract`, `ST_Intersection`,
 /// `ST_MakeValid`, `ST_Simplify`, `ST_SnapToGrid` and `ST_Union` carry
-/// several Rust names for their arities — design D2 suffix naming; every
+/// several Rust names for their arities — suffix naming; every
 /// declaration returns `Geometry` except `st_centroid_spheroid` (`Geography`).
 #[doc(hidden)]
 #[macro_export]

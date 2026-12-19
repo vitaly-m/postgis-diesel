@@ -5,11 +5,11 @@
 /// `ST_AsSVG`, `ST_AsEncodedPolyline`, `ST_AsLatLonText`, `ST_GeoHash`.
 /// Base argument — `G: GeoType` (geometry/geography) for
 /// `ST_AsText/EWKT/Binary/GeoJSON/GML/KML/SVG`, `Geometry` only for
-/// `ST_AsEWKB/HEXEWKB/EncodedPolyline/LatLonText` and `ST_GeoHash` (design D3).
+/// `ST_AsEWKB/HEXEWKB/EncodedPolyline/LatLonText` and `ST_GeoHash`.
 /// Return — `Text`; binary outputs — `Bytea` (read into `Vec<u8>`).
-/// Extra arities of optional parameters — suffixes per design D2
+/// Extra arities of optional parameters use cumulative suffixes
 /// (`_maxdd`, `_options`, `_endian`, `_encoding`, `_rel`, `_precision`,
-/// `_format`, `_maxchars` — cumulative).
+/// `_format`, `_maxchars`).
 #[doc(hidden)]
 #[macro_export]
 macro_rules! output_fns {

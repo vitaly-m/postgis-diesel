@@ -1,6 +1,5 @@
-//! Integration tests for the geometry constructor (direct and grid) group —
-//! tasks 3.2 of add-postgis-geometry-functions, scenarios
-//! specs/postgis-sql-functions/spec.md:117-128: point from coordinates
+//! Integration tests for the geometry constructor (direct and grid) group:
+//! scenarios — point from coordinates
 //! round trip, `st_make_envelope` -> POLYGON with SRID, `st_hexagon` grid
 //! cell decoded as POLYGON, `st_point_z`/`st_point_zm` coordinate checks,
 //! and NULL input on the nullable module. Fixture table modeled on
@@ -88,7 +87,7 @@ fn initialize() -> PgConnection {
     conn
 }
 
-/// Scenario "Point from coordinates" (spec.md:117-119):
+/// Scenario "Point from coordinates":
 /// `st_as_text(st_point(1.0, 2.0))` is `POINT(1 2)`. The `_srid` arity of
 /// the same SQL name carries the explicit SRID.
 #[test]
@@ -115,7 +114,7 @@ fn point_from_coordinates_round_trip_test() {
     assert_eq!(4326, srid);
 }
 
-/// Scenario "Envelope constructors" (spec.md:121-123):
+/// Scenario "Envelope constructors":
 /// `st_make_envelope(0, 0, 1, 1, 4326)` decoded is a POLYGON with SRID 4326.
 #[test]
 fn make_envelope_polygon_with_srid_test() {
@@ -144,9 +143,9 @@ fn make_envelope_polygon_with_srid_test() {
     assert_eq!(polygon.rings[0].first(), polygon.rings[0].last());
 }
 
-/// Scenario "Grid cell" (spec.md:125-128): `st_hexagon(1.0, 0, 0)` decodes
-/// as a POLYGON (6 sides + closure). The fixed-arity declaration (design D3:
-/// SQL DEFAULT values are not exposed) takes the grid origin explicitly —
+/// Scenario "Grid cell": `st_hexagon(1.0, 0, 0)` decodes
+/// as a POLYGON (6 sides + closure). The fixed-arity declaration (SQL
+/// DEFAULT values are not exposed) takes the grid origin explicitly —
 /// `st_point(0.0, 0.0)` reproduces the PostGIS default origin.
 #[test]
 fn hexagon_grid_cell_test() {

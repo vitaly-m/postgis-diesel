@@ -1,8 +1,8 @@
 /// Geometry constructors (parsing) — parsers of text/binary/WKB-variants/
-/// geohash/GML/KML/GeoJSON encodings (63 declarations / 38 SQL names,
-/// specs/postgis-sql-functions/spec.md:3-85). `sql_name` values are the real
+/// geohash/GML/KML/GeoJSON encodings (63 declarations / 38 SQL names).
+/// `sql_name` values are the real
 /// PostGIS names. Two-argument `*FromText`/`*FromWKB`/`*FromGML` overloads
-/// carry the `_srid` suffix per design D2. Geography-returning parsers
+/// carry the `_srid` suffix. Geography-returning parsers
 /// (`ST_GeogFromText`, `ST_GeogFromWKB`, `ST_GeographyFromText`) return
 /// `Geography`; every other declaration returns `Geometry`.
 #[doc(hidden)]

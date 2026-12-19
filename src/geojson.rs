@@ -25,8 +25,7 @@ macro_rules! check_srid_wgs84 {
 ///
 /// History: introduced with the original geojson (de-)serialization (PR #17)
 /// as the coordinate-materialization bridge (`to_geo_coordinates` /
-/// `from_geo_coordinates`). After the streaming rewrite (change
-/// `optimize-transform-hot-paths`, design D4) both methods lost their
+/// `from_geo_coordinates`). After the streaming rewrite both methods lost their
 /// production callers — the only call sites left were the recursive ones
 /// between the trait's own impls — and were removed. The trait stays because
 /// the bounds reference it. This is NOT public API: the `geojson` module is
@@ -135,8 +134,7 @@ impl<T: PointT> Serialize for MultiPolygonCoordinates<'_, T> {
 // into a per-coordinate heap Vec; a sequence of coordinates is pushed into one
 // pre-reserved `Vec<T>` (`PointsSeqVisitor`). The map-level walker
 // (`GeometryOuterVisitor`) supplies the `type`/`coordinates` keys, type-check
-// and unknown-field semantics identical to the pre-streaming parser. See
-// `openspec/changes/optimize-transform-hot-paths/design.md` D4.
+// and unknown-field semantics identical to the pre-streaming parser.
 // -----------------------------------------------------------------------------
 
 /// Stack-resident coordinate: `x`, `y`, and optionally `z`, `m` (arity 2-4).

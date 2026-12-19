@@ -1,7 +1,6 @@
 #![cfg(feature = "__bench_internals")]
-//! Allocation-budget tests pinning the normative table of
-//! `openspec/changes/add-transform-bench-harness/specs/transform-benchmarking/spec.md`
-//! (design D3): a counting `#[global_allocator]` wrapping `System` asserts
+//! Allocation-budget tests pinning the budget table: a counting
+//! `#[global_allocator]` wrapping `System` asserts
 //! heap-allocation calls per operation. Budgets are upper bounds pinned from
 //! the current implementation — the suite is green on day one; the guard
 //! value is future regressions.
@@ -13,7 +12,7 @@
 //! per-thread counter keeps a measurement clean of that, so the default
 //! multi-threaded `cargo test` run is deterministic without
 //! `--test-threads=1`. No database engine access; inputs are built inline
-//! (tests/ never imports `benches/`, design D5).
+//! (tests/ never imports `benches/`).
 
 use std::alloc::{GlobalAlloc, Layout, System};
 use std::cell::Cell;
@@ -146,7 +145,7 @@ fn multi_polygon(points_per_polygon: usize) -> MultiPolygon<Point> {
     mp
 }
 
-/// EWKB bytes of a fixture, produced with `write_to_sql` itself (design D5).
+/// EWKB bytes of a fixture, produced with `write_to_sql` itself.
 fn ewkb<T: WriteToSql>(value: &T) -> Vec<u8> {
     let mut buffer = Vec::new();
     value
@@ -267,9 +266,8 @@ fn read_multi_polygon_allocations_fit_budget() {
 #[test]
 fn read_line_string_1000_allocations_fit_budget() {
     let _serial = lock_measurements();
-    // Spec scenario `transform-performance/spec.md:41-44`: a LineString with
-    // n = 1 000 decodes in <= 1 allocation (the points vector) — no
-    // per-coordinate allocation even at the scenario size.
+    // A LineString with n = 1 000 decodes in <= 1 allocation (the points
+    // vector) — no per-coordinate allocation even at the scenario size.
     let used = read_allocations(&line_string(1_000));
     assert!(
         used <= 1,
@@ -281,9 +279,9 @@ fn read_line_string_1000_allocations_fit_budget() {
 #[test]
 fn read_polygon_k_rings_allocations_fit_budget() {
     let _serial = lock_measurements();
-    // Spec scenario `transform-performance/spec.md:46-49`: a Polygon with k
-    // rings decodes in <= k + 1 allocations (rings container + one points
-    // vector per ring). k = 4 is beyond the 2-ring fixture above.
+    // A Polygon with k rings decodes in <= k + 1 allocations (rings
+    // container + one points vector per ring). k = 4 is beyond the 2-ring
+    // fixture above.
     const RINGS: usize = 4;
     let mut poly = Polygon::with_capacity(SRID, RINGS);
     for _ in 0..RINGS {
@@ -401,10 +399,9 @@ mod geojson_budget {
 }
 
 // ------------------------------------------------------------- SQLite writes
-/// Budgets for the SQLite bind path (`ToSql<Geometry, Sqlite>`), improvement
-/// B of `openspec/changes/optimize-transform-hot-paths`: the emitted EWKB
-/// blob must be produced with exactly one allocation whose capacity equals
-/// the exact blob length, byte-identical to `write_to_sql(true, ..)`.
+/// Budgets for the SQLite bind path (`ToSql<Geometry, Sqlite>`): the emitted
+/// EWKB blob must be produced with exactly one allocation whose capacity
+/// equals the exact blob length, byte-identical to `write_to_sql(true, ..)`.
 #[cfg(feature = "sqlite")]
 mod sqlite_budget {
     use super::*;

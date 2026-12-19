@@ -1,6 +1,5 @@
-//! Integration tests for the linear referencing group — task 4.2 of
-//! add-postgis-geometry-functions, scenarios
-//! specs/postgis-sql-functions/spec.md:151-158: interpolated point on a
+//! Integration tests for the linear referencing group:
+//! scenarios — interpolated point on a
 //! known line, `st_line_locate_point` measure, `st_add_measure` round trip,
 //! `st_project` distance/azimuth sanity, and NULL input on the nullable
 //! module. Fixture table modeled on `tests/geom_constructors_direct_test.rs`.
@@ -71,7 +70,7 @@ fn initialize() -> PgConnection {
     conn
 }
 
-/// Scenario "Interpolated point" (spec.md:151-154):
+/// Scenario "Interpolated point":
 /// `st_line_interpolate_point(LINESTRING(0 0, 2 0), 0.5)` decodes as the
 /// `Point` `(1, 0)`.
 #[test]
@@ -95,11 +94,11 @@ fn interpolated_point_on_known_line_test() {
     assert_eq!("POINT(1 0)", wkt);
 }
 
-/// Scenario "Locate along" (spec.md:156-158): the point `POINT(4 0)` sits at
+/// Scenario "Locate along": the point `POINT(4 0)` sits at
 /// position 4 along `LINESTRING(0 0, 10 0)`. NOTE: on the pinned test
-/// environment (postgis/postgis:15-3.3, per design.md inventory basis)
+/// environment (postgis/postgis:15-3.3)
 /// `ST_LineLocatePoint` returns the *fraction* of the line length, so the
-/// measure is `0.4`; the spec scenario's `4.0` reflects the PostGIS 3.5+
+/// measure is `0.4`; the scenario's `4.0` reflects the PostGIS 3.5+
 /// distance semantics. The test asserts the live behavior and pins the
 /// scenario's intent through the round trip: interpolating the line back at
 /// the returned fraction lands on `POINT(4 0)`.

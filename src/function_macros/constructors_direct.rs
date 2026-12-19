@@ -1,7 +1,7 @@
 /// Geometry constructors (direct and grid) — points, envelopes, grids and
-/// other direct constructors (23 declarations / 21 SQL names,
-/// specs/postgis-sql-functions/spec.md:86-128). `sql_name` values are the
-/// real PostGIS names. Multi-arity names follow the design D2 naming table:
+/// other direct constructors (23 declarations / 21 SQL names).
+/// `sql_name` values are the
+/// real PostGIS names. Multi-arity names follow the naming table:
 /// `ST_AddPoint` (g,g) → `st_add_point`, (g,g,idx) → `st_add_point_index`;
 /// `ST_Point` (x,y) → `st_point`, (x,y,srid) → `st_point_srid`.
 /// `ST_PointInsideCircle` returns `Bool`; every other declaration returns

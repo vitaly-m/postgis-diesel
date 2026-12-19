@@ -1,6 +1,6 @@
 /// Distance-based predicate functions — `ST_DWithin` family and orientation
-/// (5 declarations / 5 SQL names,
-/// specs/postgis-sql-functions/spec.md:296-316). `sql_name` values are the
+/// (5 declarations / 5 SQL names).
+/// `sql_name` values are the
 /// real PostGIS names.
 #[doc(hidden)]
 #[macro_export]

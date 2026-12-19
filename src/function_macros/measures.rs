@@ -1,7 +1,7 @@
 /// Scalar measurement functions ("Measurement" section, 23 declarations / 19 SQL names).
 ///
 /// Generic over `G: GeoType` — `ST_Area`, `ST_Length`, `ST_Perimeter`,
-/// `ST_Distance`, `ST_Azimuth` (design D3); the remaining arguments are
+/// `ST_Distance`, `ST_Azimuth`; the remaining arguments are
 /// `Geometry` (PostGIS 3.3 accepts geometry only for them), return `Float8`.
 /// Non-geometry arguments (`spheroid: Text`, `densify_frac: Float8`) keep
 /// their own nullability. `sql_name` — real PostGIS names (`ST_*`); at step
@@ -83,7 +83,7 @@ macro_rules! measures_fns {
             ///
             /// Note: PostGIS 3.3 has no implicit `text -> spheroid` cast, so a
             /// bind parameter of type `Text` does not resolve; pass the spheroid
-            /// as a SQL literal (see Risks in design.md).
+            /// as a SQL literal.
             #[sql_name="ST_DistanceSpheroid"]
             fn st_distance_spheroid(
                 left: $crate::geo_nul!($flag, $crate::sql_types::Geometry),
@@ -151,7 +151,7 @@ macro_rules! measures_fns {
             ///
             /// Note: PostGIS 3.3 has no implicit `text -> spheroid` cast, so a
             /// bind parameter of type `Text` does not resolve; pass the spheroid
-            /// as a SQL literal (see Risks in design.md).
+            /// as a SQL literal.
             #[sql_name="ST_LengthSpheroid"]
             fn st_length_spheroid(
                 geom: $crate::geo_nul!($flag, $crate::sql_types::Geometry),

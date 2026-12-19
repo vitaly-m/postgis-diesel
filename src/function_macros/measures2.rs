@@ -1,9 +1,9 @@
 /// Scalar measurement completion — `ST_Area2D`, `ST_NumPatches`,
-/// `ST_Length2DSpheroid` (3 declarations / 3 SQL names,
-/// specs/postgis-sql-functions/spec.md:317-331). `sql_name` values are the
+/// `ST_Length2DSpheroid` (3 declarations / 3 SQL names).
+/// `sql_name` values are the
 /// real PostGIS names. `st_length_2d_spheroid` binds the spheroid WKT as
-/// `Text` (design D3, mirroring the scalar-module `st_length_spheroid`) —
-/// pass it as a SQL literal on PostGIS 3.3 (Risks).
+/// `Text` (mirroring the scalar-module `st_length_spheroid`) —
+/// pass it as a SQL literal on PostGIS 3.3.
 #[doc(hidden)]
 #[macro_export]
 macro_rules! measures2_fns {
@@ -32,7 +32,7 @@ macro_rules! measures2_fns {
             ///
             /// Note: PostGIS 3.3 has no implicit `text -> spheroid` cast, so a
             /// bind parameter of type `Text` does not resolve; pass the spheroid
-            /// as a SQL literal (see Risks in design.md).
+            /// as a SQL literal.
             ///
             /// SQL: `ST_Length2DSpheroid`.
             ///

@@ -1,7 +1,6 @@
-//! Integration tests for the scalar measurement completion group — task 7.2
-//! of add-postgis-geometry-functions, scenarios
-//! specs/postgis-sql-functions/spec.md:317-331 (normative measures-completion
-//! table, Area2D and NumPatches) plus the card's coverage list:
+//! Integration tests for the scalar measurement completion group —
+//! scenarios (measures-completion table, Area2D and NumPatches) plus
+//! additional coverage:
 //! `st_length_2d_spheroid` with the WGS 84 spheroid WKT and NULL input on
 //! the nullable module. Fixture table modeled on
 //! `tests/geom_processing_test.rs`; the spheroid SQL-literal helper mirrors
@@ -72,22 +71,22 @@ fn initialize() -> PgConnection {
 // The spheroid WKT is passed as a SQL *literal* fragment, not a bind:
 // PostGIS 3.3 has no implicit `text -> spheroid` cast entry (pg_cast), so a
 // prepared statement with a bind typed `text` fails, while a literal
-// (unknown-type) argument resolves via the input function. This is the
-// documented fallback from design.md Risks (precedent:
-// tests/scalar_measures_test.rs).
+// (unknown-type) argument resolves via the input function — the documented
+// fallback (precedent: tests/scalar_measures_test.rs).
 const SPHEROID_WKT: &str = "SPHEROID[\"WGS 84\",6378137,298.257223563]";
 
 fn spheroid_sql() -> String {
     format!("'{}'", SPHEROID_WKT)
 }
 
-/// Scenario "Area2D and NumPatches" (spec.md:322-325, area half): the 2D
+/// Scenario "Area2D and NumPatches" (area half): the 2D
 /// area of the 2×2 envelope is exactly 4.0. NOTE: the scenario literal
 /// `st_make_envelope(0,0,2,0,0,0)` is degenerate as written (ymax = 0) and
 /// carries the 6-argument PostGIS shape, while the declared arity is 5
-/// (design D3 keeps SQL DEFAULT values unexposed); the intended 2×2
-/// envelope is (0, 0, 2, 2) with srid 0 — same divergence class as the §6
-/// buffer tolerance, follow-up spec fix recommended. The 3D guard pins the
+/// (SQL DEFAULT values are kept unexposed); the intended 2×2
+/// envelope is (0, 0, 2, 2) with srid 0 — same divergence class as the
+/// buffer-tolerance divergence in the scalar-output tests; a follow-up
+/// fix is recommended. The 3D guard pins the
 /// "2D only" contract: Z coordinates do not affect the area.
 #[test]
 fn area_2d_test() {
@@ -116,7 +115,7 @@ fn area_2d_test() {
     );
 }
 
-/// Scenario "Area2D and NumPatches" (spec.md:322-325, NumPatches half):
+/// Scenario "Area2D and NumPatches" (NumPatches half):
 /// NOTE — spec-vs-live divergence (same class as §6's buffer tolerance and
 /// §5's ST_Rotate radians): the scenario expects `st_num_patches` of the
 /// CURVEPOLYGON literal to be `1`, but on the pinned environment
@@ -143,7 +142,7 @@ fn num_patches_test() {
         "the 2-face POLYHEDRALSURFACE must count as 2 patches"
     );
 
-    // The scenario literal (spec.md:324): NULL on the live 3.3 — pinned via
+    // The scenario literal: NULL on the live 3.3 — pinned via
     // the nullable module.
     let curve_polygon: Option<i32> = geom_measures2::table
         .select(functions_nullable::st_num_patches(

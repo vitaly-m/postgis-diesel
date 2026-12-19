@@ -54,8 +54,8 @@ fn initialize() -> PgConnection {
         )
         .execute(&mut setup);
 
-        // Fixture rows for the validation scenarios (spec.md:120-127).
-        // `bowtie` is the self-intersecting "butterfly" polygon from the spec;
+        // Fixture rows for the validation scenarios.
+        // `bowtie` is the self-intersecting "butterfly" polygon;
         // `square` is a valid polygon. `nullable_geom` mirrors `geom` but is
         // NULL on `bowtie`, so functions_nullable yields both None and Some.
         let _ = diesel::sql_query(

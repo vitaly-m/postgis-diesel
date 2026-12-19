@@ -51,7 +51,7 @@ pub use crate::function_macros::predicates_generated_nullable::*;
 pub use crate::function_macros::processing_generated_nullable::*;
 pub use crate::function_macros::transform_generated_nullable::*;
 
-// Hand-written `G: GeoType`-generic declarations (design D1 — they do not
+// Hand-written `G: GeoType`-generic declarations (they do not
 // fit the group-macro shape); identical real PostGIS SQL names as in
 // `functions`.
 
@@ -59,7 +59,7 @@ diesel::define_sql_function! {
     /// Returns the input with its SRID set to `srid`.
     ///
     /// One generic declaration covers both the `geometry` and `geography`
-    /// overloads of `ST_SetSRID` (design D1 / normative transform table).
+    /// overloads of `ST_SetSRID`.
     ///
     /// SQL: `ST_SetSRID`.
     ///
