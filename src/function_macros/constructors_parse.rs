@@ -1,5 +1,5 @@
 /// Geometry constructors (parsing) — parsers of text/binary/WKB-variants/
-/// geohash/GML/KML/GeoJSON encodings (63 declarations / 38 SQL names).
+/// geohash/GML/KML/GeoJSON encodings (39 declarations / 25 SQL names).
 /// `sql_name` values are the real
 /// PostGIS names. Two-argument `*FromText`/`*FromWKB`/`*FromGML` overloads
 /// carry the `_srid` suffix. Geography-returning parsers
@@ -89,41 +89,6 @@ macro_rules! constructors_parse_fns {
             #[sql_name="ST_GeomCollFromText"]
             fn st_geom_coll_from_text_srid(
                 p1: $crate::geo_nul!($flag, ::diesel::sql_types::Text),
-                p2: $crate::geo_nul!($flag, ::diesel::sql_types::Integer)
-            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
-        }
-
-        diesel::define_sql_function! {
-            /// Returns a GEOMETRYCOLLECTION from OGC WKB binary.
-            ///
-            /// SQL: `ST_GeomCollFromWKB`.
-            ///
-            /// ```
-            /// use postgis_diesel::functions::st_geom_coll_from_wkb;
-            /// use diesel::dsl::sql;
-            ///
-            /// let _expr = st_geom_coll_from_wkb(sql::<diesel::sql_types::Bytea>("decode('0101000000', 'hex')"));
-            /// ```
-            #[sql_name="ST_GeomCollFromWKB"]
-            fn st_geom_coll_from_wkb(
-                p1: $crate::geo_nul!($flag, ::diesel::sql_types::Bytea)
-            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
-        }
-
-        diesel::define_sql_function! {
-            /// Returns a GEOMETRYCOLLECTION from OGC WKB binary. The `srid` argument sets the spatial reference identifier explicitly.
-            ///
-            /// SQL: `ST_GeomCollFromWKB`.
-            ///
-            /// ```
-            /// use postgis_diesel::functions::st_geom_coll_from_wkb_srid;
-            /// use diesel::dsl::sql;
-            ///
-            /// let _expr = st_geom_coll_from_wkb_srid(sql::<diesel::sql_types::Bytea>("decode('0101000000', 'hex')"), 4326);
-            /// ```
-            #[sql_name="ST_GeomCollFromWKB"]
-            fn st_geom_coll_from_wkb_srid(
-                p1: $crate::geo_nul!($flag, ::diesel::sql_types::Bytea),
                 p2: $crate::geo_nul!($flag, ::diesel::sql_types::Integer)
             ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
         }
@@ -515,41 +480,6 @@ macro_rules! constructors_parse_fns {
         }
 
         diesel::define_sql_function! {
-            /// Returns a MULTILINESTRING from OGC WKB binary.
-            ///
-            /// SQL: `ST_MLineFromWKB`.
-            ///
-            /// ```
-            /// use postgis_diesel::functions::st_m_line_from_wkb;
-            /// use diesel::dsl::sql;
-            ///
-            /// let _expr = st_m_line_from_wkb(sql::<diesel::sql_types::Bytea>("decode('0101000000', 'hex')"));
-            /// ```
-            #[sql_name="ST_MLineFromWKB"]
-            fn st_m_line_from_wkb(
-                p1: $crate::geo_nul!($flag, ::diesel::sql_types::Bytea)
-            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
-        }
-
-        diesel::define_sql_function! {
-            /// Returns a MULTILINESTRING from OGC WKB binary. The `srid` argument sets the spatial reference identifier explicitly.
-            ///
-            /// SQL: `ST_MLineFromWKB`.
-            ///
-            /// ```
-            /// use postgis_diesel::functions::st_m_line_from_wkb_srid;
-            /// use diesel::dsl::sql;
-            ///
-            /// let _expr = st_m_line_from_wkb_srid(sql::<diesel::sql_types::Bytea>("decode('0101000000', 'hex')"), 4326);
-            /// ```
-            #[sql_name="ST_MLineFromWKB"]
-            fn st_m_line_from_wkb_srid(
-                p1: $crate::geo_nul!($flag, ::diesel::sql_types::Bytea),
-                p2: $crate::geo_nul!($flag, ::diesel::sql_types::Integer)
-            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
-        }
-
-        diesel::define_sql_function! {
             /// Returns a MULTIPOINT from a WKT text representation.
             ///
             /// SQL: `ST_MPointFromText`.
@@ -583,41 +513,6 @@ macro_rules! constructors_parse_fns {
         }
 
         diesel::define_sql_function! {
-            /// Returns a MULTIPOINT from OGC WKB binary.
-            ///
-            /// SQL: `ST_MPointFromWKB`.
-            ///
-            /// ```
-            /// use postgis_diesel::functions::st_m_point_from_wkb;
-            /// use diesel::dsl::sql;
-            ///
-            /// let _expr = st_m_point_from_wkb(sql::<diesel::sql_types::Bytea>("decode('0101000000', 'hex')"));
-            /// ```
-            #[sql_name="ST_MPointFromWKB"]
-            fn st_m_point_from_wkb(
-                p1: $crate::geo_nul!($flag, ::diesel::sql_types::Bytea)
-            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
-        }
-
-        diesel::define_sql_function! {
-            /// Returns a MULTIPOINT from OGC WKB binary. The `srid` argument sets the spatial reference identifier explicitly.
-            ///
-            /// SQL: `ST_MPointFromWKB`.
-            ///
-            /// ```
-            /// use postgis_diesel::functions::st_m_point_from_wkb_srid;
-            /// use diesel::dsl::sql;
-            ///
-            /// let _expr = st_m_point_from_wkb_srid(sql::<diesel::sql_types::Bytea>("decode('0101000000', 'hex')"), 4326);
-            /// ```
-            #[sql_name="ST_MPointFromWKB"]
-            fn st_m_point_from_wkb_srid(
-                p1: $crate::geo_nul!($flag, ::diesel::sql_types::Bytea),
-                p2: $crate::geo_nul!($flag, ::diesel::sql_types::Integer)
-            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
-        }
-
-        diesel::define_sql_function! {
             /// Returns a MULTIPOLYGON from a WKT text representation.
             ///
             /// SQL: `ST_MPolyFromText`.
@@ -645,210 +540,6 @@ macro_rules! constructors_parse_fns {
             /// ```
             #[sql_name="ST_MPolyFromText"]
             fn st_m_poly_from_text_srid(
-                p1: $crate::geo_nul!($flag, ::diesel::sql_types::Text),
-                p2: $crate::geo_nul!($flag, ::diesel::sql_types::Integer)
-            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
-        }
-
-        diesel::define_sql_function! {
-            /// Returns a MULTIPOLYGON from OGC WKB binary.
-            ///
-            /// SQL: `ST_MPolyFromWKB`.
-            ///
-            /// ```
-            /// use postgis_diesel::functions::st_m_poly_from_wkb;
-            /// use diesel::dsl::sql;
-            ///
-            /// let _expr = st_m_poly_from_wkb(sql::<diesel::sql_types::Bytea>("decode('0101000000', 'hex')"));
-            /// ```
-            #[sql_name="ST_MPolyFromWKB"]
-            fn st_m_poly_from_wkb(
-                p1: $crate::geo_nul!($flag, ::diesel::sql_types::Bytea)
-            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
-        }
-
-        diesel::define_sql_function! {
-            /// Returns a MULTIPOLYGON from OGC WKB binary. The `srid` argument sets the spatial reference identifier explicitly.
-            ///
-            /// SQL: `ST_MPolyFromWKB`.
-            ///
-            /// ```
-            /// use postgis_diesel::functions::st_m_poly_from_wkb_srid;
-            /// use diesel::dsl::sql;
-            ///
-            /// let _expr = st_m_poly_from_wkb_srid(sql::<diesel::sql_types::Bytea>("decode('0101000000', 'hex')"), 4326);
-            /// ```
-            #[sql_name="ST_MPolyFromWKB"]
-            fn st_m_poly_from_wkb_srid(
-                p1: $crate::geo_nul!($flag, ::diesel::sql_types::Bytea),
-                p2: $crate::geo_nul!($flag, ::diesel::sql_types::Integer)
-            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
-        }
-
-        diesel::define_sql_function! {
-            /// Returns a MULTILINESTRING from OGC WKB binary (alias of ST_MLineFromWKB).
-            ///
-            /// SQL: `ST_MultiLineFromWKB`.
-            ///
-            /// ```
-            /// use postgis_diesel::functions::st_multi_line_from_wkb;
-            /// use diesel::dsl::sql;
-            ///
-            /// let _expr = st_multi_line_from_wkb(sql::<diesel::sql_types::Bytea>("decode('0101000000', 'hex')"));
-            /// ```
-            #[sql_name="ST_MultiLineFromWKB"]
-            fn st_multi_line_from_wkb(
-                p1: $crate::geo_nul!($flag, ::diesel::sql_types::Bytea)
-            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
-        }
-
-        diesel::define_sql_function! {
-            /// Returns a MULTILINESTRING from a WKT text representation (alias of ST_MLineFromText).
-            ///
-            /// SQL: `ST_MultiLineStringFromText`.
-            ///
-            /// ```
-            /// use postgis_diesel::functions::st_multi_line_string_from_text;
-            ///
-            /// let _expr = st_multi_line_string_from_text("POINT(1 2)");
-            /// ```
-            #[sql_name="ST_MultiLineStringFromText"]
-            fn st_multi_line_string_from_text(
-                p1: $crate::geo_nul!($flag, ::diesel::sql_types::Text)
-            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
-        }
-
-        diesel::define_sql_function! {
-            /// Returns a MULTILINESTRING from a WKT text representation. The `srid` argument sets the spatial reference identifier explicitly.
-            ///
-            /// SQL: `ST_MultiLineStringFromText`.
-            ///
-            /// ```
-            /// use postgis_diesel::functions::st_multi_line_string_from_text_srid;
-            ///
-            /// let _expr = st_multi_line_string_from_text_srid("POINT(1 2)", 4326);
-            /// ```
-            #[sql_name="ST_MultiLineStringFromText"]
-            fn st_multi_line_string_from_text_srid(
-                p1: $crate::geo_nul!($flag, ::diesel::sql_types::Text),
-                p2: $crate::geo_nul!($flag, ::diesel::sql_types::Integer)
-            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
-        }
-
-        diesel::define_sql_function! {
-            /// Returns a MULTIPOINT from a WKT text representation (alias of ST_MPointFromText).
-            ///
-            /// SQL: `ST_MultiPointFromText`.
-            ///
-            /// ```
-            /// use postgis_diesel::functions::st_multi_point_from_text;
-            ///
-            /// let _expr = st_multi_point_from_text("POINT(1 2)");
-            /// ```
-            #[sql_name="ST_MultiPointFromText"]
-            fn st_multi_point_from_text(
-                p1: $crate::geo_nul!($flag, ::diesel::sql_types::Text)
-            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
-        }
-
-        diesel::define_sql_function! {
-            /// Returns a MULTIPOINT from OGC WKB binary (alias of ST_MPointFromWKB).
-            ///
-            /// SQL: `ST_MultiPointFromWKB`.
-            ///
-            /// ```
-            /// use postgis_diesel::functions::st_multi_point_from_wkb;
-            /// use diesel::dsl::sql;
-            ///
-            /// let _expr = st_multi_point_from_wkb(sql::<diesel::sql_types::Bytea>("decode('0101000000', 'hex')"));
-            /// ```
-            #[sql_name="ST_MultiPointFromWKB"]
-            fn st_multi_point_from_wkb(
-                p1: $crate::geo_nul!($flag, ::diesel::sql_types::Bytea)
-            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
-        }
-
-        diesel::define_sql_function! {
-            /// Returns a MULTIPOINT from OGC WKB binary. The `srid` argument sets the spatial reference identifier explicitly.
-            ///
-            /// SQL: `ST_MultiPointFromWKB`.
-            ///
-            /// ```
-            /// use postgis_diesel::functions::st_multi_point_from_wkb_srid;
-            /// use diesel::dsl::sql;
-            ///
-            /// let _expr = st_multi_point_from_wkb_srid(sql::<diesel::sql_types::Bytea>("decode('0101000000', 'hex')"), 4326);
-            /// ```
-            #[sql_name="ST_MultiPointFromWKB"]
-            fn st_multi_point_from_wkb_srid(
-                p1: $crate::geo_nul!($flag, ::diesel::sql_types::Bytea),
-                p2: $crate::geo_nul!($flag, ::diesel::sql_types::Integer)
-            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
-        }
-
-        diesel::define_sql_function! {
-            /// Returns a MULTIPOLYGON from OGC WKB binary (alias of ST_MPolyFromWKB).
-            ///
-            /// SQL: `ST_MultiPolyFromWKB`.
-            ///
-            /// ```
-            /// use postgis_diesel::functions::st_multi_poly_from_wkb;
-            /// use diesel::dsl::sql;
-            ///
-            /// let _expr = st_multi_poly_from_wkb(sql::<diesel::sql_types::Bytea>("decode('0101000000', 'hex')"));
-            /// ```
-            #[sql_name="ST_MultiPolyFromWKB"]
-            fn st_multi_poly_from_wkb(
-                p1: $crate::geo_nul!($flag, ::diesel::sql_types::Bytea)
-            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
-        }
-
-        diesel::define_sql_function! {
-            /// Returns a MULTIPOLYGON from OGC WKB binary. The `srid` argument sets the spatial reference identifier explicitly.
-            ///
-            /// SQL: `ST_MultiPolyFromWKB`.
-            ///
-            /// ```
-            /// use postgis_diesel::functions::st_multi_poly_from_wkb_srid;
-            /// use diesel::dsl::sql;
-            ///
-            /// let _expr = st_multi_poly_from_wkb_srid(sql::<diesel::sql_types::Bytea>("decode('0101000000', 'hex')"), 4326);
-            /// ```
-            #[sql_name="ST_MultiPolyFromWKB"]
-            fn st_multi_poly_from_wkb_srid(
-                p1: $crate::geo_nul!($flag, ::diesel::sql_types::Bytea),
-                p2: $crate::geo_nul!($flag, ::diesel::sql_types::Integer)
-            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
-        }
-
-        diesel::define_sql_function! {
-            /// Returns a MULTIPOLYGON from a WKT text representation (alias of ST_MPolyFromText).
-            ///
-            /// SQL: `ST_MultiPolygonFromText`.
-            ///
-            /// ```
-            /// use postgis_diesel::functions::st_multi_polygon_from_text;
-            ///
-            /// let _expr = st_multi_polygon_from_text("POINT(1 2)");
-            /// ```
-            #[sql_name="ST_MultiPolygonFromText"]
-            fn st_multi_polygon_from_text(
-                p1: $crate::geo_nul!($flag, ::diesel::sql_types::Text)
-            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
-        }
-
-        diesel::define_sql_function! {
-            /// Returns a MULTIPOLYGON from a WKT text representation. The `srid` argument sets the spatial reference identifier explicitly.
-            ///
-            /// SQL: `ST_MultiPolygonFromText`.
-            ///
-            /// ```
-            /// use postgis_diesel::functions::st_multi_polygon_from_text_srid;
-            ///
-            /// let _expr = st_multi_polygon_from_text_srid("POINT(1 2)", 4326);
-            /// ```
-            #[sql_name="ST_MultiPolygonFromText"]
-            fn st_multi_polygon_from_text_srid(
                 p1: $crate::geo_nul!($flag, ::diesel::sql_types::Text),
                 p2: $crate::geo_nul!($flag, ::diesel::sql_types::Integer)
             ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
@@ -940,74 +631,6 @@ macro_rules! constructors_parse_fns {
         }
 
         diesel::define_sql_function! {
-            /// Returns a POLYGON from a WKT text representation.
-            ///
-            /// SQL: `ST_PolyFromText`.
-            ///
-            /// ```
-            /// use postgis_diesel::functions::st_poly_from_text;
-            ///
-            /// let _expr = st_poly_from_text("POINT(1 2)");
-            /// ```
-            #[sql_name="ST_PolyFromText"]
-            fn st_poly_from_text(
-                p1: $crate::geo_nul!($flag, ::diesel::sql_types::Text)
-            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
-        }
-
-        diesel::define_sql_function! {
-            /// Returns a POLYGON from a WKT text representation. The `srid` argument sets the spatial reference identifier explicitly.
-            ///
-            /// SQL: `ST_PolyFromText`.
-            ///
-            /// ```
-            /// use postgis_diesel::functions::st_poly_from_text_srid;
-            ///
-            /// let _expr = st_poly_from_text_srid("POINT(1 2)", 4326);
-            /// ```
-            #[sql_name="ST_PolyFromText"]
-            fn st_poly_from_text_srid(
-                p1: $crate::geo_nul!($flag, ::diesel::sql_types::Text),
-                p2: $crate::geo_nul!($flag, ::diesel::sql_types::Integer)
-            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
-        }
-
-        diesel::define_sql_function! {
-            /// Returns a POLYGON from OGC WKB binary.
-            ///
-            /// SQL: `ST_PolyFromWKB`.
-            ///
-            /// ```
-            /// use postgis_diesel::functions::st_poly_from_wkb;
-            /// use diesel::dsl::sql;
-            ///
-            /// let _expr = st_poly_from_wkb(sql::<diesel::sql_types::Bytea>("decode('0101000000', 'hex')"));
-            /// ```
-            #[sql_name="ST_PolyFromWKB"]
-            fn st_poly_from_wkb(
-                p1: $crate::geo_nul!($flag, ::diesel::sql_types::Bytea)
-            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
-        }
-
-        diesel::define_sql_function! {
-            /// Returns a POLYGON from OGC WKB binary. The `srid` argument sets the spatial reference identifier explicitly.
-            ///
-            /// SQL: `ST_PolyFromWKB`.
-            ///
-            /// ```
-            /// use postgis_diesel::functions::st_poly_from_wkb_srid;
-            /// use diesel::dsl::sql;
-            ///
-            /// let _expr = st_poly_from_wkb_srid(sql::<diesel::sql_types::Bytea>("decode('0101000000', 'hex')"), 4326);
-            /// ```
-            #[sql_name="ST_PolyFromWKB"]
-            fn st_poly_from_wkb_srid(
-                p1: $crate::geo_nul!($flag, ::diesel::sql_types::Bytea),
-                p2: $crate::geo_nul!($flag, ::diesel::sql_types::Integer)
-            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
-        }
-
-        diesel::define_sql_function! {
             /// Returns a POLYGON from a WKT text representation (alias of ST_PolyFromText).
             ///
             /// SQL: `ST_PolygonFromText`.
@@ -1040,39 +663,5 @@ macro_rules! constructors_parse_fns {
             ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
         }
 
-        diesel::define_sql_function! {
-            /// Returns a POLYGON from OGC WKB binary (alias of ST_PolyFromWKB).
-            ///
-            /// SQL: `ST_PolygonFromWKB`.
-            ///
-            /// ```
-            /// use postgis_diesel::functions::st_polygon_from_wkb;
-            /// use diesel::dsl::sql;
-            ///
-            /// let _expr = st_polygon_from_wkb(sql::<diesel::sql_types::Bytea>("decode('0101000000', 'hex')"));
-            /// ```
-            #[sql_name="ST_PolygonFromWKB"]
-            fn st_polygon_from_wkb(
-                p1: $crate::geo_nul!($flag, ::diesel::sql_types::Bytea)
-            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
-        }
-
-        diesel::define_sql_function! {
-            /// Returns a POLYGON from OGC WKB binary. The `srid` argument sets the spatial reference identifier explicitly.
-            ///
-            /// SQL: `ST_PolygonFromWKB`.
-            ///
-            /// ```
-            /// use postgis_diesel::functions::st_polygon_from_wkb_srid;
-            /// use diesel::dsl::sql;
-            ///
-            /// let _expr = st_polygon_from_wkb_srid(sql::<diesel::sql_types::Bytea>("decode('0101000000', 'hex')"), 4326);
-            /// ```
-            #[sql_name="ST_PolygonFromWKB"]
-            fn st_polygon_from_wkb_srid(
-                p1: $crate::geo_nul!($flag, ::diesel::sql_types::Bytea),
-                p2: $crate::geo_nul!($flag, ::diesel::sql_types::Integer)
-            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
-        }
     };
 }
