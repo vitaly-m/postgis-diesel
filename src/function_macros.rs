@@ -15,7 +15,11 @@
 
 // One module per function group: each file holds the group's declaration
 // table macro (`<group>_fns!`), #[macro_export]-anchored at the crate root
-// and invoked by the generated modules below.
+// and invoked by the generated modules below. The large transform and
+// processing tables are composed from internal sub-table macros declared in
+// their group files; those two mods are #[macro_use]-imported so the
+// sub-table names resolve at the expansion site (macro_rules! macros are
+// not path-qualified).
 mod legacy;
 mod accessors;
 mod measures;
@@ -24,7 +28,9 @@ mod output;
 mod constructors_parse;
 mod constructors_direct;
 mod linear_ref;
+#[macro_use]
 mod transform;
+#[macro_use]
 mod processing;
 mod predicates;
 mod measures2;

@@ -10,7 +10,16 @@
 #[macro_export]
 macro_rules! processing_fns {
     ($flag:tt) => {
-        //Geometry processing
+        processing_fns_3d_bounds_centroids!($flag);
+        processing_fns_collections_hulls_force!($flag);
+        processing_fns_make_valid_minimum!($flag);
+        processing_fns_simplify_union!($flag);
+    };
+}
+
+macro_rules! processing_fns_3d_bounds_centroids {
+    ($flag:tt) => {
+        //3D lines, boundary, bounding diagonal, build area, centroid, smoothing and cleaning operations
 
         diesel::define_sql_function! {
             /// Returns the closest points of two geometries joined by a shortest 3D line.
@@ -206,6 +215,12 @@ macro_rules! processing_fns {
                 geom2: $crate::geo_nul!($flag, $crate::sql_types::Geometry)
             ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
         }
+    };
+}
+
+macro_rules! processing_fns_collections_hulls_force {
+    ($flag:tt) => {
+        //Collection, hull, triangulation, difference, endpoint, envelope and force-orientation operations
 
         diesel::define_sql_function! {
             /// Collects two geometries into a geometry collection.
@@ -452,6 +467,12 @@ macro_rules! processing_fns {
                 p1: $crate::geo_nul!($flag, $crate::sql_types::Geometry)
             ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
         }
+    };
+}
+
+macro_rules! processing_fns_make_valid_minimum {
+    ($flag:tt) => {
+        //Median, intersection, make-line/make-valid, minimum-bound, node, normalize, removal and shared/shortest-line operations
 
         diesel::define_sql_function! {
             /// Computes the geometric median (point of minimal total distance) of a geometry.
@@ -756,6 +777,12 @@ macro_rules! processing_fns {
                 geom2: $crate::geo_nul!($flag, $crate::sql_types::Geometry)
             ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
         }
+    };
+}
+
+macro_rules! processing_fns_simplify_union {
+    ($flag:tt) => {
+        //Simplify, snap, split, sym-difference, triangulate, union and voronoi operations
 
         diesel::define_sql_function! {
             /// Simplifies a geometry with the Douglas-Peucker algorithm.

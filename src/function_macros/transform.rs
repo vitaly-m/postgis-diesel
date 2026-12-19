@@ -9,7 +9,15 @@
 #[macro_export]
 macro_rules! transform_fns {
     ($flag:tt) => {
-        //Transform and coordinate operations
+        transform_fns_affine_force!($flag);
+        transform_fns_rotate_scale!($flag);
+        transform_fns_transform_translate!($flag);
+    };
+}
+
+macro_rules! transform_fns_affine_force {
+    ($flag:tt) => {
+        //Affine, flip, force-dimension and precision operations
 
         diesel::define_sql_function! {
             /// Applies an affine transformation to a geometry.
@@ -252,6 +260,12 @@ macro_rules! transform_fns {
                 gridsize: $crate::geo_nul!($flag, ::diesel::sql_types::Float8)
             ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
         }
+    };
+}
+
+macro_rules! transform_fns_rotate_scale {
+    ($flag:tt) => {
+        //Rotate, scale, scroll and longitude-shift operations
 
         diesel::define_sql_function! {
             /// Rotates the geometry counter-clockwise by the given amount of
@@ -484,6 +498,12 @@ macro_rules! transform_fns {
                 p1: $crate::geo_nul!($flag, $crate::sql_types::Geometry)
             ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
         }
+    };
+}
+
+macro_rules! transform_fns_transform_translate {
+    ($flag:tt) => {
+        //Transform, translate and wrap operations
 
         diesel::define_sql_function! {
             /// Applies a combined translation and scaling transformation to
