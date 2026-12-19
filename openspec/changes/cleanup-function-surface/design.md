@@ -239,6 +239,43 @@ hand-written generics); per-group counts from D2; the 16 removed Rust names
 absent; the 12 new Rust names present exactly once; no name intersects
 another. The "API manifest" requirement is MODIFIED accordingly.
 
+### D7. Documentation policy: no artifact references in comments; executable Rust Doc
+
+93 comments in `src/` and `tests/` reference change artifacts (`design.md`,
+`design D<n>`, `specs/postgis-sql-functions/spec.md:<lines>`,
+`openspec/changes/...`): 18 in `src/` (module docs of the group macros, four
+declaration docs — `function_macros.rs:546,614,734,3519` — and `geojson.rs`),
+52 across 15 test files. These leak planning context into the code and the
+generated rustdoc and go stale as the change evolves.
+
+The established documentation pattern (wave-2): a declaration's Rust Doc is
+behavior description + `SQL: <name>.` + a doc test that only builds the
+expression (`let _expr = st_x(...)`) — it compiles and runs with
+`cargo test --doc`, no database. 202 of the 298 current macro declarations
+already follow it (the wave-2 set); the legacy/wave-1 declarations carry
+description-only rustdoc.
+
+Decisions:
+
+1. Remove all 93 artifact references from `src/` and `tests/` comments,
+   rewriting each site as self-contained behavior documentation. Normative
+   content survives (e.g. "`ST_IsValid` `flags` arity is a separate Rust
+   function `st_is_valid_flags`" stays; the "per design D2" citation goes).
+2. The 12 new declarations (D2) ship the full pattern from the Preparation
+   stage: description + `SQL:` + doc test. Doc tests compile against stub SQL
+   names (expression builders do not touch the database), so they land with
+   the stubs and stay green through Implementation.
+3. The `st_subdivide` rustdoc note (D3) is written as behavior
+   documentation (set-returning expansion in the SELECT list), not as a spec
+   citation.
+4. Gate: the grep pattern of the spec requirement
+   (`//.*(design\.md|design D[0-9]|proposal|spec\.md|specs/|tasks\.md|openspec)`)
+   over `src/` + `tests/` finds nothing, and `cargo test --all-features`
+   (doc tests included) passes. Landed by tasks 2.3, 4.1, 5.2, 8.1.
+5. Scope: `.ripwire_quality_acks` is a ripwire ledger, not code
+   documentation — outside the gate; its design/task citations mostly leave
+   with the D5 resolutions anyway.
+
 ## Risks / Trade-offs
 
 - R1 touches performance-critical EWKB read code → mitigated by the criterion

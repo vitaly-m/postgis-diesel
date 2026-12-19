@@ -318,3 +318,18 @@ The library SHALL provide the bounding-box SQL name `ST_Expand` (2 Rust declarat
 #### Scenario: NULL input on the nullable module
 - **WHEN** `functions_nullable::st_expand` is called on a column holding SQL NULL and loaded via `.load::<Option<GeometryContainer>>()`
 - **THEN** the result is `None` without an error
+
+### Requirement: Source documentation policy
+Comments in `src/` and `tests/` SHALL NOT reference OpenSpec change artifacts (`design.md`, `proposal.md`, spec files, `tasks.md`, or the `openspec/` directory). Every public function declaration SHALL document its behavior with Rust Doc — a behavior description, the SQL name, and an executable doc test that compiles the expression builder and runs with the test suite. Behavioral semantics SHALL be pinned by integration tests that run with the suite.
+
+#### Scenario: No artifact references in comments
+- **WHEN** `grep -rnE '//.*(design\.md|design D[0-9]|proposal|spec\.md|specs/|tasks\.md|openspec)' src/ tests/` is run from the repository root
+- **THEN** it finds no matches — no comment in `src/` or `tests/` names a change artifact
+
+#### Scenario: New declarations carry executable documentation
+- **WHEN** the 12 declarations added by this change are inspected
+- **THEN** each carries a Rust Doc block with a behavior description, an `SQL: <name>.` line, and a doc test that compiles the expression builder (no database required) and passes with `cargo test --all-features`
+
+#### Scenario: Existing references are removed
+- **WHEN** the documentation-cleanup task of this change is complete
+- **THEN** the 93 pre-existing artifact references in `src/` and `tests/` comments are gone, rewritten as self-contained behavior documentation with no loss of normative content

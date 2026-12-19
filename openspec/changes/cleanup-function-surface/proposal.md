@@ -35,6 +35,12 @@ declared minimum):
 - **Resolve** the ripwire quality ack clusters (shared EWKB fast-path helper,
   dispatch macro, shared test fixtures, GeoJSON visitor macro, sub-tables,
   parity/alloc-budget dedupe) — target: ack file left with comments only.
+- **Documentation policy (D7)**: no comment in `src/` or `tests/` may
+  reference change artifacts (design/proposal/spec/tasks) — the 93 existing
+  references are rewritten as self-contained behavior documentation; every
+  new declaration ships Rust Doc with an executable doc test (the established
+  wave-2 pattern: description + `SQL:` + compile-only example that runs with
+  `cargo test --doc`).
 - **README**: remove the removed entries and the † footnote (this also
   removes the `ST_MPolyFromText`/`ST_MultiPolygonFromText` mis-links), add the
   new functions.
@@ -54,4 +60,6 @@ declared minimum):
   for `ST_Expand`; extensions to constructors, processing, accessors);
   `ST_MakePoint`/`ST_MakePointM` join the `Point` return-typing row;
   `st_subdivide` set-returning semantics documented; generator requirement
-  updated for the module split; API manifest counts and script path updated.
+  updated for the module split; API manifest counts and script path updated;
+  new "Source documentation policy" requirement (no artifact references in
+  comments; executable Rust Doc for declarations).
