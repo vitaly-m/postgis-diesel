@@ -2,7 +2,7 @@
 //! scenarios (buffer area, union of two squares, MakeValid on a bowtie)
 //! plus additional coverage:
 //! `st_simplify` point-count reduction, `st_difference` /
-//! `st_symmetric_difference` areas, `st_convex_hull` / `st_concave_hull`
+//! `st_sym_difference` areas, `st_convex_hull` / `st_concave_hull`
 //! decode, and NULL input on the nullable module. Fixture table modeled on
 //! `tests/geom_transform_test.rs`.
 #![cfg(feature = "postgres")]
@@ -203,11 +203,10 @@ fn simplify_reduces_point_count_test() {
     );
 }
 
-/// `st_difference` / `st_symmetric_difference` areas: square A (0,0)-(2,1)
+/// `st_difference` / `st_sym_difference` areas: square A (0,0)-(2,1)
 /// minus the overlapping square B (1,0)-(3,1) leaves area 1.0; the
-/// symmetric difference (XOR) of the two is 2.0. Both the plain
-/// `st_symmetric_difference` and the gridsize arity `st_sym_difference`
-/// (gridsize 0.0 = no snapping) are pinned.
+/// symmetric difference (XOR) of the two is 2.0. The gridsize arity
+/// `st_sym_difference` (gridsize 0.0 = no snapping) is pinned.
 #[test]
 fn difference_areas_test() {
     let mut conn = initialize();
@@ -222,16 +221,6 @@ fn difference_areas_test() {
         (diff - 1.0).abs() < 1e-9,
         "A − B must have area 1.0, got {}",
         diff
-    );
-
-    let sym: f64 = geom_processing::table
-        .select(st_area(st_symmetric_difference(a, b)))
-        .get_result(&mut conn)
-        .unwrap();
-    assert!(
-        (sym - 2.0).abs() < 1e-9,
-        "the symmetric difference must have area 2.0, got {}",
-        sym
     );
 
     let sym_grid: f64 = geom_processing::table

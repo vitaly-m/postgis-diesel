@@ -1,5 +1,5 @@
 /// Geometry processing — overlay, simplify, valid, hull, union/collect/
-/// make-line f-overloads (63 declarations / 54 SQL names;
+/// make-line f-overloads (61 declarations / 52 SQL names;
 /// `st_intersection` is the
 /// hand-written generic, not a table row). `sql_name` values are the real
 /// PostGIS names. `ST_Centroid`, `ST_CollectionExtract`, `ST_Intersection`,
@@ -178,23 +178,6 @@ macro_rules! processing_fns_3d_bounds_centroids {
                 p1: $crate::geo_nul!($flag, $crate::sql_types::Geometry),
                 p2: $crate::geo_nul!($flag, ::diesel::sql_types::Integer),
                 p3: $crate::geo_nul!($flag, ::diesel::sql_types::Bool)
-            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
-        }
-
-        diesel::define_sql_function! {
-            /// Cleans and normalizes the internal structure of a geometry.
-            ///
-            /// SQL: `ST_CleanGeometry`.
-            ///
-            /// ```
-            /// use postgis_diesel::functions::st_clean_geometry;
-            /// use diesel::dsl::sql;
-            ///
-            /// let _expr = st_clean_geometry(sql::<postgis_diesel::sql_types::Geometry>("ST_GeomFromText('POINT(1 2)')"));
-            /// ```
-            #[sql_name="ST_CleanGeometry"]
-            fn st_clean_geometry(
-                p1: $crate::geo_nul!($flag, $crate::sql_types::Geometry)
             ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
         }
 
@@ -1026,24 +1009,6 @@ macro_rules! processing_fns_simplify_union {
                 geom1: $crate::geo_nul!($flag, $crate::sql_types::Geometry),
                 geom2: $crate::geo_nul!($flag, $crate::sql_types::Geometry),
                 gridsize: $crate::geo_nul!($flag, ::diesel::sql_types::Float8)
-            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
-        }
-
-        diesel::define_sql_function! {
-            /// Returns the symmetric difference (XOR) of two geometries.
-            ///
-            /// SQL: `ST_SymmetricDifference`.
-            ///
-            /// ```
-            /// use postgis_diesel::functions::st_symmetric_difference;
-            /// use diesel::dsl::sql;
-            ///
-            /// let _expr = st_symmetric_difference(sql::<postgis_diesel::sql_types::Geometry>("ST_GeomFromText('POINT(1 2)')"), sql::<postgis_diesel::sql_types::Geometry>("ST_GeomFromText('POINT(1 2)')"));
-            /// ```
-            #[sql_name="ST_SymmetricDifference"]
-            fn st_symmetric_difference(
-                geom1: $crate::geo_nul!($flag, $crate::sql_types::Geometry),
-                geom2: $crate::geo_nul!($flag, $crate::sql_types::Geometry)
             ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
         }
 

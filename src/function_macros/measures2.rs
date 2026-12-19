@@ -1,5 +1,5 @@
-/// Scalar measurement completion — `ST_Area2D`, `ST_NumPatches`,
-/// `ST_Length2DSpheroid` (3 declarations / 3 SQL names).
+/// Scalar measurement completion — `ST_NumPatches`,
+/// `ST_Length2DSpheroid` (2 declarations / 2 SQL names).
 /// `sql_name` values are the
 /// real PostGIS names. `st_length_2d_spheroid` binds the spheroid WKT as
 /// `Text` (mirroring the scalar-module `st_length_spheroid`) —
@@ -9,23 +9,6 @@
 macro_rules! measures2_fns {
     ($flag:tt) => {
         //Measurement completion
-
-        diesel::define_sql_function! {
-            /// Area of a polygonal geometry computed from its 2D coordinates only.
-            ///
-            /// SQL: `ST_Area2D`.
-            ///
-            /// ```
-            /// use postgis_diesel::functions::st_area_2d;
-            /// use diesel::dsl::sql;
-            ///
-            /// let _expr = st_area_2d(sql::<postgis_diesel::sql_types::Geometry>("ST_GeomFromText('POINT(1 2)')"));
-            /// ```
-            #[sql_name="ST_Area2D"]
-            fn st_area_2d(
-                p1: $crate::geo_nul!($flag, $crate::sql_types::Geometry)
-            ) -> $crate::geo_nul!($flag, ::diesel::sql_types::Float8);
-        }
 
         diesel::define_sql_function! {
             /// Spheroidal 2D length of a lon/lat LINESTRING (meters).
