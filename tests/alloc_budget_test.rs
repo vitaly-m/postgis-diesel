@@ -27,7 +27,8 @@ use postgis_diesel::write_to_read_from_sql::{ReadFromSql, WriteToSql};
 mod fixtures;
 
 use fixtures::{
-    ewkb_bytes, geometry_collection, line_string, multi_point, multi_polygon, point, polygon, SRID,
+    ewkb_bytes, geometry_collection, line_string, multi_point, multi_polygon, point, polygon,
+    MULTI_POLYGON_COUNT, POLYGON_RINGS, SRID,
 };
 
 // Heap allocation calls requested from the allocator by the counting thread
@@ -131,128 +132,102 @@ where
     })
 }
 
-#[test]
-fn read_point_allocations_fit_budget() {
-    let _serial = lock_measurements();
-    // Budget row: read Point / PointZ / PointM / PointZM = 0 allocations.
-    let point_bytes = ewkb_bytes(&Point::new(1.0, 2.0, SRID));
-    let point_z_bytes = ewkb_bytes(&PointZ::new(1.0, 2.0, 3.0, SRID));
-    let point_m_bytes = ewkb_bytes(&PointM::new(1.0, 2.0, 3.0, SRID));
-    let point_zm_bytes = ewkb_bytes(&PointZM::new(1.0, 2.0, 3.0, 4.0, SRID));
-
-    let used_point = measured(|| {
-        black_box(Point::read_from_sql(&point_bytes).unwrap());
-    });
-    let used_point_z = measured(|| {
-        black_box(PointZ::read_from_sql(&point_z_bytes).unwrap());
-    });
-    let used_point_m = measured(|| {
-        black_box(PointM::read_from_sql(&point_m_bytes).unwrap());
-    });
-    let used_point_zm = measured(|| {
-        black_box(PointZM::read_from_sql(&point_zm_bytes).unwrap());
-    });
-
-    assert_eq!(
-        used_point, 0,
-        "Point read allocated {}, budget 0",
-        used_point
-    );
-    assert_eq!(
-        used_point_z, 0,
-        "PointZ read allocated {}, budget 0",
-        used_point_z
-    );
-    assert_eq!(
-        used_point_m, 0,
-        "PointM read allocated {}, budget 0",
-        used_point_m
-    );
-    assert_eq!(
-        used_point_zm, 0,
-        "PointZM read allocated {}, budget 0",
-        used_point_zm
-    );
+/// One data-driven row of the EWKB read budget table: a label, the
+/// allocation budget and the measured decode. The rows mirror the
+/// normative scenarios of the transform-performance contract ("EWKB
+/// read performs no per-coordinate allocation"): decoding a composite
+/// geometry allocates only the pre-reserved rings/points containers,
+/// never one allocation per coordinate — the point count from the wire
+/// header reserves each vector once.
+struct ReadBudgetRow {
+    /// Label used in the assertion message.
+    label: &'static str,
+    /// Upper bound on the allocations of the scenario.
+    budget: usize,
+    /// Builds the scenario fixture, decodes it once under the counting
+    /// allocator and returns the allocation count.
+    measure: fn() -> usize,
 }
 
-#[test]
-fn read_line_string_allocations_fit_budget() {
-    let _serial = lock_measurements();
-    // Budget row: read LineString<P> (n) = 1 (one pre-reserved points Vec).
-    let used = read_allocations(&line_string(5));
-    assert!(used <= 1, "LineString read allocated {}, budget 1", used);
-}
+/// The budget table: one row per geometry type plus the scenario-sized
+/// rows (LineString n = 1 000, Polygon with 4 rings) that pin the
+/// no-per-coordinate-allocation budget at the normative scenario sizes,
+/// not just at fixture sizes.
+const READ_BUDGET_ROWS: &[ReadBudgetRow] = &[
+    ReadBudgetRow {
+        label: "Point",
+        budget: 0,
+        measure: || read_allocations(&Point::new(1.0, 2.0, SRID)),
+    },
+    ReadBudgetRow {
+        label: "PointZ",
+        budget: 0,
+        measure: || read_allocations(&PointZ::new(1.0, 2.0, 3.0, SRID)),
+    },
+    ReadBudgetRow {
+        label: "PointM",
+        budget: 0,
+        measure: || read_allocations(&PointM::new(1.0, 2.0, 3.0, SRID)),
+    },
+    ReadBudgetRow {
+        label: "PointZM",
+        budget: 0,
+        measure: || read_allocations(&PointZM::new(1.0, 2.0, 3.0, 4.0, SRID)),
+    },
+    ReadBudgetRow {
+        label: "LineString(5)",
+        budget: 1,
+        measure: || read_allocations(&line_string(5)),
+    },
+    ReadBudgetRow {
+        label: "MultiPoint(5)",
+        budget: 1,
+        measure: || read_allocations(&multi_point(5)),
+    },
+    ReadBudgetRow {
+        label: "Polygon(6 points, 2 rings)",
+        budget: 1 + POLYGON_RINGS,
+        measure: || read_allocations(&polygon(6)),
+    },
+    ReadBudgetRow {
+        label: "MultiPolygon(20 points, 10 single-ring polygons)",
+        budget: 11 + MULTI_POLYGON_COUNT,
+        measure: || read_allocations(&multi_polygon(20)),
+    },
+    ReadBudgetRow {
+        label: "LineString(1000)",
+        budget: 1,
+        measure: || read_allocations(&line_string(1_000)),
+    },
+    ReadBudgetRow {
+        label: "Polygon(4 rings)",
+        budget: 5,
+        // 4 rings of 3 points each — beyond the 2-ring fixture above;
+        // rings container + one points vector per ring, pre-reserved.
+        measure: || {
+            let mut poly = Polygon::with_capacity(SRID, 4);
+            for _ in 0..4 {
+                poly.add_ring_with_capacity(3);
+                poly.add_points((1..=3).map(point)).unwrap();
+            }
+            read_allocations(&poly)
+        },
+    },
+];
 
 #[test]
-fn read_multi_point_allocations_fit_budget() {
+fn read_allocations_fit_budget_table() {
     let _serial = lock_measurements();
-    // Budget row: read MultiPoint<P> (n) = 1 (one pre-reserved points Vec).
-    let used = read_allocations(&multi_point(5));
-    assert!(used <= 1, "MultiPoint read allocated {}, budget 1", used);
-}
-
-#[test]
-fn read_polygon_allocations_fit_budget() {
-    let _serial = lock_measurements();
-    // Budget row: read Polygon<P> (n, r) = 1 + r (rings Vec + one points
-    // Vec per ring, all pre-reserved from the header).
-    const RINGS: usize = 2;
-    let used = read_allocations(&polygon(6));
-    assert!(
-        used <= 1 + RINGS,
-        "Polygon read allocated {}, budget {}",
-        used,
-        1 + RINGS
-    );
-}
-
-#[test]
-fn read_multi_polygon_allocations_fit_budget() {
-    let _serial = lock_measurements();
-    // Budget row: read MultiPolygon<P> (n, 10 polygons, r rings total) = 11 + r
-    // (polygons Vec + per polygon a rings Vec + one points Vec per ring).
-    const RINGS_TOTAL: usize = 10;
-    let used = read_allocations(&multi_polygon(20));
-    assert!(
-        used <= 11 + RINGS_TOTAL,
-        "MultiPolygon read allocated {}, budget {}",
-        used,
-        11 + RINGS_TOTAL
-    );
-}
-
-#[test]
-fn read_line_string_1000_allocations_fit_budget() {
-    let _serial = lock_measurements();
-    // A LineString with n = 1 000 decodes in <= 1 allocation (the points
-    // vector) — no per-coordinate allocation even at the scenario size.
-    let used = read_allocations(&line_string(1_000));
-    assert!(
-        used <= 1,
-        "LineString(1000) read allocated {}, budget 1",
-        used
-    );
-}
-
-#[test]
-fn read_polygon_k_rings_allocations_fit_budget() {
-    let _serial = lock_measurements();
-    // A Polygon with k rings decodes in <= k + 1 allocations (rings
-    // container + one points vector per ring). k = 4 is beyond the 2-ring
-    // fixture above.
-    const RINGS: usize = 4;
-    let mut poly = Polygon::with_capacity(SRID, RINGS);
-    for _ in 0..RINGS {
-        poly.add_ring_with_capacity(3);
-        poly.add_points((1..=3).map(point)).unwrap();
+    for row in READ_BUDGET_ROWS {
+        let used = (row.measure)();
+        assert!(
+            used <= row.budget,
+            "{} read allocated {}, budget {}",
+            row.label,
+            used,
+            row.budget
+        );
     }
-    let used = read_allocations(&poly);
-    assert!(
-        used <= RINGS + 1,
-        "Polygon(4 rings) read allocated {}, budget {}",
-        used,
-        RINGS + 1
-    );
 }
 
 // ---------------------------------------------------------------- EWKB writes
