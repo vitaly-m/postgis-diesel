@@ -134,7 +134,7 @@ macro_rules! constructors_direct_fns {
             ///
             /// let _expr = st_letters("PostGIS");
             /// ```
-            #[sql_name="__stub_ST_Letters"]
+            #[sql_name="ST_Letters"]
             fn st_letters(
                 p1: $crate::geo_nul!($flag, ::diesel::sql_types::Text)
             ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
@@ -170,7 +170,7 @@ macro_rules! constructors_direct_fns {
             ///
             /// let _expr = st_make_point(1.0, 2.0);
             /// ```
-            #[sql_name="__stub_ST_MakePoint"]
+            #[sql_name="ST_MakePoint"]
             fn st_make_point(
                 p1: $crate::geo_nul!($flag, ::diesel::sql_types::Float8),
                 p2: $crate::geo_nul!($flag, ::diesel::sql_types::Float8)
@@ -187,7 +187,7 @@ macro_rules! constructors_direct_fns {
             ///
             /// let _expr = st_make_point_z(1.0, 2.0, 3.0);
             /// ```
-            #[sql_name="__stub_ST_MakePoint"]
+            #[sql_name="ST_MakePoint"]
             fn st_make_point_z(
                 p1: $crate::geo_nul!($flag, ::diesel::sql_types::Float8),
                 p2: $crate::geo_nul!($flag, ::diesel::sql_types::Float8),
@@ -205,7 +205,7 @@ macro_rules! constructors_direct_fns {
             ///
             /// let _expr = st_make_point_zm(1.0, 2.0, 3.0, 4.0);
             /// ```
-            #[sql_name="__stub_ST_MakePoint"]
+            #[sql_name="ST_MakePoint"]
             fn st_make_point_zm(
                 p1: $crate::geo_nul!($flag, ::diesel::sql_types::Float8),
                 p2: $crate::geo_nul!($flag, ::diesel::sql_types::Float8),
@@ -224,7 +224,7 @@ macro_rules! constructors_direct_fns {
             ///
             /// let _expr = st_make_point_m(1.0, 2.0, 3.0);
             /// ```
-            #[sql_name="__stub_ST_MakePointM"]
+            #[sql_name="ST_MakePointM"]
             fn st_make_point_m(
                 p1: $crate::geo_nul!($flag, ::diesel::sql_types::Float8),
                 p2: $crate::geo_nul!($flag, ::diesel::sql_types::Float8),
