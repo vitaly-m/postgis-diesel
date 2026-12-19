@@ -6,20 +6,33 @@ use crate::{
 
 use crate::write_to_read_from_sql::{EwkbReader, ReadFromSql, WriteToSql};
 
+/// Single variant table for `GeometryContainer`: the seven geometry shapes,
+/// in declaration order. Every per-variant dispatch on the container is
+/// generated from this one table: `geometry_container_dispatch!` expands to
+/// the 7-arm match for a delegating method, handing each variant's call to
+/// the identically-named method of its inner geometry. It backs the
+/// `dimension`, `geometry_type`, `srid` and `ewkb_len` dispatches, so the
+/// variant list is spelled exactly once.
+macro_rules! geometry_container_dispatch {
+    ($self:expr, $method:ident) => {
+        match $self {
+            GeometryContainer::Point(g) => g.$method(),
+            GeometryContainer::LineString(g) => g.$method(),
+            GeometryContainer::Polygon(g) => g.$method(),
+            GeometryContainer::MultiPoint(g) => g.$method(),
+            GeometryContainer::MultiLineString(g) => g.$method(),
+            GeometryContainer::MultiPolygon(g) => g.$method(),
+            GeometryContainer::GeometryCollection(g) => g.$method(),
+        }
+    };
+}
+
 impl<P> GeometryContainer<P>
 where
     P: PointT,
 {
     pub fn dimension(&self) -> u32 {
-        match self {
-            GeometryContainer::Point(g) => g.dimension(),
-            GeometryContainer::LineString(g) => g.dimension(),
-            GeometryContainer::Polygon(g) => g.dimension(),
-            GeometryContainer::MultiPoint(g) => g.dimension(),
-            GeometryContainer::MultiLineString(g) => g.dimension(),
-            GeometryContainer::MultiPolygon(g) => g.dimension(),
-            GeometryContainer::GeometryCollection(g) => g.dimension(),
-        }
+        geometry_container_dispatch!(self, dimension)
     }
 }
 
@@ -32,27 +45,11 @@ where
     }
 
     fn geometry_type(&self) -> u32 {
-        match self {
-            GeometryContainer::Point(g) => g.geometry_type(),
-            GeometryContainer::LineString(g) => g.geometry_type(),
-            GeometryContainer::Polygon(g) => g.geometry_type(),
-            GeometryContainer::MultiPoint(g) => g.geometry_type(),
-            GeometryContainer::MultiLineString(g) => g.geometry_type(),
-            GeometryContainer::MultiPolygon(g) => g.geometry_type(),
-            GeometryContainer::GeometryCollection(g) => g.geometry_type(),
-        }
+        geometry_container_dispatch!(self, geometry_type)
     }
 
     fn srid(&self) -> Option<u32> {
-        match self {
-            GeometryContainer::Point(g) => g.srid(),
-            GeometryContainer::LineString(g) => g.srid(),
-            GeometryContainer::Polygon(g) => g.srid(),
-            GeometryContainer::MultiPoint(g) => g.srid(),
-            GeometryContainer::MultiLineString(g) => g.srid(),
-            GeometryContainer::MultiPolygon(g) => g.srid(),
-            GeometryContainer::GeometryCollection(g) => g.srid(),
-        }
+        geometry_container_dispatch!(self, srid)
     }
 }
 
@@ -85,15 +82,7 @@ where
     }
 
     fn ewkb_len(&self) -> usize {
-        match self {
-            GeometryContainer::Point(g) => g.ewkb_len(),
-            GeometryContainer::MultiPoint(g) => g.ewkb_len(),
-            GeometryContainer::LineString(g) => g.ewkb_len(),
-            GeometryContainer::MultiLineString(g) => g.ewkb_len(),
-            GeometryContainer::Polygon(g) => g.ewkb_len(),
-            GeometryContainer::MultiPolygon(g) => g.ewkb_len(),
-            GeometryContainer::GeometryCollection(g) => g.ewkb_len(),
-        }
+        geometry_container_dispatch!(self, ewkb_len)
     }
 }
 
