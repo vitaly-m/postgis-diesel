@@ -113,19 +113,12 @@ where
                 let payload = reader.take(payload_len)?;
                 let mut ls = LineString::with_capacity(header.srid, len as usize);
                 for chunk in payload.chunks_exact(stride) {
-                    let x = Endianness::read_f64(&chunk[0..8]);
-                    let y = Endianness::read_f64(&chunk[8..16]);
-                    let mut z = None;
-                    let mut m = None;
-                    let mut offset = 16;
-                    if has_z {
-                        z = Some(Endianness::read_f64(&chunk[offset..offset + 8]));
-                        offset += 8;
-                    }
-                    if has_m {
-                        m = Some(Endianness::read_f64(&chunk[offset..offset + 8]));
-                    }
-                    ls.points.push(P::from_wire(x, y, z, m, header.srid));
+                    ls.points.push(P::from_wire_chunk::<Endianness>(
+                        chunk,
+                        has_z,
+                        has_m,
+                        header.srid,
+                    ));
                 }
                 debug_assert_eq!(ls.srid, header.srid);
                 return Ok(ls);
