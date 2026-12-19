@@ -27,8 +27,7 @@ use postgis_diesel::write_to_read_from_sql::{ReadFromSql, WriteToSql};
 mod fixtures;
 
 use fixtures::{
-    ewkb_bytes, geometry_collection, line_string, multi_point, multi_polygon, point, polygon,
-    SRID,
+    ewkb_bytes, geometry_collection, line_string, multi_point, multi_polygon, point, polygon, SRID,
 };
 
 // Heap allocation calls requested from the allocator by the counting thread

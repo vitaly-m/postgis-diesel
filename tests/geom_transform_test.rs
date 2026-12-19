@@ -7,20 +7,15 @@
 #[macro_use]
 extern crate diesel;
 
-use std::env;
-use std::sync::Once;
+mod common;
 
 use diesel::pg::PgConnection;
-use diesel::Connection;
 use diesel::ExpressionMethods;
 use diesel::{QueryDsl, RunQueryDsl};
-use dotenvy::dotenv;
 
 use postgis_diesel::functions::*;
 use postgis_diesel::functions_nullable;
 use postgis_diesel::types::Point;
-
-static INIT: Once = Once::new();
 
 table! {
     use postgis_diesel::sql_types::*;
@@ -34,19 +29,9 @@ table! {
     }
 }
 
-fn establish_connection() -> PgConnection {
-    dotenv().ok();
-    let database_url = env::var("DATABASE_URL").expect("DATABASE_URL not set");
-
-    PgConnection::establish(&database_url)
-        .unwrap_or_else(|_| panic!("Error connecting to {}", database_url))
-}
-
 fn initialize() -> PgConnection {
-    let mut conn = establish_connection();
-    INIT.call_once(|| {
-        let _ = diesel::sql_query("CREATE EXTENSION IF NOT EXISTS postgis").execute(&mut conn);
-        let _ = diesel::sql_query("DROP TABLE geom_transform").execute(&mut conn);
+    common::initialize(|conn| {
+        let _ = diesel::sql_query("DROP TABLE geom_transform").execute(conn);
 
         let _ = diesel::sql_query(
             "CREATE TABLE geom_transform
@@ -58,15 +43,14 @@ fn initialize() -> PgConnection {
     geom_nullable geometry(GEOMETRY, 4326)
 )",
         )
-        .execute(&mut conn);
+        .execute(conn);
         let _ = diesel::sql_query(
             "INSERT INTO geom_transform (name, geom, geog, geom_nullable) VALUES
              ('base', ST_GeomFromText('POINT(0 0)', 4326), ST_GeogFromText('POINT(37.6173 55.7558)'), ST_GeomFromText('POINT(0 0)', 4326)),
              ('null_row', NULL, NULL, NULL)",
         )
-        .execute(&mut conn);
-    });
-    conn
+        .execute(conn);
+    })
 }
 
 /// Scenario "Translate and rotate":

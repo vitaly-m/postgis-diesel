@@ -7,20 +7,15 @@
 #[macro_use]
 extern crate diesel;
 
-use std::env;
-use std::sync::Once;
+mod common;
 
 use diesel::pg::PgConnection;
-use diesel::Connection;
 use diesel::ExpressionMethods;
 use diesel::{QueryDsl, RunQueryDsl};
-use dotenvy::dotenv;
 
 use postgis_diesel::functions::*;
 use postgis_diesel::functions_nullable;
 use postgis_diesel::types::Point;
-
-static INIT: Once = Once::new();
 
 /// WKT fixtures shared by the tests (spec scenarios and the fixture row).
 const LINE2: &str = "LINESTRING(0 0, 2 0)";
@@ -37,19 +32,9 @@ table! {
     }
 }
 
-fn establish_connection() -> PgConnection {
-    dotenv().ok();
-    let database_url = env::var("DATABASE_URL").expect("DATABASE_URL not set");
-
-    PgConnection::establish(&database_url)
-        .unwrap_or_else(|_| panic!("Error connecting to {}", database_url))
-}
-
 fn initialize() -> PgConnection {
-    let mut conn = establish_connection();
-    INIT.call_once(|| {
-        let _ = diesel::sql_query("CREATE EXTENSION IF NOT EXISTS postgis").execute(&mut conn);
-        let _ = diesel::sql_query("DROP TABLE geom_linear_ref").execute(&mut conn);
+    common::initialize(|conn| {
+        let _ = diesel::sql_query("DROP TABLE geom_linear_ref").execute(conn);
 
         let _ = diesel::sql_query(
             "CREATE TABLE geom_linear_ref
@@ -59,15 +44,14 @@ fn initialize() -> PgConnection {
     geom_nullable geometry(GEOMETRY, 4326)
 )",
         )
-        .execute(&mut conn);
+        .execute(conn);
         let _ = diesel::sql_query(
             "INSERT INTO geom_linear_ref (name, geom_nullable) VALUES
              ('base', ST_GeomFromText('LINESTRING(0 0, 10 0)', 4326)),
              ('null_row', NULL)",
         )
-        .execute(&mut conn);
-    });
-    conn
+        .execute(conn);
+    })
 }
 
 /// Scenario "Interpolated point":
