@@ -884,142 +884,11 @@ mod tests {
         pub size: i32,
     }
 
-    #[test]
-    fn test_point_serde() {
-        let point = Point::new(72.0, 64.0, WGS84_SRID);
-        let expected_json = "{\"type\":\"Point\",\"coordinates\":[72.0,64.0]}";
-        let point_from_json = serde_json::from_str(expected_json).unwrap();
-        assert_eq!(point, point_from_json);
-        let point_json = serde_json::to_string(&point).unwrap();
-        assert_eq!(expected_json, point_json);
-    }
-
-    #[test]
-    fn test_pointz_serde() {
-        let point = PointZ::new(72.0, 64.0, 52.0, WGS84_SRID);
-        let expected_json = "{\"type\":\"Point\",\"coordinates\":[72.0,64.0,52.0]}";
-        let point_from_json = serde_json::from_str(expected_json).unwrap();
-        assert_eq!(point, point_from_json);
-        let point_json = serde_json::to_string(&point).unwrap();
-        assert_eq!(expected_json, point_json);
-    }
-
-    #[test]
-    fn test_multi_point_serde() {
-        let mut multi_point = MultiPoint::<Point> {
-            points: vec![],
-            srid: WGS84_SRID,
-        };
-        multi_point.add_point(Point::new(1.0, 2.0, WGS84_SRID));
-        multi_point.add_point(Point::new(3.0, 4.0, WGS84_SRID));
-        multi_point.add_point(Point::new(5.0, 6.0, WGS84_SRID));
-
-        let expected_json =
-            "{\"type\":\"MultiPoint\",\"coordinates\":[[1.0,2.0],[3.0,4.0],[5.0,6.0]]}";
-        let multi_point_from_json = serde_json::from_str(expected_json).unwrap();
-        assert_eq!(multi_point, multi_point_from_json);
-        let multi_point_json = serde_json::to_string(&multi_point).unwrap();
-        assert_eq!(expected_json, multi_point_json);
-    }
-
-    #[test]
-    fn test_line_string_serde() {
-        let mut line_string = LineString::<Point> {
-            points: vec![],
-            srid: WGS84_SRID,
-        };
-        line_string
-            .add_point(Point::new(1.0, 2.0, WGS84_SRID))
-            .unwrap();
-        line_string
-            .add_point(Point::new(3.0, 4.0, WGS84_SRID))
-            .unwrap();
-        line_string
-            .add_point(Point::new(5.0, 6.0, WGS84_SRID))
-            .unwrap();
-
-        let expected_json =
-            "{\"type\":\"LineString\",\"coordinates\":[[1.0,2.0],[3.0,4.0],[5.0,6.0]]}";
-        let line_string_from_json = serde_json::from_str(expected_json).unwrap();
-        assert_eq!(line_string, line_string_from_json);
-        let line_string_json = serde_json::to_string(&line_string).unwrap();
-        assert_eq!(expected_json, line_string_json);
-    }
-
-    #[test]
-    fn test_multi_line_string_serde() {
-        let mut multi_line_string = MultiLineString::<Point> {
-            lines: vec![],
-            srid: WGS84_SRID,
-        };
-        multi_line_string
-            .add_point(Point::new(1.0, 2.0, WGS84_SRID))
-            .unwrap();
-        multi_line_string
-            .add_point(Point::new(3.0, 4.0, WGS84_SRID))
-            .unwrap();
-        multi_line_string
-            .add_point(Point::new(5.0, 6.0, WGS84_SRID))
-            .unwrap();
-
-        let expected_json =
-            "{\"type\":\"MultiLineString\",\"coordinates\":[[[1.0,2.0],[3.0,4.0],[5.0,6.0]]]}";
-        let multi_line_string_from_json = serde_json::from_str(expected_json).unwrap();
-        assert_eq!(multi_line_string, multi_line_string_from_json);
-        let multi_line_string_json = serde_json::to_string(&multi_line_string).unwrap();
-        assert_eq!(expected_json, multi_line_string_json);
-    }
-
-    #[test]
-    fn test_polygon_serde() {
-        let mut polygon = Polygon::<Point> {
-            rings: vec![],
-            srid: WGS84_SRID,
-        };
-        polygon.add_point(Point::new(1.0, 2.0, WGS84_SRID)).unwrap();
-        polygon.add_point(Point::new(3.0, 4.0, WGS84_SRID)).unwrap();
-        polygon.add_point(Point::new(5.0, 6.0, WGS84_SRID)).unwrap();
-        polygon.add_point(Point::new(1.0, 2.0, WGS84_SRID)).unwrap();
-
-        let expected_json =
-            "{\"type\":\"Polygon\",\"coordinates\":[[[1.0,2.0],[3.0,4.0],[5.0,6.0],[1.0,2.0]]]}";
-        let polygon_from_json = serde_json::from_str(expected_json).unwrap();
-        assert_eq!(polygon, polygon_from_json);
-        let polygon_json = serde_json::to_string(&polygon).unwrap();
-        assert_eq!(expected_json, polygon_json);
-    }
-
-    #[test]
-    fn test_multi_polygon_serde() {
-        let mut polygon = Polygon::<PointZ> {
-            rings: vec![],
-            srid: WGS84_SRID,
-        };
-        polygon
-            .add_point(PointZ::new(1.0, 2.0, 3.0, WGS84_SRID))
-            .unwrap();
-        polygon
-            .add_point(PointZ::new(4.0, 5.0, 6.0, WGS84_SRID))
-            .unwrap();
-        polygon
-            .add_point(PointZ::new(7.0, 8.0, 9.0, WGS84_SRID))
-            .unwrap();
-        polygon
-            .add_point(PointZ::new(1.0, 2.0, 3.0, WGS84_SRID))
-            .unwrap();
-
-        let multi_polygon = MultiPolygon::<PointZ> {
-            polygons: vec![polygon],
-            srid: WGS84_SRID,
-        };
-
-        let expected_json =
-            "{\"type\":\"MultiPolygon\",\"coordinates\":[[[[1.0,2.0,3.0],[4.0,5.0,6.0],[7.0,8.0,9.0],[1.0,2.0,3.0]]]]}";
-        let multi_polygon_from_json = serde_json::from_str(expected_json).unwrap();
-        assert_eq!(multi_polygon, multi_polygon_from_json);
-        let multi_polygon_json = serde_json::to_string(&multi_polygon).unwrap();
-        assert_eq!(expected_json, multi_polygon_json);
-    }
+    // Per-shape GeoJSON serde parity (Point, PointZ, MultiPoint, LineString,
+    // MultiLineString, Polygon, MultiPolygon) and the non-WGS84 serialize
+    // rejection are pinned byte-for-byte by the integration parity tests
+    // (tests/geojson_parity_test.rs) — they are the source of truth. Only the
+    // shapes not covered there stay in-crate.
 
     #[test]
     fn test_geometry_collection_serde() {
@@ -1080,13 +949,6 @@ mod tests {
         assert_eq!(feature_collection, feature_collection_from_json);
         let feature_collection_json = serde_json::to_string(&feature_collection).unwrap();
         assert_eq!(expected_json, feature_collection_json);
-    }
-
-    #[test]
-    fn test_non_wgs84_serde() {
-        let point = Point::new(72.0, 64.0, Some(4324));
-        let point_json = serde_json::to_string(&point);
-        assert!(point_json.is_err());
     }
 
     #[test]
