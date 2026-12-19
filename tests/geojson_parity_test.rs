@@ -257,7 +257,7 @@ fn deserialize_short_coordinate_message_pinned() {
 // it backs the `T: GeoJsonGeometry<f64> + PointT` deserialize bound on
 // `GeometryContainer` (`src/types.rs:364-374`), `Feature`
 // (`src/types.rs:415-423`), `FeatureCollection` (`src/types.rs:429-437`) and
-// the manual composite `Deserialize` impls. The compile-time pins below fail
+// the macro-generated composite `Deserialize` impls. The compile-time pins below fail
 // to build if any impl satisfying those bounds for the concrete point types
 // disappears; the round-trip test pins the derived `Deserialize` impls
 // behaviorally.
