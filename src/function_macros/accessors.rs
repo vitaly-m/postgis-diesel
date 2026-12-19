@@ -5,9 +5,8 @@
 /// PostGIS 3.3 returns `smallint` for them (2 bytes) and `diesel` refuses to
 /// decode them as `Integer` ("Was a SmallInt expression accidentally
 /// marked as Integer?"), so the normative spec table (Integer for
-/// CoordDim/NDims) was corrected to the actual database type. `sql_name` —
-/// real PostGIS names (`ST_*`); at step 2.1 they were `__stub_<SQL>`
-/// placeholders so the integration test failed on behavior before implementation.
+/// CoordDim/NDims) was corrected to the actual database type. `sql_name`
+/// values are the real PostGIS names.
 #[doc(hidden)]
 #[macro_export]
 macro_rules! accessors_fns {
@@ -97,7 +96,7 @@ macro_rules! accessors_fns {
             ///
             /// let _expr = st_mem_size(sql::<postgis_diesel::sql_types::Geometry>("ST_GeomFromText('POINT(1 2)')"));
             /// ```
-            #[sql_name="__stub_ST_MemSize"]
+            #[sql_name="ST_MemSize"]
             fn st_mem_size(
                 geom: $crate::geo_nul!($flag, $crate::sql_types::Geometry)
             ) -> $crate::geo_nul!($flag, ::diesel::sql_types::Integer);

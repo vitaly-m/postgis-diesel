@@ -25,7 +25,7 @@ Anchors are `path:lines` from the repository root (the change worktree), readabl
 - [x] 4.4 **Test** — extend `tests/geom_processing_test.rs`: `st_line_merge` merges a MULTILINESTRING into one LINESTRING, `st_line_merge_directed` keeps direction, `st_offset_curve` on a polygon ring grows/shrinks the ring, `st_expand` / `st_expand_dy` bounding-box dimensions widen as expected, nullable-module check. Anchor: `openspec/changes/cleanup-function-surface/specs/postgis-sql-functions/spec.md:177-260`, `openspec/changes/cleanup-function-surface/specs/postgis-sql-functions/spec.md:308-320`. Check: `docker compose up -d && cargo test --all-features --test geom_processing_test` → FAIL.
 - [x] 4.5 **Implementation** — real SQL names for the processing group (LineMerge, OffsetCurve, Expand). Check: `cargo test --all-features --test geom_processing_test` → PASS.
 - [x] 4.6 **Test** — extend `tests/geom_accessors_functions_test.rs`: `st_mem_size` > 0 and grows with geometry complexity; `st_summary` on geometry AND geography (hand-written generic — both `functions::` and `functions_nullable::`), nullable-module check. Anchor: `openspec/changes/cleanup-function-surface/specs/postgis-sql-functions/spec.md:31-69`. Check: `docker compose up -d && cargo test --all-features --test geom_accessors_functions_test` → FAIL.
-- [ ] 4.7 **Implementation** — real SQL names for the accessors group and `st_summary`. Check: `cargo test --all-features --test geom_accessors_functions_test` → PASS.
+- [x] 4.7 **Implementation** — real SQL names for the accessors group and `st_summary`. Check: `cargo test --all-features --test geom_accessors_functions_test` → PASS.
 
 ## 5. ST_Subdivide set-returning semantics (D3)
 

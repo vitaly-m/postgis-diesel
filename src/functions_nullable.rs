@@ -119,7 +119,7 @@ diesel::define_sql_function! {
     ///
     /// let _expr = st_summary(sql::<diesel::sql_types::Nullable<postgis_diesel::sql_types::Geometry>>("ST_GeomFromText('POINT(1 2)')"));
     /// ```
-    #[sql_name="__stub_ST_Summary"]
+    #[sql_name="ST_Summary"]
     fn st_summary<G: crate::sql_types::GeoType>(
         geog: ::diesel::sql_types::Nullable<G>
     ) -> ::diesel::sql_types::Nullable<::diesel::sql_types::Text>;
