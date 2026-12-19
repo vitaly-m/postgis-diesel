@@ -11,18 +11,25 @@
 //! output on the main thread) allocates outside any test body — only a
 //! per-thread counter keeps a measurement clean of that, so the default
 //! multi-threaded `cargo test` run is deterministic without
-//! `--test-threads=1`. No database engine access; inputs are built inline
-//! (tests/ never imports `benches/`).
+//! `--test-threads=1`. No database engine access; inputs come from the
+//! shared fixture module (`tests/fixtures/mod.rs`), the same physical file
+//! the benches include.
 
 use std::alloc::{GlobalAlloc, Layout, System};
 use std::cell::Cell;
 use std::hint::black_box;
 use std::sync::{Mutex, MutexGuard, PoisonError};
 
-use postgis_diesel::types::{
-    LineString, MultiPoint, MultiPolygon, Point, PointM, PointZ, PointZM, Polygon,
-};
+use postgis_diesel::types::{LineString, Point, PointM, PointZ, PointZM, Polygon};
 use postgis_diesel::write_to_read_from_sql::{ReadFromSql, WriteToSql};
+
+#[path = "fixtures/mod.rs"]
+mod fixtures;
+
+use fixtures::{
+    ewkb_bytes, geometry_collection, line_string, multi_point, multi_polygon, point, polygon,
+    SRID,
+};
 
 // Heap allocation calls requested from the allocator by the counting thread
 // since its last reset. Thread-local so that allocations of other threads
@@ -106,54 +113,6 @@ fn measured<F: FnMut()>(operation: F) -> usize {
     measured_stats(operation).allocations
 }
 
-/// SRID of every fixture (EWKB wire always carries it via `write_to_sql(true, ..)`).
-const SRID: Option<u32> = Some(4326);
-
-fn point(i: usize) -> Point {
-    Point::new(i as f64, (2 * i) as f64, SRID)
-}
-
-fn line_string(n: usize) -> LineString<Point> {
-    let mut line = LineString::with_capacity(SRID, n);
-    line.add_points((1..=n).map(point)).unwrap();
-    line
-}
-
-fn multi_point(n: usize) -> MultiPoint<Point> {
-    let mut mp = MultiPoint::with_capacity(SRID, n);
-    mp.add_points((1..=n).map(point));
-    mp
-}
-
-/// Polygon with `rings = 2` rings, `points_per_ring` points each.
-fn polygon(points_per_ring: usize) -> Polygon<Point> {
-    let mut poly = Polygon::with_capacity(SRID, 2);
-    poly.add_points((1..=points_per_ring).map(point)).unwrap();
-    poly.add_ring_with_capacity(points_per_ring);
-    poly.add_points((1..=points_per_ring).map(point)).unwrap();
-    poly
-}
-
-/// MultiPolygon with 10 single-ring polygons, `points_per_polygon` each
-/// (normative row shape: 10 polygons, `r = 10` rings total).
-fn multi_polygon(points_per_polygon: usize) -> MultiPolygon<Point> {
-    let mut mp = MultiPolygon::with_capacity(SRID, 10);
-    for _ in 0..10 {
-        mp.add_empty_polygon_with_capacity(points_per_polygon);
-        mp.add_points((1..=points_per_polygon).map(point)).unwrap();
-    }
-    mp
-}
-
-/// EWKB bytes of a fixture, produced with `write_to_sql` itself.
-fn ewkb<T: WriteToSql>(value: &T) -> Vec<u8> {
-    let mut buffer = Vec::new();
-    value
-        .write_to_sql(true, &mut buffer)
-        .expect("fixture EWKB serialization");
-    buffer
-}
-
 /// `ceil(log2 x)` for `x >= 1` (bit width of `x - 1`).
 fn ceil_log2(x: usize) -> usize {
     (usize::BITS - (x - 1).leading_zeros()) as usize
@@ -167,7 +126,7 @@ fn read_allocations<T>(value: &T) -> usize
 where
     T: WriteToSql + ReadFromSql,
 {
-    let bytes = ewkb(value);
+    let bytes = ewkb_bytes(value);
     measured(|| {
         black_box(T::read_from_sql(&bytes).unwrap());
     })
@@ -177,10 +136,10 @@ where
 fn read_point_allocations_fit_budget() {
     let _serial = lock_measurements();
     // Budget row: read Point / PointZ / PointM / PointZM = 0 allocations.
-    let point_bytes = ewkb(&Point::new(1.0, 2.0, SRID));
-    let point_z_bytes = ewkb(&PointZ::new(1.0, 2.0, 3.0, SRID));
-    let point_m_bytes = ewkb(&PointM::new(1.0, 2.0, 3.0, SRID));
-    let point_zm_bytes = ewkb(&PointZM::new(1.0, 2.0, 3.0, 4.0, SRID));
+    let point_bytes = ewkb_bytes(&Point::new(1.0, 2.0, SRID));
+    let point_z_bytes = ewkb_bytes(&PointZ::new(1.0, 2.0, 3.0, SRID));
+    let point_m_bytes = ewkb_bytes(&PointM::new(1.0, 2.0, 3.0, SRID));
+    let point_zm_bytes = ewkb_bytes(&PointZM::new(1.0, 2.0, 3.0, 4.0, SRID));
 
     let used_point = measured(|| {
         black_box(Point::read_from_sql(&point_bytes).unwrap());
@@ -239,7 +198,7 @@ fn read_polygon_allocations_fit_budget() {
     // Budget row: read Polygon<P> (n, r) = 1 + r (rings Vec + one points
     // Vec per ring, all pre-reserved from the header).
     const RINGS: usize = 2;
-    let used = read_allocations(&polygon(3));
+    let used = read_allocations(&polygon(6));
     assert!(
         used <= 1 + RINGS,
         "Polygon read allocated {}, budget {}",
@@ -254,7 +213,7 @@ fn read_multi_polygon_allocations_fit_budget() {
     // Budget row: read MultiPolygon<P> (n, 10 polygons, r rings total) = 11 + r
     // (polygons Vec + per polygon a rings Vec + one points Vec per ring).
     const RINGS_TOTAL: usize = 10;
-    let used = read_allocations(&multi_polygon(2));
+    let used = read_allocations(&multi_polygon(20));
     assert!(
         used <= 11 + RINGS_TOTAL,
         "MultiPolygon read allocated {}, budget {}",
@@ -410,7 +369,7 @@ mod sqlite_budget {
     use diesel::serialize::ToSql as DieselToSql;
     use diesel::sqlite::Sqlite;
     use postgis_diesel::sql_types::Geometry;
-    use postgis_diesel::types::{AnyPoint, GeometryCollection, GeometryContainer, MultiLineString};
+    use postgis_diesel::types::{AnyPoint, GeometryContainer, MultiLineString};
 
     /// Coordinate count of the SQLite fixtures (normative scenario size).
     const N: usize = 1_000;
@@ -479,14 +438,6 @@ mod sqlite_budget {
         }
     }
 
-    fn geometry_collection() -> GeometryCollection<Point> {
-        let mut collection = GeometryCollection::new(SRID);
-        collection.add_geometry(GeometryContainer::Point(point(1)));
-        collection.add_geometry(GeometryContainer::LineString(line_string(10)));
-        collection.add_geometry(GeometryContainer::Polygon(polygon(10)));
-        collection
-    }
-
     #[test]
     fn sqlite_to_sql_single_alloc() {
         let _serial = lock_measurements();
@@ -495,7 +446,7 @@ mod sqlite_budget {
         for _ in 0..3 {
             sqlite_to_sql_once(&value);
         }
-        let expected_len = ewkb(&value).len();
+        let expected_len = ewkb_bytes(&value).len();
         let stats = measured_stats(|| sqlite_to_sql_once(&value));
         assert_eq!(
             stats.allocations, 1,
@@ -518,7 +469,7 @@ mod sqlite_budget {
         macro_rules! one {
             ($label:expr, $value:expr) => {{
                 let value = $value;
-                let expected_len = ewkb(&value).len();
+                let expected_len = ewkb_bytes(&value).len();
                 for _ in 0..3 {
                     sqlite_to_sql_once(&value);
                 }
@@ -542,9 +493,9 @@ mod sqlite_budget {
         one!("AnyPoint", any_point(3));
         one!("LineString", line_string(N));
         one!("MultiPoint", multi_point(N));
-        one!("Polygon", polygon(100));
+        one!("Polygon", polygon(200));
         one!("MultiLineString", multi_line_string(10, 100));
-        one!("MultiPolygon", multi_polygon(100));
+        one!("MultiPolygon", multi_polygon(1000));
         one!("GeometryCollection", geometry_collection());
         one!(
             "GeometryContainer",
@@ -560,7 +511,7 @@ mod sqlite_budget {
         macro_rules! case {
             ($label:expr, $value:expr) => {{
                 let value = $value;
-                let expected = ewkb(&value);
+                let expected = ewkb_bytes(&value);
                 // Per-type pin: the advertised exact length equals the
                 // written EWKB length (pre-sized buffer must be exact).
                 assert_eq!(
@@ -584,9 +535,9 @@ mod sqlite_budget {
         case!("AnyPoint", any_point(3));
         case!("LineString", line_string(N));
         case!("MultiPoint", multi_point(N));
-        case!("Polygon", polygon(100));
+        case!("Polygon", polygon(200));
         case!("MultiLineString", multi_line_string(10, 100));
-        case!("MultiPolygon", multi_polygon(100));
+        case!("MultiPolygon", multi_polygon(1000));
         case!("GeometryCollection", geometry_collection());
         case!(
             "GeometryContainer",
