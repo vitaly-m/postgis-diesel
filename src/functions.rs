@@ -14,7 +14,7 @@ pub use crate::function_macros::legacy_generated_strict::{
 
 pub use crate::function_macros::accessors_generated_strict::{
     st_coord_dim, st_dimension, st_geometry_type, st_is_closed, st_is_collection, st_is_empty,
-    st_is_ring, st_is_simple, st_m, st_ndims, st_npoints, st_nrings, st_num_geometries,
+    st_is_ring, st_is_simple, st_m, st_mem_size, st_ndims, st_npoints, st_nrings, st_num_geometries,
     st_num_interior_ring, st_num_interior_rings, st_num_points, st_srid, st_z, st_zmflag,
 };
 
@@ -98,4 +98,25 @@ diesel::define_sql_function! {
         p1: G,
         p2: G
     ) -> G;
+}
+
+diesel::define_sql_function! {
+    /// Returns the ASCII summary of a geometry/geography: its type,
+    /// dimensions, SRID and vertex count.
+    ///
+    /// One generic declaration covers both the `geometry` and `geography`
+    /// overloads of `ST_Summary`; the result is `Text`.
+    ///
+    /// SQL: `ST_Summary`.
+    ///
+    /// ```
+    /// use postgis_diesel::functions::st_summary;
+    /// use diesel::dsl::sql;
+    ///
+    /// let _expr = st_summary(sql::<postgis_diesel::sql_types::Geometry>("ST_GeomFromText('POINT(1 2)')"));
+    /// ```
+    #[sql_name="__stub_ST_Summary"]
+    fn st_summary<G: crate::sql_types::GeoType>(
+        geog: G
+    ) -> ::diesel::sql_types::Text;
 }

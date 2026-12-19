@@ -1,11 +1,13 @@
 /// Geometry constructors (direct and grid) — points, envelopes, grids and
-/// other direct constructors (23 declarations / 21 SQL names).
+/// other direct constructors (28 declarations / 24 SQL names).
 /// `sql_name` values are the
 /// real PostGIS names. Multi-arity names follow the naming table:
 /// `ST_AddPoint` (g,g) → `st_add_point`, (g,g,idx) → `st_add_point_index`;
-/// `ST_Point` (x,y) → `st_point`, (x,y,srid) → `st_point_srid`.
-/// `ST_PointInsideCircle` returns `Bool`; every other declaration returns
-/// `Geometry`.
+/// `ST_MakePoint` (x,y) → `st_make_point`, (x,y,z) → `st_make_point_z`,
+/// (x,y,z,m) → `st_make_point_zm`; `ST_MakePointM` (x,y,m) →
+/// `st_make_point_m`; `ST_Point` (x,y) → `st_point`, (x,y,srid) →
+/// `st_point_srid`. `ST_PointInsideCircle` returns `Bool`; every other
+/// declaration returns `Geometry`.
 #[doc(hidden)]
 #[macro_export]
 macro_rules! constructors_direct_fns {
@@ -123,6 +125,22 @@ macro_rules! constructors_direct_fns {
         }
 
         diesel::define_sql_function! {
+            /// Returns the input text rendered as a collection of letter geometries.
+            ///
+            /// SQL: `ST_Letters`.
+            ///
+            /// ```
+            /// use postgis_diesel::functions::st_letters;
+            ///
+            /// let _expr = st_letters("PostGIS");
+            /// ```
+            #[sql_name="__stub_ST_Letters"]
+            fn st_letters(
+                p1: $crate::geo_nul!($flag, ::diesel::sql_types::Text)
+            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
+        }
+
+        diesel::define_sql_function! {
             /// Returns a rectangular POLYGON envelope defined by its corner coordinates and SRID.
             ///
             /// SQL: `ST_MakeEnvelope`.
@@ -139,6 +157,78 @@ macro_rules! constructors_direct_fns {
                 p3: $crate::geo_nul!($flag, ::diesel::sql_types::Float8),
                 p4: $crate::geo_nul!($flag, ::diesel::sql_types::Float8),
                 p5: $crate::geo_nul!($flag, ::diesel::sql_types::Integer)
+            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
+        }
+
+        diesel::define_sql_function! {
+            /// Returns a POINT geometry from X and Y coordinates.
+            ///
+            /// SQL: `ST_MakePoint`.
+            ///
+            /// ```
+            /// use postgis_diesel::functions::st_make_point;
+            ///
+            /// let _expr = st_make_point(1.0, 2.0);
+            /// ```
+            #[sql_name="__stub_ST_MakePoint"]
+            fn st_make_point(
+                p1: $crate::geo_nul!($flag, ::diesel::sql_types::Float8),
+                p2: $crate::geo_nul!($flag, ::diesel::sql_types::Float8)
+            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
+        }
+
+        diesel::define_sql_function! {
+            /// Returns a POINTZ geometry from X, Y and Z coordinates.
+            ///
+            /// SQL: `ST_MakePoint`.
+            ///
+            /// ```
+            /// use postgis_diesel::functions::st_make_point_z;
+            ///
+            /// let _expr = st_make_point_z(1.0, 2.0, 3.0);
+            /// ```
+            #[sql_name="__stub_ST_MakePoint"]
+            fn st_make_point_z(
+                p1: $crate::geo_nul!($flag, ::diesel::sql_types::Float8),
+                p2: $crate::geo_nul!($flag, ::diesel::sql_types::Float8),
+                p3: $crate::geo_nul!($flag, ::diesel::sql_types::Float8)
+            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
+        }
+
+        diesel::define_sql_function! {
+            /// Returns a POINTZM geometry from X, Y, Z and M coordinates.
+            ///
+            /// SQL: `ST_MakePoint`.
+            ///
+            /// ```
+            /// use postgis_diesel::functions::st_make_point_zm;
+            ///
+            /// let _expr = st_make_point_zm(1.0, 2.0, 3.0, 4.0);
+            /// ```
+            #[sql_name="__stub_ST_MakePoint"]
+            fn st_make_point_zm(
+                p1: $crate::geo_nul!($flag, ::diesel::sql_types::Float8),
+                p2: $crate::geo_nul!($flag, ::diesel::sql_types::Float8),
+                p3: $crate::geo_nul!($flag, ::diesel::sql_types::Float8),
+                p4: $crate::geo_nul!($flag, ::diesel::sql_types::Float8)
+            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
+        }
+
+        diesel::define_sql_function! {
+            /// Returns a POINTM geometry from X, Y and M coordinates.
+            ///
+            /// SQL: `ST_MakePointM`.
+            ///
+            /// ```
+            /// use postgis_diesel::functions::st_make_point_m;
+            ///
+            /// let _expr = st_make_point_m(1.0, 2.0, 3.0);
+            /// ```
+            #[sql_name="__stub_ST_MakePointM"]
+            fn st_make_point_m(
+                p1: $crate::geo_nul!($flag, ::diesel::sql_types::Float8),
+                p2: $crate::geo_nul!($flag, ::diesel::sql_types::Float8),
+                p3: $crate::geo_nul!($flag, ::diesel::sql_types::Float8)
             ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
         }
 

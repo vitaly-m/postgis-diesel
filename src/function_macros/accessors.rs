@@ -1,4 +1,4 @@
-/// Scalar accessor functions ("Accessors + SRID" section, 19 declarations).
+/// Scalar accessor functions ("Accessors + SRID" section, 20 declarations).
 ///
 /// All geometry arguments are `Geometry`; coordinate `ST_M`/`ST_Z`
 /// are `Float8`. `ST_CoordDim`, `ST_NDims`, `ST_Zmflag` return `SmallInt`:
@@ -84,6 +84,23 @@ macro_rules! accessors_fns {
             fn st_m(
                 geom: $crate::geo_nul!($flag, $crate::sql_types::Geometry)
             ) -> $crate::geo_nul!($flag, ::diesel::sql_types::Float8);
+        }
+
+        diesel::define_sql_function! {
+            /// Return the number of bytes used by a geometry (its memory footprint).
+            ///
+            /// SQL: `ST_MemSize`.
+            ///
+            /// ```
+            /// use postgis_diesel::functions::st_mem_size;
+            /// use diesel::dsl::sql;
+            ///
+            /// let _expr = st_mem_size(sql::<postgis_diesel::sql_types::Geometry>("ST_GeomFromText('POINT(1 2)')"));
+            /// ```
+            #[sql_name="__stub_ST_MemSize"]
+            fn st_mem_size(
+                geom: $crate::geo_nul!($flag, $crate::sql_types::Geometry)
+            ) -> $crate::geo_nul!($flag, ::diesel::sql_types::Integer);
         }
 
         diesel::define_sql_function! {

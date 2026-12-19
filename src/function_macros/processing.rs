@@ -1,11 +1,12 @@
 /// Geometry processing — overlay, simplify, valid, hull, union/collect/
-/// make-line f-overloads (61 declarations / 52 SQL names;
+/// make-line f-overloads (65 declarations / 55 SQL names;
 /// `st_intersection` is the
 /// hand-written generic, not a table row). `sql_name` values are the real
-/// PostGIS names. `ST_Centroid`, `ST_CollectionExtract`, `ST_Intersection`,
-/// `ST_MakeValid`, `ST_Simplify`, `ST_SnapToGrid` and `ST_Union` carry
-/// several Rust names for their arities — suffix naming; every
-/// declaration returns `Geometry` except `st_centroid_spheroid` (`Geography`).
+/// PostGIS names. `ST_Centroid`, `ST_CollectionExtract`, `ST_Expand`,
+/// `ST_Intersection`, `ST_LineMerge`, `ST_MakeValid`, `ST_Simplify`,
+/// `ST_SnapToGrid` and `ST_Union` carry several Rust names for their
+/// arities — suffix naming; every declaration returns `Geometry` except
+/// `st_centroid_spheroid` (`Geography`).
 #[doc(hidden)]
 #[macro_export]
 macro_rules! processing_fns {
@@ -13,6 +14,7 @@ macro_rules! processing_fns {
         processing_fns_3d_bounds_centroids!($flag);
         processing_fns_collections_hulls_force!($flag);
         processing_fns_make_valid_minimum!($flag);
+        processing_fns_merge_offset_expand!($flag);
         processing_fns_simplify_union!($flag);
     };
 }
@@ -1119,6 +1121,111 @@ macro_rules! processing_fns_simplify_union {
                 g1: $crate::geo_nul!($flag, $crate::sql_types::Geometry),
                 tolerance: $crate::geo_nul!($flag, ::diesel::sql_types::Float8),
                 extend_to: $crate::geo_nul!($flag, $crate::sql_types::Geometry)
+            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
+        }
+    };
+}
+
+macro_rules! processing_fns_merge_offset_expand {
+    ($flag:tt) => {
+        //Bounding-box expansion, line-merge and offset-curve operations
+
+        diesel::define_sql_function! {
+            /// Returns the bounding box of a geometry expanded by `dx` in the
+            /// X and Y directions (square expansion: `dy` equals `dx`).
+            ///
+            /// SQL: `ST_Expand`.
+            ///
+            /// ```
+            /// use postgis_diesel::functions::st_expand;
+            /// use diesel::dsl::sql;
+            ///
+            /// let _expr = st_expand(sql::<postgis_diesel::sql_types::Geometry>("ST_GeomFromText('POINT(1 2)')"), 1.0);
+            /// ```
+            #[sql_name="__stub_ST_Expand"]
+            fn st_expand(
+                geom: $crate::geo_nul!($flag, $crate::sql_types::Geometry),
+                dx: $crate::geo_nul!($flag, ::diesel::sql_types::Float8)
+            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
+        }
+
+        diesel::define_sql_function! {
+            /// Returns the bounding box of a geometry expanded by `dx`, `dy`,
+            /// `dz` and `dm` in the X, Y, Z and M directions.
+            ///
+            /// SQL: `ST_Expand`.
+            ///
+            /// ```
+            /// use postgis_diesel::functions::st_expand_dy;
+            /// use diesel::dsl::sql;
+            ///
+            /// let _expr = st_expand_dy(sql::<postgis_diesel::sql_types::Geometry>("ST_GeomFromText('POINT(1 2)')"), 1.0, 2.0, 0.0, 0.0);
+            /// ```
+            #[sql_name="__stub_ST_Expand"]
+            fn st_expand_dy(
+                geom: $crate::geo_nul!($flag, $crate::sql_types::Geometry),
+                dx: $crate::geo_nul!($flag, ::diesel::sql_types::Float8),
+                dy: $crate::geo_nul!($flag, ::diesel::sql_types::Float8),
+                dz: $crate::geo_nul!($flag, ::diesel::sql_types::Float8),
+                dm: $crate::geo_nul!($flag, ::diesel::sql_types::Float8)
+            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
+        }
+
+        diesel::define_sql_function! {
+            /// Returns a LINESTRING (or MULTILINESTRING) formed by merging the
+            /// connected lines of a MULTILINESTRING or line collection.
+            ///
+            /// SQL: `ST_LineMerge`.
+            ///
+            /// ```
+            /// use postgis_diesel::functions::st_line_merge;
+            /// use diesel::dsl::sql;
+            ///
+            /// let _expr = st_line_merge(sql::<postgis_diesel::sql_types::Geometry>("ST_GeomFromText('MULTILINESTRING((0 0, 1 1),(1 1, 2 2))')"));
+            /// ```
+            #[sql_name="__stub_ST_LineMerge"]
+            fn st_line_merge(
+                p1: $crate::geo_nul!($flag, $crate::sql_types::Geometry)
+            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
+        }
+
+        diesel::define_sql_function! {
+            /// Merges the connected lines of a MULTILINESTRING or line
+            /// collection; `directed` controls whether the line direction is
+            /// preserved while merging.
+            ///
+            /// SQL: `ST_LineMerge`.
+            ///
+            /// ```
+            /// use postgis_diesel::functions::st_line_merge_directed;
+            /// use diesel::dsl::sql;
+            ///
+            /// let _expr = st_line_merge_directed(sql::<postgis_diesel::sql_types::Geometry>("ST_GeomFromText('MULTILINESTRING((0 0, 1 1),(1 1, 2 2))')"), true);
+            /// ```
+            #[sql_name="__stub_ST_LineMerge"]
+            fn st_line_merge_directed(
+                p1: $crate::geo_nul!($flag, $crate::sql_types::Geometry),
+                p2: $crate::geo_nul!($flag, ::diesel::sql_types::Bool)
+            ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
+        }
+
+        diesel::define_sql_function! {
+            /// Returns the offset line or ring of a geometry at the given
+            /// distance, computed with the given offset parameters.
+            ///
+            /// SQL: `ST_OffsetCurve`.
+            ///
+            /// ```
+            /// use postgis_diesel::functions::st_offset_curve;
+            /// use diesel::dsl::sql;
+            ///
+            /// let _expr = st_offset_curve(sql::<postgis_diesel::sql_types::Geometry>("ST_GeomFromText('LINESTRING(0 0, 1 1)')"), 1.0, "quad_segs=4");
+            /// ```
+            #[sql_name="__stub_ST_OffsetCurve"]
+            fn st_offset_curve(
+                p1: $crate::geo_nul!($flag, $crate::sql_types::Geometry),
+                p2: $crate::geo_nul!($flag, ::diesel::sql_types::Float8),
+                p3: $crate::geo_nul!($flag, ::diesel::sql_types::Text)
             ) -> $crate::geo_nul!($flag, $crate::sql_types::Geometry);
         }
     };

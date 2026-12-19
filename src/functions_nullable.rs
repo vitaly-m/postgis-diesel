@@ -14,7 +14,7 @@ pub use crate::function_macros::legacy_generated_nullable::{
 
 pub use crate::function_macros::accessors_generated_nullable::{
     st_coord_dim, st_dimension, st_geometry_type, st_is_closed, st_is_collection, st_is_empty,
-    st_is_ring, st_is_simple, st_m, st_ndims, st_npoints, st_nrings, st_num_geometries,
+    st_is_ring, st_is_simple, st_m, st_mem_size, st_ndims, st_npoints, st_nrings, st_num_geometries,
     st_num_interior_ring, st_num_interior_rings, st_num_points, st_srid, st_z, st_zmflag,
 };
 
@@ -102,4 +102,25 @@ diesel::define_sql_function! {
         p1: ::diesel::sql_types::Nullable<G>,
         p2: ::diesel::sql_types::Nullable<G>
     ) -> ::diesel::sql_types::Nullable<G>;
+}
+
+diesel::define_sql_function! {
+    /// Returns the ASCII summary of a geometry/geography: its type,
+    /// dimensions, SRID and vertex count.
+    ///
+    /// One generic declaration covers both the `geometry` and `geography`
+    /// overloads of `ST_Summary`; the result is `Nullable<Text>`.
+    ///
+    /// SQL: `ST_Summary`.
+    ///
+    /// ```
+    /// use postgis_diesel::functions_nullable::st_summary;
+    /// use diesel::dsl::sql;
+    ///
+    /// let _expr = st_summary(sql::<diesel::sql_types::Nullable<postgis_diesel::sql_types::Geometry>>("ST_GeomFromText('POINT(1 2)')"));
+    /// ```
+    #[sql_name="__stub_ST_Summary"]
+    fn st_summary<G: crate::sql_types::GeoType>(
+        geog: ::diesel::sql_types::Nullable<G>
+    ) -> ::diesel::sql_types::Nullable<::diesel::sql_types::Text>;
 }
