@@ -69,8 +69,8 @@ fn initialize() -> PgConnection {
     conn
 }
 
-/// Scenario "DWithin" (spec.md:309-312): `st_d_within` (wave-1 declaration,
-/// real SQL name since wave 1) is `true` for the pair within the distance
+/// Scenario "DWithin" (spec.md:309-312): `st_d_within` (legacy declaration,
+/// real SQL name) is `true` for the pair within the distance
 /// and `false` for the pair outside it.
 #[test]
 fn d_within_true_false_test() {
@@ -92,7 +92,7 @@ fn d_within_true_false_test() {
 /// `st_3dd_within` (new group): true for a pair within the 3D distance, and
 /// the 3D semantics guard — for the vertical pair (0 0 0)/(0 0 3) the 3D
 /// distance is 3.0 (> 2.0, so `st_3dd_within` is false) while the 2D
-/// distance is 0.0 (so wave-1 `st_d_within` is true): the predicate really
+/// distance is 0.0 (so the 2D `st_d_within` is true): the predicate really
 /// measures the 3D distance, not the 2D one.
 #[test]
 fn d_within_3dd_within_test() {

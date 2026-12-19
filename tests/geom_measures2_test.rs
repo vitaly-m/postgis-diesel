@@ -5,7 +5,7 @@
 //! `st_length_2d_spheroid` with the WGS 84 spheroid WKT and NULL input on
 //! the nullable module. Fixture table modeled on
 //! `tests/geom_processing_test.rs`; the spheroid SQL-literal helper mirrors
-//! the wave-1 precedent in `tests/scalar_measures_test.rs`.
+//! the precedent in `tests/scalar_measures_test.rs`.
 #![cfg(feature = "postgres")]
 #[macro_use]
 extern crate diesel;
@@ -73,7 +73,7 @@ fn initialize() -> PgConnection {
 // PostGIS 3.3 has no implicit `text -> spheroid` cast entry (pg_cast), so a
 // prepared statement with a bind typed `text` fails, while a literal
 // (unknown-type) argument resolves via the input function. This is the
-// documented fallback from design.md Risks (wave-1 precedent:
+// documented fallback from design.md Risks (precedent:
 // tests/scalar_measures_test.rs).
 const SPHEROID_WKT: &str = "SPHEROID[\"WGS 84\",6378137,298.257223563]";
 
@@ -163,8 +163,8 @@ fn num_patches_test() {
 /// `st_length_2d_spheroid` with the WGS 84 spheroid WKT: one degree of
 /// longitude along the equator is exactly a·Δλ = 6378137·π/180 ≈
 /// 111319.49079327358 meters; the value is pinned with a 1 mm tolerance and
-/// cross-checked against wave-1 `st_length_spheroid` (same spheroid, same
-/// line — the two declarations must agree).
+/// cross-checked against the scalar-module `st_length_spheroid` (same
+/// spheroid, same line — the two declarations must agree).
 #[test]
 fn length_2d_spheroid_test() {
     let mut conn = initialize();
@@ -191,7 +191,7 @@ fn length_2d_spheroid_test() {
         length
     );
 
-    let wave1: f64 = geom_measures2::table
+    let scalar_length: f64 = geom_measures2::table
         .select(st_length_spheroid(
             line,
             diesel::dsl::sql::<diesel::sql_types::Text>(&spheroid_sql()),
@@ -199,10 +199,10 @@ fn length_2d_spheroid_test() {
         .get_result(&mut conn)
         .unwrap();
     assert!(
-        (length - wave1).abs() < 1e-9,
-        "st_length_2d_spheroid must agree with wave-1 st_length_spheroid: {} vs {}",
+        (length - scalar_length).abs() < 1e-9,
+        "st_length_2d_spheroid must agree with the scalar st_length_spheroid: {} vs {}",
         length,
-        wave1
+        scalar_length
     );
 }
 

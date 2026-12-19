@@ -72,8 +72,8 @@ fn initialize() -> PgConnection {
 
 /// Scenario "Buffer" (spec.md:284-286): the unit buffer around the origin
 /// covers an area of π. NOTE: the declared two-argument `ST_Buffer`
-/// (wave-1 legacy, no `quad_segs` parameter — design D3 keeps SQL DEFAULT
-/// values unexposed) buffers with the GEOS default of 8 segments per
+/// (legacy declaration, no `quad_segs` parameter — design D3 keeps SQL
+/// DEFAULT values unexposed) buffers with the GEOS default of 8 segments per
 /// quarter circle, i.e. a regular 32-gon **inscribed** in the unit circle:
 /// area = (32/2)·sin(2π/32) = 16·sin(π/16) = 3.121445…, which is π −
 /// 0.0201 — outside the scenario's ±0.01 tolerance. The live value of the
