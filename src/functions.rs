@@ -38,3 +38,64 @@ pub use crate::function_macros::output_generated_strict::{
     st_as_latlon_text, st_as_latlon_text_format, st_as_svg, st_as_svg_rel, st_as_svg_rel_maxdd,
     st_as_text, st_as_text_maxdd, st_geohash, st_geohash_maxchars,
 };
+
+// The seven additional group tables are re-exported wholesale (glob), so
+// filling a group table never touches this module; the groups above keep
+// their explicit name lists.
+
+pub use crate::function_macros::constructors_direct_generated_strict::*;
+pub use crate::function_macros::constructors_parse_generated_strict::*;
+pub use crate::function_macros::linear_ref_generated_strict::*;
+pub use crate::function_macros::measures2_generated_strict::*;
+pub use crate::function_macros::predicates_generated_strict::*;
+pub use crate::function_macros::processing_generated_strict::*;
+pub use crate::function_macros::transform_generated_strict::*;
+
+// Hand-written `G: GeoType`-generic declarations (design D1 — they do not
+// fit the group-macro shape), with the real PostGIS SQL names.
+
+diesel::define_sql_function! {
+    /// Returns the input with its SRID set to `srid`.
+    ///
+    /// One generic declaration covers both the `geometry` and `geography`
+    /// overloads of `ST_SetSRID` (design D1 / normative transform table).
+    ///
+    /// SQL: `ST_SetSRID`.
+    ///
+    /// ```
+    /// use postgis_diesel::functions::st_set_srid;
+    /// use diesel::dsl::sql;
+    ///
+    /// let _expr = st_set_srid(sql::<postgis_diesel::sql_types::Geometry>("ST_GeomFromText('POINT(1 2)')"), 4326);
+    /// ```
+    #[sql_name="ST_SetSRID"]
+    fn st_set_srid<G: crate::sql_types::GeoType>(
+        geog: G,
+        srid: ::diesel::sql_types::Integer
+    ) -> G;
+}
+
+diesel::define_sql_function! {
+    /// Returns the intersection of two geometries/geographies.
+    ///
+    /// One generic declaration covers both the `geometry` and `geography`
+    /// overloads of `ST_Intersection`; the gridsize arity is a separate
+    /// table declaration (`st_intersection_gridsize`, task 6.1).
+    ///
+    /// SQL: `ST_Intersection`.
+    ///
+    /// ```
+    /// use postgis_diesel::functions::st_intersection;
+    /// use diesel::dsl::sql;
+    ///
+    /// let _expr = st_intersection(
+    ///     sql::<postgis_diesel::sql_types::Geometry>("ST_GeomFromText('POINT(1 2)')"),
+    ///     sql::<postgis_diesel::sql_types::Geometry>("ST_GeomFromText('LINESTRING(0 0, 1 1)')"),
+    /// );
+    /// ```
+    #[sql_name="ST_Intersection"]
+    fn st_intersection<G: crate::sql_types::GeoType>(
+        p1: G,
+        p2: G
+    ) -> G;
+}
