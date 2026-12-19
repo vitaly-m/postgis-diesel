@@ -4,7 +4,7 @@ Anchors are `path:lines` from the repository root (the change worktree), readabl
 
 ## 1. Contract baseline
 
-- [ ] 1.1 **Contract** — run the API manifest contract script against the untouched tree and record the RED baseline. The script already exists; nothing is edited here. Anchor: `openspec/changes/cleanup-function-surface/design.md:233-240`, `openspec/changes/cleanup-function-surface/specs/postgis-sql-functions/spec.md:299-305`. Check: `bash openspec/changes/cleanup-function-surface/scripts/check_api_manifest.sh` → exit 1, prints `legacy 24 (expected 24)` then `FAIL: group accessors has 19 declarations, expected 20`.
+- [x] 1.1 **Contract** — run the API manifest contract script against the untouched tree and record the RED baseline. The script already exists; nothing is edited here. Anchor: `openspec/changes/cleanup-function-surface/design.md:233-240`, `openspec/changes/cleanup-function-surface/specs/postgis-sql-functions/spec.md:299-305`. Check: `bash openspec/changes/cleanup-function-surface/scripts/check_api_manifest.sh` → exit 1, prints `legacy 24 (expected 24)` then `FAIL: group accessors has 19 declarations, expected 20`.
 
 ## 2. Generator module split and documentation cleanup (D4/R6/D7)
 
