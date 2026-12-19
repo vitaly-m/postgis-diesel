@@ -206,6 +206,14 @@ macro_rules! legacy_fns {
 
         diesel::define_sql_function! {
             /// Divides geometry into parts until a part can be represented using no more than max_vertices.
+            ///
+            /// `ST_Subdivide` is a set-returning function in PostgreSQL: when it
+            /// appears in a query's SELECT list, PostgreSQL expands it into one
+            /// output row per sub-geometry, and each expanded row decodes as a
+            /// `Geometry` value. The Rust declaration remains a scalar
+            /// fixed-arity function because Diesel cannot express set-returning
+            /// functions — callers rely on the SELECT-list expansion to receive
+            /// the individual pieces.
             #[sql_name="ST_Subdivide"]
             fn st_subdivide<G: $crate::sql_types::GeoType>(
                 geometry: $crate::geo_nul!($flag, G),
