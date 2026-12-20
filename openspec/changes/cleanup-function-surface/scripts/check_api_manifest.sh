@@ -80,7 +80,7 @@ REMOVED_NAMES=(
   st_poly_from_text st_poly_from_text_srid
   st_poly_from_wkb st_poly_from_wkb_srid
   st_polygon_from_wkb st_polygon_from_wkb_srid
-  st_symmetric_difference st_area2_d st_clean_geometry
+  st_symmetric_difference st_area_2d st_clean_geometry
 )
 
 # new names (design D2) — macro part; st_summary is hand-written

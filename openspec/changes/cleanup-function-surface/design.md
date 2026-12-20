@@ -75,8 +75,8 @@ Ground-truth audit for this change (PostGIS 3.3, not the latest docs):
 
 Rationale: none of the 16 names shipped in any release tag (verified against
 `v3.1.1`), so removing them breaks no released API; the owner explicitly
-decided "просто удалить, deprecated явно не помечать" — no `#[deprecated]`
-attribute, no rename shims.
+decided to remove the names outright, without adding explicit deprecation
+markers — no `#[deprecated]` attribute, no rename shims.
 
 Removal list — 16 SQL names, 27 declaration lines in `src/function_macros.rs`:
 
@@ -96,7 +96,7 @@ Removal list — 16 SQL names, 27 declaration lines in `src/function_macros.rs`:
 | ST_PolyFromWKB | st_poly_from_wkb, …_srid | 2 | constructors_parse_fns | ST_GeomFromWKB |
 | ST_PolygonFromWKB | st_polygon_from_wkb, …_srid | 2 | constructors_parse_fns | ST_GeomFromWKB |
 | ST_SymmetricDifference | st_symmetric_difference | 1 | processing_fns | ST_SymDifference |
-| ST_Area2D | st_area2_d | 1 | measures2_fns | ST_Area |
+| ST_Area2D | st_area_2d | 1 | measures2_fns | ST_Area |
 | ST_CleanGeometry | st_clean_geometry | 1 | processing_fns | (none — undocumented in PostGIS manuals) |
 
 Evidence per group: the 13 aliases have no manual-3.3 page (404) and are the

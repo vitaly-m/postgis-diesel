@@ -37,8 +37,8 @@ The library SHALL provide 21 scalar accessor/SRS functions per the normative tab
 
 | SQL | Rust | Arguments | Returns |
 |---|---|---|---|
-| | ST_MemSize | st_mem_size | geom | Integer |
-| | ST_Summary | st_summary | geog | Text |
+| ST_MemSize | st_mem_size | geom | Integer |
+| ST_Summary | st_summary | geog | Text |
 | ST_CoordDim | st_coord_dim | geom | SmallInt |
 | ST_Dimension | st_dimension | geom | Integer |
 | ST_GeometryType | st_geometry_type | geom | Text |
@@ -269,8 +269,8 @@ The library SHALL provide 2 remaining scalar measurement SQL names (2 Rust decla
 | ST_NumPatches | st_num_patches | p1: Geometry | Integer |
 
 #### Scenario: Area2D and NumPatches
-- **WHEN** `st_area_2d(st_make_envelope(0,0,2,0,0,0))` and `st_num_patches(st_geom_from_text('CURVEPOLYGON(CIRCULARSTRING(0 0, 2 1, 4 0, 2 -1, 0 0))'))` are selected
-- **THEN** the results are `4.0` and `1`
+- **WHEN** `st_num_patches(st_geom_from_text('CURVEPOLYGON(CIRCULARSTRING(0 0, 2 1, 4 0, 2 -1, 0 0))'))` is selected
+- **THEN** the result is `1`
 
 ### Requirement: Geometry return typing
 Functions whose SQL return type is `geometry` SHALL be declared with a Rust result type chosen by the mapping table in the scenario below: a concrete geometry struct where PostGIS guarantees the result class, `GeometryContainer` otherwise. Functions declared with the `G: GeoType` generic SHALL return `G`. The `functions_nullable` module wraps every result in `Nullable<T>` with the same mapping.
