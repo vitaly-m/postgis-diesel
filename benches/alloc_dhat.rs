@@ -1,4 +1,4 @@
-//! Per-site allocation attribution over a fixed EWKB workload (design D4).
+//! Per-site allocation attribution over a fixed EWKB workload.
 //!
 //! Plain main (no criterion): a profiling allocator skews timings, so
 //! attribution runs here alone under `dhat::Profiler`. Fixed workload:

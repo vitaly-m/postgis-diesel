@@ -228,7 +228,7 @@ fn parse_multi_polygon_matches_fixture() {
 
 // ------------------------------------- short-coordinate message pin
 
-// The streaming deserialize parser (task 4.3) produces an error whose text
+// The streaming deserialize parser produces an error whose text
 // differs from the pre-change serde-based parser for malformed short
 // coordinates: the pre-change parser emitted the per-type suffix via
 // `T::from_geo_coordinates` ("invalid size N for Point"), while the streaming

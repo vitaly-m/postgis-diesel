@@ -85,7 +85,7 @@ diesel::define_sql_function! {
     ///
     /// One generic declaration covers both the `geometry` and `geography`
     /// overloads of `ST_Intersection`; the gridsize arity is a separate
-    /// table declaration (`st_intersection_gridsize`, task 6.1).
+    /// table declaration (`st_intersection_gridsize`).
     ///
     /// SQL: `ST_Intersection`.
     ///

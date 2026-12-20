@@ -4,9 +4,7 @@
 /// `ST_Distance`, `ST_Azimuth`; the remaining arguments are
 /// `Geometry` (PostGIS 3.3 accepts geometry only for them), return `Float8`.
 /// Non-geometry arguments (`spheroid: Text`, `densify_frac: Float8`) keep
-/// their own nullability. `sql_name` — real PostGIS names (`ST_*`); at step
-/// 3.1 they were `__stub_<SQL>` placeholders so the integration test failed
-/// on behavior before implementation.
+/// their own nullability. `sql_name` — real PostGIS names (`ST_*`).
 #[doc(hidden)]
 #[macro_export]
 macro_rules! measures_fns {

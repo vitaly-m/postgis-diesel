@@ -198,13 +198,15 @@ Layout: `src/function_macros.rs` remains the module root (mod declarations,
 `src/function_macros/<group>.rs` (12 files: accessors, constructors_parse,
 constructors_direct, linear_ref, transform, processing, predicates, measures2,
 measures, validation, output, legacy). `#[macro_export]` macros stay
-root-anchored (macro_rules export semantics are path-independent), and the
+root-anchored (macro_rules export semantics are path-independent). The
 `pub use crate::function_macros::*::*;` re-export lines in
-`functions.rs`/`functions_nullable.rs` do not change — public API paths
-`functions::`/`functions_nullable::` stay byte-identical to the release tag
-(owner requirement: exports remain where v3.1.1 had them). Proof
-obligations: `tests/legacy_api_compat_probe.rs` green, manifest green,
-`cargo test --all-features --no-run`, clippy clean. The large tables
+`functions.rs`/`functions_nullable.rs` are the bridge to the public API:
+the public paths `functions::`/`functions_nullable::` are preserved — a
+re-export line changes only when a new name joins an existing list or a
+new hand-written generic block is appended (owner requirement: exports
+remain where v3.1.1 had them). Proof obligations:
+`tests/legacy_api_compat_probe.rs` green, manifest green, `cargo test
+--all-features --no-run`, clippy clean. The large tables
 (`transform_fns`, `processing_fns`) are split into sub-tables composed by the
 group macro (ack cluster R6) — this lands naturally with the module split.
 Base branch: `master` (contains the synced wave-2 spec).

@@ -3,9 +3,7 @@
 /// `ST_IsValid` (base arity and the `flags: Integer`
 /// arity as a separate Rust function `st_is_valid_flags` via suffix
 /// naming) and `ST_IsValidReason`. Arguments — `Geometry`,
-/// return — `Bool`/`Text`. `sql_name` — real PostGIS names (`ST_*`); at step
-/// 4.1 they were `__stub_<SQL>` placeholders so the integration test failed
-/// on behavior before implementation.
+/// return — `Bool`/`Text`. `sql_name` — real PostGIS names (`ST_*`).
 #[doc(hidden)]
 #[macro_export]
 macro_rules! validation_fns {
