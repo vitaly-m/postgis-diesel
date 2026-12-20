@@ -12,6 +12,15 @@ macro_rules! validation_fns {
 
         diesel::define_sql_function! {
             /// Whether the geometry is valid.
+            ///
+            /// SQL: `ST_IsValid`.
+            ///
+            /// ```
+            /// use postgis_diesel::functions::st_is_valid;
+            /// use diesel::dsl::sql;
+            ///
+            /// let _expr = st_is_valid(sql::<postgis_diesel::sql_types::Geometry>("ST_GeomFromText('POINT(1 2)')"));
+            /// ```
             #[sql_name="ST_IsValid"]
             fn st_is_valid(
                 geom: $crate::geo_nul!($flag, $crate::sql_types::Geometry)
@@ -23,6 +32,15 @@ macro_rules! validation_fns {
             /// PostGIS exposes the flag arity as `ST_IsValid(geom, flags)`
             /// (the standalone `ST_IsValidFlags` SQL name does not exist);
             /// the Rust suffix `_flags` follows the suffix naming convention.
+            ///
+            /// SQL: `ST_IsValid`.
+            ///
+            /// ```
+            /// use postgis_diesel::functions::st_is_valid_flags;
+            /// use diesel::dsl::sql;
+            ///
+            /// let _expr = st_is_valid_flags(sql::<postgis_diesel::sql_types::Geometry>("ST_GeomFromText('POINT(1 2)')"), 0);
+            /// ```
             #[sql_name="ST_IsValid"]
             fn st_is_valid_flags(
                 geom: $crate::geo_nul!($flag, $crate::sql_types::Geometry),
@@ -32,6 +50,15 @@ macro_rules! validation_fns {
 
         diesel::define_sql_function! {
             /// Reason string for an invalid geometry (empty/no-op message when valid).
+            ///
+            /// SQL: `ST_IsValidReason`.
+            ///
+            /// ```
+            /// use postgis_diesel::functions::st_is_valid_reason;
+            /// use diesel::dsl::sql;
+            ///
+            /// let _expr = st_is_valid_reason(sql::<postgis_diesel::sql_types::Geometry>("ST_GeomFromText('POINT(1 2)')"));
+            /// ```
             #[sql_name="ST_IsValidReason"]
             fn st_is_valid_reason(
                 geom: $crate::geo_nul!($flag, $crate::sql_types::Geometry)
