@@ -72,8 +72,9 @@ if [ "$catalog_missing" -eq 0 ]; then
   # link URLs (any markdown link whose target is an absolute URL)
   cat_links=$(grep -oE '\[[A-Za-z0-9_]+\]\(https://[^)]+\)' "$CATALOG" \
     | sed -E 's/^\[[A-Za-z0-9_]+\]\(([^)]+)\)$/\1/' || true)
-  # table data rows: lines starting with "| ST_" (header/separator excluded)
-  cat_rows=$(grep -cE '^\| ST_' "$CATALOG" || true)
+  # table data rows: "| [ST_X](…)" (linked) or "| ST_X‡" (no-link) cells;
+  # header/separator rows excluded
+  cat_rows=$(grep -cE '^\| (\[ST_[A-Za-z0-9_]+\]\(|ST_[A-Za-z0-9_]+‡ )' "$CATALOG" || true)
 fi
 
 # --- (a) every unique SQL name appears exactly once as a link target --------
