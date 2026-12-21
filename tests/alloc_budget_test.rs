@@ -1,7 +1,6 @@
 #![cfg(feature = "__bench_internals")]
-//! Allocation-budget tests pinning the normative table of
-//! `openspec/changes/add-transform-bench-harness/specs/transform-benchmarking/spec.md`
-//! (design D3): a counting `#[global_allocator]` wrapping `System` asserts
+//! Allocation-budget tests pinning the budget table: a counting
+//! `#[global_allocator]` wrapping `System` asserts
 //! heap-allocation calls per operation. Budgets are upper bounds pinned from
 //! the current implementation — the suite is green on day one; the guard
 //! value is future regressions.
@@ -12,18 +11,25 @@
 //! output on the main thread) allocates outside any test body — only a
 //! per-thread counter keeps a measurement clean of that, so the default
 //! multi-threaded `cargo test` run is deterministic without
-//! `--test-threads=1`. No database engine access; inputs are built inline
-//! (tests/ never imports `benches/`, design D5).
+//! `--test-threads=1`. No database engine access; inputs come from the
+//! shared fixture module (`tests/fixtures/mod.rs`), the same physical file
+//! the benches include.
 
 use std::alloc::{GlobalAlloc, Layout, System};
 use std::cell::Cell;
 use std::hint::black_box;
 use std::sync::{Mutex, MutexGuard, PoisonError};
 
-use postgis_diesel::types::{
-    LineString, MultiPoint, MultiPolygon, Point, PointM, PointZ, PointZM, Polygon,
-};
+use postgis_diesel::types::{LineString, Point, PointM, PointZ, PointZM, Polygon};
 use postgis_diesel::write_to_read_from_sql::{ReadFromSql, WriteToSql};
+
+#[path = "fixtures/mod.rs"]
+mod fixtures;
+
+use fixtures::{
+    ewkb_bytes, geometry_collection, line_string, multi_point, multi_polygon, point, polygon,
+    MULTI_POLYGON_COUNT, POLYGON_RINGS, SRID,
+};
 
 // Heap allocation calls requested from the allocator by the counting thread
 // since its last reset. Thread-local so that allocations of other threads
@@ -107,54 +113,6 @@ fn measured<F: FnMut()>(operation: F) -> usize {
     measured_stats(operation).allocations
 }
 
-/// SRID of every fixture (EWKB wire always carries it via `write_to_sql(true, ..)`).
-const SRID: Option<u32> = Some(4326);
-
-fn point(i: usize) -> Point {
-    Point::new(i as f64, (2 * i) as f64, SRID)
-}
-
-fn line_string(n: usize) -> LineString<Point> {
-    let mut line = LineString::with_capacity(SRID, n);
-    line.add_points((1..=n).map(point)).unwrap();
-    line
-}
-
-fn multi_point(n: usize) -> MultiPoint<Point> {
-    let mut mp = MultiPoint::with_capacity(SRID, n);
-    mp.add_points((1..=n).map(point));
-    mp
-}
-
-/// Polygon with `rings = 2` rings, `points_per_ring` points each.
-fn polygon(points_per_ring: usize) -> Polygon<Point> {
-    let mut poly = Polygon::with_capacity(SRID, 2);
-    poly.add_points((1..=points_per_ring).map(point)).unwrap();
-    poly.add_ring_with_capacity(points_per_ring);
-    poly.add_points((1..=points_per_ring).map(point)).unwrap();
-    poly
-}
-
-/// MultiPolygon with 10 single-ring polygons, `points_per_polygon` each
-/// (normative row shape: 10 polygons, `r = 10` rings total).
-fn multi_polygon(points_per_polygon: usize) -> MultiPolygon<Point> {
-    let mut mp = MultiPolygon::with_capacity(SRID, 10);
-    for _ in 0..10 {
-        mp.add_empty_polygon_with_capacity(points_per_polygon);
-        mp.add_points((1..=points_per_polygon).map(point)).unwrap();
-    }
-    mp
-}
-
-/// EWKB bytes of a fixture, produced with `write_to_sql` itself (design D5).
-fn ewkb<T: WriteToSql>(value: &T) -> Vec<u8> {
-    let mut buffer = Vec::new();
-    value
-        .write_to_sql(true, &mut buffer)
-        .expect("fixture EWKB serialization");
-    buffer
-}
-
 /// `ceil(log2 x)` for `x >= 1` (bit width of `x - 1`).
 fn ceil_log2(x: usize) -> usize {
     (usize::BITS - (x - 1).leading_zeros()) as usize
@@ -168,135 +126,108 @@ fn read_allocations<T>(value: &T) -> usize
 where
     T: WriteToSql + ReadFromSql,
 {
-    let bytes = ewkb(value);
+    let bytes = ewkb_bytes(value);
     measured(|| {
         black_box(T::read_from_sql(&bytes).unwrap());
     })
 }
 
-#[test]
-fn read_point_allocations_fit_budget() {
-    let _serial = lock_measurements();
-    // Budget row: read Point / PointZ / PointM / PointZM = 0 allocations.
-    let point_bytes = ewkb(&Point::new(1.0, 2.0, SRID));
-    let point_z_bytes = ewkb(&PointZ::new(1.0, 2.0, 3.0, SRID));
-    let point_m_bytes = ewkb(&PointM::new(1.0, 2.0, 3.0, SRID));
-    let point_zm_bytes = ewkb(&PointZM::new(1.0, 2.0, 3.0, 4.0, SRID));
-
-    let used_point = measured(|| {
-        black_box(Point::read_from_sql(&point_bytes).unwrap());
-    });
-    let used_point_z = measured(|| {
-        black_box(PointZ::read_from_sql(&point_z_bytes).unwrap());
-    });
-    let used_point_m = measured(|| {
-        black_box(PointM::read_from_sql(&point_m_bytes).unwrap());
-    });
-    let used_point_zm = measured(|| {
-        black_box(PointZM::read_from_sql(&point_zm_bytes).unwrap());
-    });
-
-    assert_eq!(
-        used_point, 0,
-        "Point read allocated {}, budget 0",
-        used_point
-    );
-    assert_eq!(
-        used_point_z, 0,
-        "PointZ read allocated {}, budget 0",
-        used_point_z
-    );
-    assert_eq!(
-        used_point_m, 0,
-        "PointM read allocated {}, budget 0",
-        used_point_m
-    );
-    assert_eq!(
-        used_point_zm, 0,
-        "PointZM read allocated {}, budget 0",
-        used_point_zm
-    );
+/// One data-driven row of the EWKB read budget table: a label, the
+/// allocation budget and the measured decode. The rows mirror the
+/// normative scenarios of the transform-performance contract ("EWKB
+/// read performs no per-coordinate allocation"): decoding a composite
+/// geometry allocates only the pre-reserved rings/points containers,
+/// never one allocation per coordinate — the point count from the wire
+/// header reserves each vector once.
+struct ReadBudgetRow {
+    /// Label used in the assertion message.
+    label: &'static str,
+    /// Upper bound on the allocations of the scenario.
+    budget: usize,
+    /// Builds the scenario fixture, decodes it once under the counting
+    /// allocator and returns the allocation count.
+    measure: fn() -> usize,
 }
 
-#[test]
-fn read_line_string_allocations_fit_budget() {
-    let _serial = lock_measurements();
-    // Budget row: read LineString<P> (n) = 1 (one pre-reserved points Vec).
-    let used = read_allocations(&line_string(5));
-    assert!(used <= 1, "LineString read allocated {}, budget 1", used);
-}
+/// The budget table: one row per geometry type plus the scenario-sized
+/// rows (LineString n = 1 000, Polygon with 4 rings) that pin the
+/// no-per-coordinate-allocation budget at the normative scenario sizes,
+/// not just at fixture sizes.
+const READ_BUDGET_ROWS: &[ReadBudgetRow] = &[
+    ReadBudgetRow {
+        label: "Point",
+        budget: 0,
+        measure: || read_allocations(&Point::new(1.0, 2.0, SRID)),
+    },
+    ReadBudgetRow {
+        label: "PointZ",
+        budget: 0,
+        measure: || read_allocations(&PointZ::new(1.0, 2.0, 3.0, SRID)),
+    },
+    ReadBudgetRow {
+        label: "PointM",
+        budget: 0,
+        measure: || read_allocations(&PointM::new(1.0, 2.0, 3.0, SRID)),
+    },
+    ReadBudgetRow {
+        label: "PointZM",
+        budget: 0,
+        measure: || read_allocations(&PointZM::new(1.0, 2.0, 3.0, 4.0, SRID)),
+    },
+    ReadBudgetRow {
+        label: "LineString(5)",
+        budget: 1,
+        measure: || read_allocations(&line_string(5)),
+    },
+    ReadBudgetRow {
+        label: "MultiPoint(5)",
+        budget: 1,
+        measure: || read_allocations(&multi_point(5)),
+    },
+    ReadBudgetRow {
+        label: "Polygon(6 points, 2 rings)",
+        budget: 1 + POLYGON_RINGS,
+        measure: || read_allocations(&polygon(6)),
+    },
+    ReadBudgetRow {
+        label: "MultiPolygon(20 points, 10 single-ring polygons)",
+        budget: 11 + MULTI_POLYGON_COUNT,
+        measure: || read_allocations(&multi_polygon(20)),
+    },
+    ReadBudgetRow {
+        label: "LineString(1000)",
+        budget: 1,
+        measure: || read_allocations(&line_string(1_000)),
+    },
+    ReadBudgetRow {
+        label: "Polygon(4 rings)",
+        budget: 5,
+        // 4 rings of 3 points each — beyond the 2-ring fixture above;
+        // rings container + one points vector per ring, pre-reserved.
+        measure: || {
+            let mut poly = Polygon::with_capacity(SRID, 4);
+            for _ in 0..4 {
+                poly.add_ring_with_capacity(3);
+                poly.add_points((1..=3).map(point)).unwrap();
+            }
+            read_allocations(&poly)
+        },
+    },
+];
 
 #[test]
-fn read_multi_point_allocations_fit_budget() {
+fn read_allocations_fit_budget_table() {
     let _serial = lock_measurements();
-    // Budget row: read MultiPoint<P> (n) = 1 (one pre-reserved points Vec).
-    let used = read_allocations(&multi_point(5));
-    assert!(used <= 1, "MultiPoint read allocated {}, budget 1", used);
-}
-
-#[test]
-fn read_polygon_allocations_fit_budget() {
-    let _serial = lock_measurements();
-    // Budget row: read Polygon<P> (n, r) = 1 + r (rings Vec + one points
-    // Vec per ring, all pre-reserved from the header).
-    const RINGS: usize = 2;
-    let used = read_allocations(&polygon(3));
-    assert!(
-        used <= 1 + RINGS,
-        "Polygon read allocated {}, budget {}",
-        used,
-        1 + RINGS
-    );
-}
-
-#[test]
-fn read_multi_polygon_allocations_fit_budget() {
-    let _serial = lock_measurements();
-    // Budget row: read MultiPolygon<P> (n, 10 polygons, r rings total) = 11 + r
-    // (polygons Vec + per polygon a rings Vec + one points Vec per ring).
-    const RINGS_TOTAL: usize = 10;
-    let used = read_allocations(&multi_polygon(2));
-    assert!(
-        used <= 11 + RINGS_TOTAL,
-        "MultiPolygon read allocated {}, budget {}",
-        used,
-        11 + RINGS_TOTAL
-    );
-}
-
-#[test]
-fn read_line_string_1000_allocations_fit_budget() {
-    let _serial = lock_measurements();
-    // Spec scenario `transform-performance/spec.md:41-44`: a LineString with
-    // n = 1 000 decodes in <= 1 allocation (the points vector) — no
-    // per-coordinate allocation even at the scenario size.
-    let used = read_allocations(&line_string(1_000));
-    assert!(
-        used <= 1,
-        "LineString(1000) read allocated {}, budget 1",
-        used
-    );
-}
-
-#[test]
-fn read_polygon_k_rings_allocations_fit_budget() {
-    let _serial = lock_measurements();
-    // Spec scenario `transform-performance/spec.md:46-49`: a Polygon with k
-    // rings decodes in <= k + 1 allocations (rings container + one points
-    // vector per ring). k = 4 is beyond the 2-ring fixture above.
-    const RINGS: usize = 4;
-    let mut poly = Polygon::with_capacity(SRID, RINGS);
-    for _ in 0..RINGS {
-        poly.add_ring_with_capacity(3);
-        poly.add_points((1..=3).map(point)).unwrap();
+    for row in READ_BUDGET_ROWS {
+        let used = (row.measure)();
+        assert!(
+            used <= row.budget,
+            "{} read allocated {}, budget {}",
+            row.label,
+            used,
+            row.budget
+        );
     }
-    let used = read_allocations(&poly);
-    assert!(
-        used <= RINGS + 1,
-        "Polygon(4 rings) read allocated {}, budget {}",
-        used,
-        RINGS + 1
-    );
 }
 
 // ---------------------------------------------------------------- EWKB writes
@@ -401,10 +332,9 @@ mod geojson_budget {
 }
 
 // ------------------------------------------------------------- SQLite writes
-/// Budgets for the SQLite bind path (`ToSql<Geometry, Sqlite>`), improvement
-/// B of `openspec/changes/optimize-transform-hot-paths`: the emitted EWKB
-/// blob must be produced with exactly one allocation whose capacity equals
-/// the exact blob length, byte-identical to `write_to_sql(true, ..)`.
+/// Budgets for the SQLite bind path (`ToSql<Geometry, Sqlite>`): the emitted
+/// EWKB blob must be produced with exactly one allocation whose capacity
+/// equals the exact blob length, byte-identical to `write_to_sql(true, ..)`.
 #[cfg(feature = "sqlite")]
 mod sqlite_budget {
     use super::*;
@@ -413,7 +343,7 @@ mod sqlite_budget {
     use diesel::serialize::ToSql as DieselToSql;
     use diesel::sqlite::Sqlite;
     use postgis_diesel::sql_types::Geometry;
-    use postgis_diesel::types::{AnyPoint, GeometryCollection, GeometryContainer, MultiLineString};
+    use postgis_diesel::types::{AnyPoint, GeometryContainer, MultiLineString};
 
     /// Coordinate count of the SQLite fixtures (normative scenario size).
     const N: usize = 1_000;
@@ -482,14 +412,6 @@ mod sqlite_budget {
         }
     }
 
-    fn geometry_collection() -> GeometryCollection<Point> {
-        let mut collection = GeometryCollection::new(SRID);
-        collection.add_geometry(GeometryContainer::Point(point(1)));
-        collection.add_geometry(GeometryContainer::LineString(line_string(10)));
-        collection.add_geometry(GeometryContainer::Polygon(polygon(10)));
-        collection
-    }
-
     #[test]
     fn sqlite_to_sql_single_alloc() {
         let _serial = lock_measurements();
@@ -498,7 +420,7 @@ mod sqlite_budget {
         for _ in 0..3 {
             sqlite_to_sql_once(&value);
         }
-        let expected_len = ewkb(&value).len();
+        let expected_len = ewkb_bytes(&value).len();
         let stats = measured_stats(|| sqlite_to_sql_once(&value));
         assert_eq!(
             stats.allocations, 1,
@@ -521,7 +443,7 @@ mod sqlite_budget {
         macro_rules! one {
             ($label:expr, $value:expr) => {{
                 let value = $value;
-                let expected_len = ewkb(&value).len();
+                let expected_len = ewkb_bytes(&value).len();
                 for _ in 0..3 {
                     sqlite_to_sql_once(&value);
                 }
@@ -545,9 +467,9 @@ mod sqlite_budget {
         one!("AnyPoint", any_point(3));
         one!("LineString", line_string(N));
         one!("MultiPoint", multi_point(N));
-        one!("Polygon", polygon(100));
+        one!("Polygon", polygon(200));
         one!("MultiLineString", multi_line_string(10, 100));
-        one!("MultiPolygon", multi_polygon(100));
+        one!("MultiPolygon", multi_polygon(1000));
         one!("GeometryCollection", geometry_collection());
         one!(
             "GeometryContainer",
@@ -563,7 +485,7 @@ mod sqlite_budget {
         macro_rules! case {
             ($label:expr, $value:expr) => {{
                 let value = $value;
-                let expected = ewkb(&value);
+                let expected = ewkb_bytes(&value);
                 // Per-type pin: the advertised exact length equals the
                 // written EWKB length (pre-sized buffer must be exact).
                 assert_eq!(
@@ -587,9 +509,9 @@ mod sqlite_budget {
         case!("AnyPoint", any_point(3));
         case!("LineString", line_string(N));
         case!("MultiPoint", multi_point(N));
-        case!("Polygon", polygon(100));
+        case!("Polygon", polygon(200));
         case!("MultiLineString", multi_line_string(10, 100));
-        case!("MultiPolygon", multi_polygon(100));
+        case!("MultiPolygon", multi_polygon(1000));
         case!("GeometryCollection", geometry_collection());
         case!(
             "GeometryContainer",

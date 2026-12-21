@@ -1,6 +1,5 @@
-//! Integration tests for the linear referencing group — task 4.2 of
-//! add-postgis-geometry-functions, scenarios
-//! specs/postgis-sql-functions/spec.md:151-158: interpolated point on a
+//! Integration tests for the linear referencing group:
+//! scenarios — interpolated point on a
 //! known line, `st_line_locate_point` measure, `st_add_measure` round trip,
 //! `st_project` distance/azimuth sanity, and NULL input on the nullable
 //! module. Fixture table modeled on `tests/geom_constructors_direct_test.rs`.
@@ -8,20 +7,15 @@
 #[macro_use]
 extern crate diesel;
 
-use std::env;
-use std::sync::Once;
+mod common;
 
 use diesel::pg::PgConnection;
-use diesel::Connection;
 use diesel::ExpressionMethods;
 use diesel::{QueryDsl, RunQueryDsl};
-use dotenvy::dotenv;
 
 use postgis_diesel::functions::*;
 use postgis_diesel::functions_nullable;
 use postgis_diesel::types::Point;
-
-static INIT: Once = Once::new();
 
 /// WKT fixtures shared by the tests (spec scenarios and the fixture row).
 const LINE2: &str = "LINESTRING(0 0, 2 0)";
@@ -38,19 +32,9 @@ table! {
     }
 }
 
-fn establish_connection() -> PgConnection {
-    dotenv().ok();
-    let database_url = env::var("DATABASE_URL").expect("DATABASE_URL not set");
-
-    PgConnection::establish(&database_url)
-        .unwrap_or_else(|_| panic!("Error connecting to {}", database_url))
-}
-
 fn initialize() -> PgConnection {
-    let mut conn = establish_connection();
-    INIT.call_once(|| {
-        let _ = diesel::sql_query("CREATE EXTENSION IF NOT EXISTS postgis").execute(&mut conn);
-        let _ = diesel::sql_query("DROP TABLE geom_linear_ref").execute(&mut conn);
+    common::initialize(|conn| {
+        let _ = diesel::sql_query("DROP TABLE geom_linear_ref").execute(conn);
 
         let _ = diesel::sql_query(
             "CREATE TABLE geom_linear_ref
@@ -60,18 +44,17 @@ fn initialize() -> PgConnection {
     geom_nullable geometry(GEOMETRY, 4326)
 )",
         )
-        .execute(&mut conn);
+        .execute(conn);
         let _ = diesel::sql_query(
             "INSERT INTO geom_linear_ref (name, geom_nullable) VALUES
              ('base', ST_GeomFromText('LINESTRING(0 0, 10 0)', 4326)),
              ('null_row', NULL)",
         )
-        .execute(&mut conn);
-    });
-    conn
+        .execute(conn);
+    })
 }
 
-/// Scenario "Interpolated point" (spec.md:151-154):
+/// Scenario "Interpolated point":
 /// `st_line_interpolate_point(LINESTRING(0 0, 2 0), 0.5)` decodes as the
 /// `Point` `(1, 0)`.
 #[test]
@@ -95,11 +78,11 @@ fn interpolated_point_on_known_line_test() {
     assert_eq!("POINT(1 0)", wkt);
 }
 
-/// Scenario "Locate along" (spec.md:156-158): the point `POINT(4 0)` sits at
+/// Scenario "Locate along": the point `POINT(4 0)` sits at
 /// position 4 along `LINESTRING(0 0, 10 0)`. NOTE: on the pinned test
-/// environment (postgis/postgis:15-3.3, per design.md inventory basis)
+/// environment (postgis/postgis:15-3.3)
 /// `ST_LineLocatePoint` returns the *fraction* of the line length, so the
-/// measure is `0.4`; the spec scenario's `4.0` reflects the PostGIS 3.5+
+/// measure is `0.4`; the scenario's `4.0` reflects the PostGIS 3.5+
 /// distance semantics. The test asserts the live behavior and pins the
 /// scenario's intent through the round trip: interpolating the line back at
 /// the returned fraction lands on `POINT(4 0)`.

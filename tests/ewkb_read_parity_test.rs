@@ -1,7 +1,6 @@
 #![cfg(feature = "__bench_internals")]
-//! Characterization tests pinning
-//! `openspec/changes/optimize-transform-hot-paths/specs/transform-performance/spec.md:23-35`
-//! ("EWKB read preserves values and error kinds after acceleration").
+//! Characterization tests pinning "EWKB read preserves values and error
+//! kinds after acceleration".
 //!
 //! Decode matrix: 2D/Z/M/ZM points inside `LineString`, `MultiPoint`,
 //! `Polygon`, `MultiLineString`, `MultiPolygon` and `GeometryCollection`,

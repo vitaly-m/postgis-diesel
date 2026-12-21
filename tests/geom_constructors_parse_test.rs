@@ -1,6 +1,5 @@
-//! Integration tests for the geometry constructor (parsing) group —
-//! tasks 2.2 of add-postgis-geometry-functions, scenarios
-//! specs/postgis-sql-functions/spec.md:74-85: text round trip,
+//! Integration tests for the geometry constructor (parsing) group:
+//! scenarios — text round trip,
 //! WKB+SRID, `st_geog_from_text` -> `Geography`, and NULL input on the
 //! nullable module. Fixture table modeled on
 //! `tests/geom_accessors_functions_test.rs`.
@@ -88,7 +87,7 @@ fn initialize() -> PgConnection {
     conn
 }
 
-/// Scenario "Text round trip" (spec.md:74-76):
+/// Scenario "Text round trip":
 /// `st_as_text(st_geom_from_text("POINT(1 2)"))` is `POINT(1 2)`.
 #[test]
 fn text_round_trip_test() {
@@ -108,7 +107,7 @@ fn text_round_trip_test() {
     assert_eq!(2.0, point.y);
 }
 
-/// Scenario "WKB with SRID" (spec.md:78-80):
+/// Scenario "WKB with SRID":
 /// `st_point_from_wkb_srid(decode('0101...40', 'hex'), 4326)` is a point
 /// with SRID 4326. (The scenario's `decode(..., 'base64')` label is a
 /// catalog typo: the literal is the 42-digit hex of the 21-byte WKB of
@@ -151,7 +150,7 @@ fn geog_from_text_test() {
     assert_eq!("POINT(1 2)", wkt);
 }
 
-/// Scenario "NULL input on the nullable module" (spec.md:82-84):
+/// Scenario "NULL input on the nullable module":
 /// `functions_nullable::st_geom_from_text` on a NULL text column is `None`
 /// without an error.
 #[test]

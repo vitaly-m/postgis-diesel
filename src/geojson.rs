@@ -19,14 +19,14 @@ macro_rules! check_srid_wgs84 {
 }
 
 /// Crate-internal marker trait backing the `T: GeoJsonGeometry<f64>`
-/// deserialize bounds on the geometry types: the manual `Deserialize` impls
-/// in this module, and `GeometryContainer`/`Feature`/`FeatureCollection`
-/// (`src/types.rs`). The bounds are pinned by `tests/geojson_parity_test.rs`.
+/// deserialize bounds on the geometry types: the `geojson_deserialize!`-generated
+/// `Deserialize` impls in this module, and `GeometryContainer`/`Feature`/
+/// `FeatureCollection` (`src/types.rs`). The bounds are pinned by
+/// `tests/geojson_parity_test.rs`.
 ///
 /// History: introduced with the original geojson (de-)serialization (PR #17)
 /// as the coordinate-materialization bridge (`to_geo_coordinates` /
-/// `from_geo_coordinates`). After the streaming rewrite (change
-/// `optimize-transform-hot-paths`, design D4) both methods lost their
+/// `from_geo_coordinates`). After the streaming rewrite both methods lost their
 /// production callers — the only call sites left were the recursive ones
 /// between the trait's own impls — and were removed. The trait stays because
 /// the bounds reference it. This is NOT public API: the `geojson` module is
@@ -135,8 +135,7 @@ impl<T: PointT> Serialize for MultiPolygonCoordinates<'_, T> {
 // into a per-coordinate heap Vec; a sequence of coordinates is pushed into one
 // pre-reserved `Vec<T>` (`PointsSeqVisitor`). The map-level walker
 // (`GeometryOuterVisitor`) supplies the `type`/`coordinates` keys, type-check
-// and unknown-field semantics identical to the pre-streaming parser. See
-// `openspec/changes/optimize-transform-hot-paths/design.md` D4.
+// and unknown-field semantics identical to the pre-streaming parser.
 // -----------------------------------------------------------------------------
 
 /// Stack-resident coordinate: `x`, `y`, and optionally `z`, `m` (arity 2-4).
@@ -508,6 +507,104 @@ impl<'de, Inner: DeserializeSeed<'de> + Clone> Visitor<'de> for GeometryOuterVis
     }
 }
 
+/// Single source for the seven per-shape GeoJSON `Deserialize` impls: each
+/// invocation generates one impl from (target type, GeoJSON type name,
+/// coordinate seed). The seed selects the coordinate shape and how the
+/// deserialized coordinates assemble into the target:
+/// - `single(arity, point_name)`: the deserialized point IS the target
+///   (`Point`, `PointZ`);
+/// - `shape, into_shape`: one pre-reserved collection field of the same name
+///   on the target (`MultiPoint`, `LineString`, `Polygon`);
+/// - `shape, into_shape, field, Inner(inner_field)`: the rings or polygons
+///   are mapped into `Inner` sub-geometries and collected into the target's
+///   `field` (`MultiLineString`, `MultiPolygon`).
+///
+/// Every generated impl keeps the same semantics: the `type` field check and
+/// the `coordinates` key walk through `GeometryOuterVisitor`, the coordinate
+/// shape is decoded by the given `CoordinatesSeed`, a shape mismatch reports
+/// `invalid coordinates: expected a <name>` (the `concat!` folds to one
+/// constant string per impl), and the reconstructed geometry carries
+/// `srid: WGS84_SRID`. The wire format and the bounds are pinned by
+/// `tests/geojson_parity_test.rs`.
+macro_rules! geojson_deserialize {
+    // one point that IS the target: Point, PointZ
+    ($name:ident => $type_name:literal, single($arity:expr, $point_name:literal)) => {
+        impl<'de> Deserialize<'de> for $name {
+            fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
+            where
+                D: Deserializer<'de>,
+            {
+                let shape = deserializer.deserialize_map(GeometryOuterVisitor::<
+                    CoordinatesSeed<$name>,
+                >::new(
+                    $type_name,
+                    CoordinatesSeed::<$name>::single($arity, $point_name),
+                ))?;
+                shape.into_single().ok_or_else(|| {
+                    de::Error::custom(concat!("invalid coordinates: expected a ", $point_name))
+                })
+            }
+        }
+    };
+    // one pre-reserved collection field of the same name: MultiPoint, LineString, Polygon
+    ($name:ident => $type_name:literal, $shape:ident, $into:ident) => {
+        impl<'de, T: GeoJsonGeometry<f64> + PointT> Deserialize<'de> for $name<T> {
+            fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
+            where
+                D: Deserializer<'de>,
+            {
+                let shape = deserializer.deserialize_map(GeometryOuterVisitor::<
+                    CoordinatesSeed<T>,
+                >::new(
+                    $type_name,
+                    CoordinatesSeed::<T>::$shape(),
+                ))?;
+                let $shape = shape.$into().ok_or_else(|| {
+                    de::Error::custom(concat!("invalid coordinates: expected a ", $type_name))
+                })?;
+                Ok($name {
+                    $shape,
+                    srid: WGS84_SRID,
+                })
+            }
+        }
+    };
+    // rings/polygons mapped into Inner sub-geometries and collected: MultiLineString, MultiPolygon
+    (
+        $name:ident => $type_name:literal,
+        $shape:ident, $into:ident, $field:ident, $inner:ident($inner_field:ident)
+    ) => {
+        impl<'de, T: GeoJsonGeometry<f64> + PointT> Deserialize<'de> for $name<T> {
+            fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
+            where
+                D: Deserializer<'de>,
+            {
+                let shape = deserializer.deserialize_map(GeometryOuterVisitor::<
+                    CoordinatesSeed<T>,
+                >::new(
+                    $type_name,
+                    CoordinatesSeed::<T>::$shape(),
+                ))?;
+                let $field = shape
+                    .$into()
+                    .ok_or_else(|| {
+                        de::Error::custom(concat!("invalid coordinates: expected a ", $type_name))
+                    })?
+                    .into_iter()
+                    .map(|$inner_field| $inner {
+                        $inner_field,
+                        srid: WGS84_SRID,
+                    })
+                    .collect();
+                Ok($name {
+                    $field,
+                    srid: WGS84_SRID,
+                })
+            }
+        }
+    };
+}
+
 impl GeoJsonGeometry<f64> for Point {}
 
 impl Serialize for Point {
@@ -523,21 +620,7 @@ impl Serialize for Point {
     }
 }
 
-impl<'de> Deserialize<'de> for Point {
-    fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
-    where
-        D: Deserializer<'de>,
-    {
-        let shape =
-            deserializer.deserialize_map(GeometryOuterVisitor::<CoordinatesSeed<Point>>::new(
-                "Point",
-                CoordinatesSeed::<Point>::single(2, "Point"),
-            ))?;
-        shape
-            .into_single()
-            .ok_or_else(|| de::Error::custom("invalid coordinates: expected a Point"))
-    }
-}
+geojson_deserialize!(Point => "Point", single(2, "Point"));
 
 impl GeoJsonGeometry<f64> for PointZ {}
 
@@ -554,21 +637,7 @@ impl Serialize for PointZ {
     }
 }
 
-impl<'de> Deserialize<'de> for PointZ {
-    fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
-    where
-        D: Deserializer<'de>,
-    {
-        let shape =
-            deserializer.deserialize_map(GeometryOuterVisitor::<CoordinatesSeed<PointZ>>::new(
-                "Point",
-                CoordinatesSeed::<PointZ>::single(3, "PointZ"),
-            ))?;
-        shape
-            .into_single()
-            .ok_or_else(|| de::Error::custom("invalid coordinates: expected a PointZ"))
-    }
-}
+geojson_deserialize!(PointZ => "Point", single(3, "PointZ"));
 
 impl<T: GeoJsonGeometry<f64> + PointT> Serialize for MultiPoint<T> {
     fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
@@ -589,25 +658,7 @@ impl<T: GeoJsonGeometry<f64> + PointT> Serialize for MultiPoint<T> {
     }
 }
 
-impl<'de, T: GeoJsonGeometry<f64> + PointT> Deserialize<'de> for MultiPoint<T> {
-    fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
-    where
-        D: Deserializer<'de>,
-    {
-        let shape =
-            deserializer.deserialize_map(GeometryOuterVisitor::<CoordinatesSeed<T>>::new(
-                "MultiPoint",
-                CoordinatesSeed::<T>::points(),
-            ))?;
-        let points = shape
-            .into_points()
-            .ok_or_else(|| de::Error::custom("invalid coordinates: expected a MultiPoint"))?;
-        Ok(MultiPoint {
-            points,
-            srid: WGS84_SRID,
-        })
-    }
-}
+geojson_deserialize!(MultiPoint => "MultiPoint", points, into_points);
 
 impl<T: GeoJsonGeometry<f64> + PointT> Serialize for LineString<T> {
     fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
@@ -628,25 +679,7 @@ impl<T: GeoJsonGeometry<f64> + PointT> Serialize for LineString<T> {
     }
 }
 
-impl<'de, T: GeoJsonGeometry<f64> + PointT> Deserialize<'de> for LineString<T> {
-    fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
-    where
-        D: Deserializer<'de>,
-    {
-        let shape =
-            deserializer.deserialize_map(GeometryOuterVisitor::<CoordinatesSeed<T>>::new(
-                "LineString",
-                CoordinatesSeed::<T>::points(),
-            ))?;
-        let points = shape
-            .into_points()
-            .ok_or_else(|| de::Error::custom("invalid coordinates: expected a LineString"))?;
-        Ok(LineString {
-            points,
-            srid: WGS84_SRID,
-        })
-    }
-}
+geojson_deserialize!(LineString => "LineString", points, into_points);
 
 impl<T: GeoJsonGeometry<f64> + PointT> Serialize for MultiLineString<T> {
     fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
@@ -662,31 +695,10 @@ impl<T: GeoJsonGeometry<f64> + PointT> Serialize for MultiLineString<T> {
     }
 }
 
-impl<'de, T: GeoJsonGeometry<f64> + PointT> Deserialize<'de> for MultiLineString<T> {
-    fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
-    where
-        D: Deserializer<'de>,
-    {
-        let shape =
-            deserializer.deserialize_map(GeometryOuterVisitor::<CoordinatesSeed<T>>::new(
-                "MultiLineString",
-                CoordinatesSeed::<T>::rings(),
-            ))?;
-        let lines = shape
-            .into_rings()
-            .ok_or_else(|| de::Error::custom("invalid coordinates: expected a MultiLineString"))?
-            .into_iter()
-            .map(|points| LineString {
-                points,
-                srid: WGS84_SRID,
-            })
-            .collect();
-        Ok(MultiLineString {
-            lines,
-            srid: WGS84_SRID,
-        })
-    }
-}
+geojson_deserialize!(
+    MultiLineString => "MultiLineString",
+    rings, into_rings, lines, LineString(points)
+);
 
 impl<T: GeoJsonGeometry<f64> + PointT> Serialize for Polygon<T> {
     fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
@@ -702,25 +714,7 @@ impl<T: GeoJsonGeometry<f64> + PointT> Serialize for Polygon<T> {
     }
 }
 
-impl<'de, T: GeoJsonGeometry<f64> + PointT> Deserialize<'de> for Polygon<T> {
-    fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
-    where
-        D: Deserializer<'de>,
-    {
-        let shape =
-            deserializer.deserialize_map(GeometryOuterVisitor::<CoordinatesSeed<T>>::new(
-                "Polygon",
-                CoordinatesSeed::<T>::rings(),
-            ))?;
-        let rings = shape
-            .into_rings()
-            .ok_or_else(|| de::Error::custom("invalid coordinates: expected a Polygon"))?;
-        Ok(Polygon {
-            rings,
-            srid: WGS84_SRID,
-        })
-    }
-}
+geojson_deserialize!(Polygon => "Polygon", rings, into_rings);
 
 impl<T: GeoJsonGeometry<f64> + PointT> Serialize for MultiPolygon<T> {
     fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
@@ -741,31 +735,10 @@ impl<T: GeoJsonGeometry<f64> + PointT> Serialize for MultiPolygon<T> {
     }
 }
 
-impl<'de, T: GeoJsonGeometry<f64> + PointT> Deserialize<'de> for MultiPolygon<T> {
-    fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
-    where
-        D: Deserializer<'de>,
-    {
-        let shape =
-            deserializer.deserialize_map(GeometryOuterVisitor::<CoordinatesSeed<T>>::new(
-                "MultiPolygon",
-                CoordinatesSeed::<T>::polygons(),
-            ))?;
-        let polygons = shape
-            .into_polygons()
-            .ok_or_else(|| de::Error::custom("invalid coordinates: expected a MultiPolygon"))?
-            .into_iter()
-            .map(|rings| Polygon {
-                rings,
-                srid: WGS84_SRID,
-            })
-            .collect();
-        Ok(MultiPolygon {
-            polygons,
-            srid: WGS84_SRID,
-        })
-    }
-}
+geojson_deserialize!(
+    MultiPolygon => "MultiPolygon",
+    polygons, into_polygons, polygons, Polygon(rings)
+);
 
 impl<T: GeoJsonGeometry<f64> + PointT + Serialize> Serialize for GeometryContainer<T> {
     fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
@@ -911,142 +884,11 @@ mod tests {
         pub size: i32,
     }
 
-    #[test]
-    fn test_point_serde() {
-        let point = Point::new(72.0, 64.0, WGS84_SRID);
-        let expected_json = "{\"type\":\"Point\",\"coordinates\":[72.0,64.0]}";
-        let point_from_json = serde_json::from_str(expected_json).unwrap();
-        assert_eq!(point, point_from_json);
-        let point_json = serde_json::to_string(&point).unwrap();
-        assert_eq!(expected_json, point_json);
-    }
-
-    #[test]
-    fn test_pointz_serde() {
-        let point = PointZ::new(72.0, 64.0, 52.0, WGS84_SRID);
-        let expected_json = "{\"type\":\"Point\",\"coordinates\":[72.0,64.0,52.0]}";
-        let point_from_json = serde_json::from_str(expected_json).unwrap();
-        assert_eq!(point, point_from_json);
-        let point_json = serde_json::to_string(&point).unwrap();
-        assert_eq!(expected_json, point_json);
-    }
-
-    #[test]
-    fn test_multi_point_serde() {
-        let mut multi_point = MultiPoint::<Point> {
-            points: vec![],
-            srid: WGS84_SRID,
-        };
-        multi_point.add_point(Point::new(1.0, 2.0, WGS84_SRID));
-        multi_point.add_point(Point::new(3.0, 4.0, WGS84_SRID));
-        multi_point.add_point(Point::new(5.0, 6.0, WGS84_SRID));
-
-        let expected_json =
-            "{\"type\":\"MultiPoint\",\"coordinates\":[[1.0,2.0],[3.0,4.0],[5.0,6.0]]}";
-        let multi_point_from_json = serde_json::from_str(expected_json).unwrap();
-        assert_eq!(multi_point, multi_point_from_json);
-        let multi_point_json = serde_json::to_string(&multi_point).unwrap();
-        assert_eq!(expected_json, multi_point_json);
-    }
-
-    #[test]
-    fn test_line_string_serde() {
-        let mut line_string = LineString::<Point> {
-            points: vec![],
-            srid: WGS84_SRID,
-        };
-        line_string
-            .add_point(Point::new(1.0, 2.0, WGS84_SRID))
-            .unwrap();
-        line_string
-            .add_point(Point::new(3.0, 4.0, WGS84_SRID))
-            .unwrap();
-        line_string
-            .add_point(Point::new(5.0, 6.0, WGS84_SRID))
-            .unwrap();
-
-        let expected_json =
-            "{\"type\":\"LineString\",\"coordinates\":[[1.0,2.0],[3.0,4.0],[5.0,6.0]]}";
-        let line_string_from_json = serde_json::from_str(expected_json).unwrap();
-        assert_eq!(line_string, line_string_from_json);
-        let line_string_json = serde_json::to_string(&line_string).unwrap();
-        assert_eq!(expected_json, line_string_json);
-    }
-
-    #[test]
-    fn test_multi_line_string_serde() {
-        let mut multi_line_string = MultiLineString::<Point> {
-            lines: vec![],
-            srid: WGS84_SRID,
-        };
-        multi_line_string
-            .add_point(Point::new(1.0, 2.0, WGS84_SRID))
-            .unwrap();
-        multi_line_string
-            .add_point(Point::new(3.0, 4.0, WGS84_SRID))
-            .unwrap();
-        multi_line_string
-            .add_point(Point::new(5.0, 6.0, WGS84_SRID))
-            .unwrap();
-
-        let expected_json =
-            "{\"type\":\"MultiLineString\",\"coordinates\":[[[1.0,2.0],[3.0,4.0],[5.0,6.0]]]}";
-        let multi_line_string_from_json = serde_json::from_str(expected_json).unwrap();
-        assert_eq!(multi_line_string, multi_line_string_from_json);
-        let multi_line_string_json = serde_json::to_string(&multi_line_string).unwrap();
-        assert_eq!(expected_json, multi_line_string_json);
-    }
-
-    #[test]
-    fn test_polygon_serde() {
-        let mut polygon = Polygon::<Point> {
-            rings: vec![],
-            srid: WGS84_SRID,
-        };
-        polygon.add_point(Point::new(1.0, 2.0, WGS84_SRID)).unwrap();
-        polygon.add_point(Point::new(3.0, 4.0, WGS84_SRID)).unwrap();
-        polygon.add_point(Point::new(5.0, 6.0, WGS84_SRID)).unwrap();
-        polygon.add_point(Point::new(1.0, 2.0, WGS84_SRID)).unwrap();
-
-        let expected_json =
-            "{\"type\":\"Polygon\",\"coordinates\":[[[1.0,2.0],[3.0,4.0],[5.0,6.0],[1.0,2.0]]]}";
-        let polygon_from_json = serde_json::from_str(expected_json).unwrap();
-        assert_eq!(polygon, polygon_from_json);
-        let polygon_json = serde_json::to_string(&polygon).unwrap();
-        assert_eq!(expected_json, polygon_json);
-    }
-
-    #[test]
-    fn test_multi_polygon_serde() {
-        let mut polygon = Polygon::<PointZ> {
-            rings: vec![],
-            srid: WGS84_SRID,
-        };
-        polygon
-            .add_point(PointZ::new(1.0, 2.0, 3.0, WGS84_SRID))
-            .unwrap();
-        polygon
-            .add_point(PointZ::new(4.0, 5.0, 6.0, WGS84_SRID))
-            .unwrap();
-        polygon
-            .add_point(PointZ::new(7.0, 8.0, 9.0, WGS84_SRID))
-            .unwrap();
-        polygon
-            .add_point(PointZ::new(1.0, 2.0, 3.0, WGS84_SRID))
-            .unwrap();
-
-        let multi_polygon = MultiPolygon::<PointZ> {
-            polygons: vec![polygon],
-            srid: WGS84_SRID,
-        };
-
-        let expected_json =
-            "{\"type\":\"MultiPolygon\",\"coordinates\":[[[[1.0,2.0,3.0],[4.0,5.0,6.0],[7.0,8.0,9.0],[1.0,2.0,3.0]]]]}";
-        let multi_polygon_from_json = serde_json::from_str(expected_json).unwrap();
-        assert_eq!(multi_polygon, multi_polygon_from_json);
-        let multi_polygon_json = serde_json::to_string(&multi_polygon).unwrap();
-        assert_eq!(expected_json, multi_polygon_json);
-    }
+    // Per-shape GeoJSON serde parity (Point, PointZ, MultiPoint, LineString,
+    // MultiLineString, Polygon, MultiPolygon) and the non-WGS84 serialize
+    // rejection are pinned byte-for-byte by the integration parity tests
+    // (tests/geojson_parity_test.rs) — they are the source of truth. Only the
+    // shapes not covered there stay in-crate.
 
     #[test]
     fn test_geometry_collection_serde() {
@@ -1107,13 +949,6 @@ mod tests {
         assert_eq!(feature_collection, feature_collection_from_json);
         let feature_collection_json = serde_json::to_string(&feature_collection).unwrap();
         assert_eq!(expected_json, feature_collection_json);
-    }
-
-    #[test]
-    fn test_non_wgs84_serde() {
-        let point = Point::new(72.0, 64.0, Some(4324));
-        let point_json = serde_json::to_string(&point);
-        assert!(point_json.is_err());
     }
 
     #[test]

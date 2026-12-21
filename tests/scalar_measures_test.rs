@@ -115,7 +115,6 @@ fn assert_close(actual: f64, expected: f64, eps: f64) {
 // statement with a bind typed `text` fails with
 // `function st_distancespheroid(geometry, geometry, text) does not exist`,
 // while a literal (unknown-type) argument resolves via the input function.
-// This is the documented fallback from design.md Risks.
 const SPHEROID_WKT: &str = "SPHEROID[\"WGS 84\",6378137,298.257223563]";
 
 fn spheroid_sql() -> String {

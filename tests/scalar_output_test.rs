@@ -63,7 +63,7 @@ fn initialize() -> PgConnection {
         )
         .execute(&mut setup);
 
-        // Fixture rows for the output scenarios (spec.md:165-176).
+        // Fixture rows for the output scenarios.
         // `pt` carries full-precision coordinates so the `_maxdd` scenario is
         // observable; `nullpt` mirrors it with a NULL column for the
         // functions_nullable None check.

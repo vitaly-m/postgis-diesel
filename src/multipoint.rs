@@ -93,20 +93,12 @@ where
                 let payload = reader.take(payload_len)?;
                 let mut mp = MultiPoint::with_capacity(header.srid, len as usize);
                 for chunk in payload.chunks_exact(stride) {
-                    let coords = &chunk[5..];
-                    let x = Endianness::read_f64(&coords[0..8]);
-                    let y = Endianness::read_f64(&coords[8..16]);
-                    let mut z = None;
-                    let mut m = None;
-                    let mut offset = 16;
-                    if has_z {
-                        z = Some(Endianness::read_f64(&coords[offset..offset + 8]));
-                        offset += 8;
-                    }
-                    if has_m {
-                        m = Some(Endianness::read_f64(&coords[offset..offset + 8]));
-                    }
-                    mp.points.push(P::from_wire(x, y, z, m, header.srid));
+                    mp.points.push(P::from_wire_chunk::<Endianness>(
+                        &chunk[5..],
+                        has_z,
+                        has_m,
+                        header.srid,
+                    ));
                 }
                 debug_assert_eq!(mp.srid, header.srid);
                 return Ok(mp);

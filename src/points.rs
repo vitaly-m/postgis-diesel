@@ -405,6 +405,33 @@ pub trait WirePoint: PointT {
     /// Construct from decoded wire parts. Caller guarantees the header's Z/M
     /// flags equal `expected_dimension_flags()`.
     fn from_wire(x: f64, y: f64, z: Option<f64>, m: Option<f64>, srid: Option<u32>) -> Self;
+
+    /// Decode one fixed-stride coordinate chunk in the shared read fast path.
+    ///
+    /// The caller passes the chunk sliced past any per-point prefix (e.g. the
+    /// 5-byte endianness+type prefix of a MultiPoint element) and guarantees
+    /// the payload slice was bounds-checked up front, so every coordinate the
+    /// stride implies is in range. `has_z`/`has_m` mirror the header's
+    /// dimension flags that fixed the stride.
+    #[inline]
+    fn from_wire_chunk<E>(chunk: &[u8], has_z: bool, has_m: bool, srid: Option<u32>) -> Self
+    where
+        E: byteorder::ByteOrder,
+    {
+        let x = E::read_f64(&chunk[0..8]);
+        let y = E::read_f64(&chunk[8..16]);
+        let mut z = None;
+        let mut m = None;
+        let mut offset = 16;
+        if has_z {
+            z = Some(E::read_f64(&chunk[offset..offset + 8]));
+            offset += 8;
+        }
+        if has_m {
+            m = Some(E::read_f64(&chunk[offset..offset + 8]));
+        }
+        Self::from_wire(x, y, z, m, srid)
+    }
 }
 
 impl WirePoint for Point {

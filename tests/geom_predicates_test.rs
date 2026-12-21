@@ -1,7 +1,6 @@
-//! Integration tests for the distance-based predicate group — task 7.2 of
-//! add-postgis-geometry-functions, scenarios
-//! specs/postgis-sql-functions/spec.md:296-316 (normative predicates table,
-//! DWithin, polygon orientation) plus the card's coverage list:
+//! Integration tests for the distance-based predicate group —
+//! scenarios (predicates table, DWithin, polygon orientation) plus
+//! additional coverage:
 //! `st_3dd_within` and NULL input on the nullable module. Fixture table
 //! modeled on `tests/geom_processing_test.rs`.
 #![cfg(feature = "postgres")]
@@ -69,7 +68,7 @@ fn initialize() -> PgConnection {
     conn
 }
 
-/// Scenario "DWithin" (spec.md:309-312): `st_d_within` (legacy declaration,
+/// Scenario "DWithin": `st_d_within` (legacy declaration,
 /// real SQL name) is `true` for the pair within the distance
 /// and `false` for the pair outside it.
 #[test]
@@ -129,7 +128,7 @@ fn d_within_3dd_within_test() {
     );
 }
 
-/// Scenario "Polygon orientation" (spec.md:314-316): for a clockwise ring
+/// Scenario "Polygon orientation": for a clockwise ring
 /// `st_is_polygon_cw` is true and `st_is_polygon_ccw` is false; the
 /// counter-clockwise ring inverts both. Ring orientations verified by the
 /// shoelace sign: (0 0, 0 2, 2 2, 2 0) is negative (CW), its mirror

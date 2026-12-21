@@ -1,6 +1,5 @@
-//! Integration tests for the transform and coordinate operations group —
-//! task 5.2 of add-postgis-geometry-functions, scenarios
-//! specs/postgis-sql-functions/spec.md:201-212: translate+rotate round
+//! Integration tests for the transform and coordinate operations group:
+//! scenarios — translate+rotate round
 //! trip, the generic `st_set_srid` on `Geometry` and `Geography` columns,
 //! `st_transform` 4326→3857 SRID/coordinates, and NULL input on the
 //! nullable module. Fixture table modeled on `tests/geom_linear_ref_test.rs`.
@@ -8,20 +7,15 @@
 #[macro_use]
 extern crate diesel;
 
-use std::env;
-use std::sync::Once;
+mod common;
 
 use diesel::pg::PgConnection;
-use diesel::Connection;
 use diesel::ExpressionMethods;
 use diesel::{QueryDsl, RunQueryDsl};
-use dotenvy::dotenv;
 
 use postgis_diesel::functions::*;
 use postgis_diesel::functions_nullable;
 use postgis_diesel::types::Point;
-
-static INIT: Once = Once::new();
 
 table! {
     use postgis_diesel::sql_types::*;
@@ -35,19 +29,9 @@ table! {
     }
 }
 
-fn establish_connection() -> PgConnection {
-    dotenv().ok();
-    let database_url = env::var("DATABASE_URL").expect("DATABASE_URL not set");
-
-    PgConnection::establish(&database_url)
-        .unwrap_or_else(|_| panic!("Error connecting to {}", database_url))
-}
-
 fn initialize() -> PgConnection {
-    let mut conn = establish_connection();
-    INIT.call_once(|| {
-        let _ = diesel::sql_query("CREATE EXTENSION IF NOT EXISTS postgis").execute(&mut conn);
-        let _ = diesel::sql_query("DROP TABLE geom_transform").execute(&mut conn);
+    common::initialize(|conn| {
+        let _ = diesel::sql_query("DROP TABLE geom_transform").execute(conn);
 
         let _ = diesel::sql_query(
             "CREATE TABLE geom_transform
@@ -59,18 +43,17 @@ fn initialize() -> PgConnection {
     geom_nullable geometry(GEOMETRY, 4326)
 )",
         )
-        .execute(&mut conn);
+        .execute(conn);
         let _ = diesel::sql_query(
             "INSERT INTO geom_transform (name, geom, geog, geom_nullable) VALUES
              ('base', ST_GeomFromText('POINT(0 0)', 4326), ST_GeogFromText('POINT(37.6173 55.7558)'), ST_GeomFromText('POINT(0 0)', 4326)),
              ('null_row', NULL, NULL, NULL)",
         )
-        .execute(&mut conn);
-    });
-    conn
+        .execute(conn);
+    })
 }
 
-/// Scenario "Translate and rotate" (spec.md:201-203):
+/// Scenario "Translate and rotate":
 /// `st_rotate(st_translate(st_point(1, 0), 0, 1), 90°)` is `POINT(-1 1)`.
 /// NOTE: on the pinned test environment (postgis/postgis:15-3.3)
 /// `ST_Rotate` takes the rotation amount in **radians** (`rotRadians`,
@@ -141,7 +124,7 @@ fn translate_rotate_round_trip_test() {
     );
 }
 
-/// Scenario "Generic SRID setter" (spec.md:205-207): the one `G: GeoType`
+/// Scenario "Generic SRID setter": the one `G: GeoType`
 /// generic compiles on both column kinds — the `Geometry` column overload
 /// returns `Geometry`, the `Geography` column overload returns `Geography`.
 #[test]
@@ -175,7 +158,7 @@ fn set_srid_generic_geometry_and_geography_test() {
     assert_eq!("POINT(37.6173 55.7558)", geog_wkt);
 }
 
-/// Scenario "CRS transform" (spec.md:209-212):
+/// Scenario "CRS transform":
 /// `st_transform(st_set_srid(st_point(0, 0), 4326), 3857)` has SRID 3857
 /// and coordinates near (0, 0). A non-trivial point pins that the
 /// reprojection actually happened: (37.6173, 55.7558) in 4326 lands at

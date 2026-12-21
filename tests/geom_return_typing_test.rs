@@ -1,7 +1,5 @@
-//! Integration tests for geometry return typing — task 8.1 of
-//! add-postgis-geometry-functions, requirement "Geometry return typing"
-//! (specs/postgis-sql-functions/spec.md:332-355) and design D4
-//! (design.md:61-63): exact decode into the concrete struct where PostGIS
+//! Integration tests for geometry return typing — requirement "Geometry
+//! return typing": exact decode into the concrete struct where PostGIS
 //! guarantees the result class (`Point`, `LineString`, `Polygon`), container
 //! decode into `GeometryContainer` otherwise, and the `G: GeoType`-generic
 //! declarations (`st_set_srid`, `st_intersection`) returning `G`. The
@@ -74,7 +72,7 @@ fn initialize() -> PgConnection {
     conn
 }
 
-/// Scenario "Exact decode" (spec.md:350-352): `st_centroid` of the 2×2
+/// Scenario "Exact decode": `st_centroid` of the 2×2
 /// square polygon selected into `Point` loads as `Point { x: 1.0, y: 1.0 }`
 /// — the mapping table row `Point ← ST_Centroid`.
 #[test]
@@ -100,7 +98,7 @@ fn centroid_exact_decode_point_test() {
     );
 }
 
-/// Mapping table row `LineString ← ST_ExteriorRing` (spec.md:337-355): the
+/// Mapping table row `LineString ← ST_ExteriorRing`: the
 /// exterior ring of an envelope decodes exactly into `LineString<Point>`.
 /// Live on the pinned environment (postgis/postgis:15-3.3) the ring is the
 /// closed 5-point `LINESTRING(0 0,0 2,2 2,2 0,0 0)`.
@@ -134,7 +132,7 @@ fn exterior_ring_exact_decode_linestring_test() {
 }
 
 /// Mapping table row `Polygon ← ST_Envelope, ST_MakeEnvelope, ST_TileEnvelope`
-/// (spec.md:337-355): all three envelope constructors decode exactly into
+/// all three envelope constructors decode exactly into
 /// `Polygon<Point>`.
 ///
 /// Live-behavior notes on the pinned environment (postgis/postgis:15-3.3):
@@ -148,7 +146,7 @@ fn exterior_ring_exact_decode_linestring_test() {
 fn envelope_functions_exact_decode_polygon_test() {
     let mut conn = initialize();
 
-    // ST_MakeEnvelope — 5-arg fixed-arity declaration (design D3).
+    // ST_MakeEnvelope — 5-arg fixed-arity declaration.
     let make_env: Polygon<Point> = geom_return_typing::table
         .select(st_make_envelope(0.0, 0.0, 2.0, 2.0, 4326))
         .get_result(&mut conn)
@@ -194,7 +192,7 @@ fn envelope_functions_exact_decode_polygon_test() {
     );
 }
 
-/// Constructor types (mapping table, spec.md:337-355): `st_point` decodes
+/// Constructor types (mapping table): `st_point` decodes
 /// exactly into `Point` (row `Point ← ST_Point`), `st_point_z` into
 /// `PointZ` (row `Point ← ST_PointZ`). The Rust type annotation on the
 /// decoded value **is** the typing check.
@@ -217,7 +215,7 @@ fn constructor_types_exact_decode_test() {
     assert_eq!(Some(4326), pz.srid);
 }
 
-/// Scenario "Container decode" (spec.md:354-355): `st_buffer` around
+/// Scenario "Container decode": `st_buffer` around
 /// `st_point(0, 0)` with radius 1.0 loads into `GeometryContainer<Point>`
 /// as a polygon-like geometry — the mapping table's fallback row
 /// `GeometryContainer ← every other geometry-returning declaration`.
@@ -226,9 +224,10 @@ fn constructor_types_exact_decode_test() {
 /// `GeometryContainer<Point<2>>`, but the crate's point type parameter is
 /// not dimension-generic (`Point` is the 2D type, `PointZ` the 3D one), so
 /// the Rust equivalent is `GeometryContainer<Point>`; the legacy `st_buffer`
-/// declaration is fixed-arity 3 (design D3), so the third
-/// `buffer_style_parameters` argument is passed as `''` (PostGIS default
-/// parameters) in place of the spec's two-argument scenario.
+/// declaration is fixed-arity 3 (SQL DEFAULT values are not exposed), so
+/// the third `buffer_style_parameters` argument is passed as `''`
+/// (PostGIS default parameters) in place of the scenario's two-argument
+/// call.
 #[test]
 fn buffer_container_decode_test() {
     let mut conn = initialize();
@@ -268,7 +267,7 @@ fn buffer_container_decode_test() {
     }
 }
 
-/// The `G: GeoType`-generic declarations (spec.md:335-336, design D4):
+/// The `G: GeoType`-generic declarations:
 /// `st_set_srid` and `st_intersection` return `G`. The `Geometry`
 /// instantiation decodes as the concrete result class; the `Geography`
 /// instantiation (turbofish pins `G = Geography`) stays on the geography
@@ -314,7 +313,7 @@ fn generic_set_srid_and_intersection_return_g_test() {
     );
 }
 
-/// Requirement (spec.md:333-336): the `functions_nullable` module wraps
+/// Requirement: the `functions_nullable` module wraps
 /// every result in `Nullable<T>` with the same mapping — `st_centroid` on
 /// the NULL geometry column decodes to `None` without an error, the
 /// non-NULL row (POINT(0 0)) decodes to `Some(Point { x: 0, y: 0 })`.
