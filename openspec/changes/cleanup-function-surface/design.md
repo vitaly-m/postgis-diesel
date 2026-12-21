@@ -299,14 +299,42 @@ plus a pointer to the catalog.
   names of that SQL name, comma-separated, extracted mechanically from the
   `#[sql_name="…"]` ↔ `fn st_…` pairs (hand-typing is error-prone: the
   mapping is not naive snake_case, e.g. `ST_Force3D` → `st_force3_d`);
-  *Since* — the minimum PostGIS version the function needs, replacing the
-  README asterisk footnotes (3.1: `ST_Hexagon`, `ST_Square`,
-  `ST_ReducePrecision`; 3.2: `ST_FrechetDistance`, `ST_Scroll`; 3.3:
-  `ST_SimplifyPolygonHull`, `ST_TriangulatePolygon`; otherwise 3.0), with
-  `ST_Length2DSpheroid` keeping the ‡ footnote (no dedicated manual page
-  in 3.0–3.4; the binding is verified on PostGIS 3.3.4); *Description* —
-  one line per function taken from the official PostGIS 3.4 manual
-  (fetched and curated; no invented behavior claims).
+  *Since* — the PostGIS version the function became available, verified
+  against the official documentation, never guessed and never the crate
+  floor: (1) an explicit introduction stated by the function's manual-3.4
+  page ("Availability: X.Y[.Z]" as the function's availability — e.g.
+  `ST_MakeValid` 2.0.0, `ST_LineMerge` 1.1.0, `ST_Summary` 1.2.2,
+  `ST_FrechetDistance` 2.4.0, `ST_Hexagon`/`ST_Square`/`ST_ReducePrecision`
+  3.1.0, `ST_Scroll` 3.2.0, `ST_Letters`/`ST_SimplifyPolygonHull`/
+  `ST_TriangulatePolygon` 3.3.0); an Availability line about a sub-feature
+  ("1.5.0 geography support was introduced") is NOT an introduction
+  version; (2) otherwise the oldest archived manual documenting the
+  function (postgis.net/docs/manual-{1.4,1.5,2.0,…,3.4}/reference.html) —
+  a function documented in manual-1.4, the oldest archived manual, gets
+  "≤1.4"; (3) pages with rename notes are probed under the old name too
+  (`ST_LineLocatePoint` was `ST_Line_Locate_Point` up to 2.0.x;
+  `ST_MemSize` renamed in 2.2.0); (4) a page tying a parameter/arity to a
+  newer version gets an arity note in the cell (`ST_LineMerge` 1.1.0,
+  directed arity 3.3; `ST_Expand` multi-axis arity 2.3); (5) when an
+  archived manual documents the function under any identity form (old
+  name, underscore variant) earlier than the manual-3.4 page's
+  Availability claim, the oldest archive wins and the contradiction is
+  noted (`ST_RemoveRepeatedPoints`: the page claims 2.2.0, the function
+  is fully documented from manual-2.0).
+  `ST_Length2DSpheroid` keeps the ‡ footnote (no dedicated manual page in
+  any archived version; the binding is verified on PostGIS 3.3.4). Known
+  correction: the catalog's first Since pass inherited the README
+  asterisks and marked `ST_FrechetDistance` as ≥ 3.2, but the
+  documentation establishes 2.4.0 (absent from manual-2.0, documented
+  from manual-2.4, page states "Availability: 2.4.0") — the catalog
+  follows the documentation. The verified per-function dataset —
+  sql_name, Since cell, evidence/notes — lives at
+  `openspec/changes/cleanup-function-surface/data/function-since.tsv`;
+  the catalog gate embeds it inline so the check survives change
+  archiving. The crate floor ("minimum supported PostGIS
+  version 3.0") stays a preamble-level statement, not a per-function Since
+  value; *Description* — one line per function taken from the official
+  PostGIS 3.4 manual (fetched and curated; no invented behavior claims).
 - **Coverage:** all **222** unique SQL names declared by the crate, each
   exactly once (285 Rust declarations — arity variants share their SQL
   name's row; the preamble note explains the suffixes as the README does

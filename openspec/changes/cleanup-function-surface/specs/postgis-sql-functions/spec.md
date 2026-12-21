@@ -335,11 +335,11 @@ Comments in `src/` and `tests/` SHALL NOT reference OpenSpec change artifacts (`
 - **THEN** the 93 pre-existing artifact references in `src/` and `tests/` comments are gone, rewritten as self-contained behavior documentation with no loss of normative content
 
 ### Requirement: Function catalog
-The repository SHALL keep a root-level `FUNCTIONS.md` cataloging every unique SQL name declared by the crate exactly once: thirteen PostGIS-manual categories, each a table of SQL name (linked to its PostGIS 3.4 manual page), Rust name(s), minimum PostGIS version, and a one-line description from the official PostGIS documentation. `README.md` SHALL keep only usage-oriented information plus a pointer to the catalog.
+The repository SHALL keep a root-level `FUNCTIONS.md` cataloging every unique SQL name declared by the crate exactly once: thirteen PostGIS-manual categories, each a table of SQL name (linked to its PostGIS 3.4 manual page), Rust name(s), documentation-verified availability version, and a one-line description from the official PostGIS documentation. `README.md` SHALL keep only usage-oriented information plus a pointer to the catalog.
 
 #### Scenario: Catalog consistency check passes
 - **WHEN** the script `openspec/changes/cleanup-function-surface/scripts/check_function_catalog.sh` is run from the repository root
-- **THEN** it exits 0: every unique `#[sql_name="…"]` value in `src/` appears exactly once as a Function link target in `FUNCTIONS.md`, the catalog row count equals the number of unique SQL names, every Function link matches the PostGIS 3.4 manual URL pattern except the documented `ST_Length2DSpheroid` exception, and the README contains no manual-3.4 function links and links to `FUNCTIONS.md`
+- **THEN** it exits 0: every unique `#[sql_name="…"]` value in `src/` appears exactly once as a Function link target in `FUNCTIONS.md`, the catalog row count equals the number of unique SQL names, every Function link matches the PostGIS 3.4 manual URL pattern except the documented `ST_Length2DSpheroid` exception, every Since cell matches the verified per-function dataset embedded inline in the script (source data: `openspec/changes/cleanup-function-surface/data/function-since.tsv`), and the README contains no manual-3.4 function links and links to `FUNCTIONS.md`
 
 #### Scenario: README keeps usage information only
 - **WHEN** the README is inspected after the change
