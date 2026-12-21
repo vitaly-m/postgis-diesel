@@ -279,6 +279,46 @@ Decisions:
    documentation — outside the gate; its design/task citations mostly leave
    with the D5 resolutions anyway.
 
+### D8. Function catalog — `FUNCTIONS.md` and README slim-down
+
+**Decision:** move the per-function listing out of `README.md` into a new
+root-level `FUNCTIONS.md` — the single catalog of the supported SQL
+functions. The README keeps only usage-oriented content (intro, usage
+example, generated-schema-types removal, test instructions, benchmarking)
+plus a pointer to the catalog.
+
+- **File name:** `FUNCTIONS.md` at the repository root. Rejected
+  alternatives: `SUPPORTED_FUNCTIONS.md` (verbose), `docs/functions.md`
+  (hidden from the root; no other docs justify a `docs/` tree).
+- **Groups:** the thirteen categories of the current README listing are
+  kept as-is — they mirror the PostGIS manual grouping and the generator's
+  macro groups.
+- **Format:** every group is a table `| Function | Rust | Since |
+  Description |`: *Function* — the SQL name linked to its PostGIS 3.4
+  manual page (existing URLs are reused); *Rust* — all Rust declaration
+  names of that SQL name, comma-separated, extracted mechanically from the
+  `#[sql_name="…"]` ↔ `fn st_…` pairs (hand-typing is error-prone: the
+  mapping is not naive snake_case, e.g. `ST_Force3D` → `st_force3_d`);
+  *Since* — the minimum PostGIS version the function needs, replacing the
+  README asterisk footnotes (3.1: `ST_Hexagon`, `ST_Square`,
+  `ST_ReducePrecision`; 3.2: `ST_FrechetDistance`, `ST_Scroll`; 3.3:
+  `ST_SimplifyPolygonHull`, `ST_TriangulatePolygon`; otherwise 3.0), with
+  `ST_Length2DSpheroid` keeping the ‡ footnote (no dedicated manual page
+  in 3.0–3.4; the binding is verified on PostGIS 3.3.4); *Description* —
+  one line per function taken from the official PostGIS 3.4 manual
+  (fetched and curated; no invented behavior claims).
+- **Coverage:** all **222** unique SQL names declared by the crate, each
+  exactly once (285 Rust declarations — arity variants share their SQL
+  name's row; the preamble note explains the suffixes as the README does
+  today).
+- **Consistency gate:**
+  `openspec/changes/cleanup-function-surface/scripts/check_function_catalog.sh`
+  — every unique `#[sql_name="…"]` value in `src/` appears exactly once as
+  a Function link target; the row count equals the unique-SQL-name count;
+  every Function link matches the manual-3.4 URL pattern except the ‡
+  exception; the README carries no function links and links to
+  `FUNCTIONS.md`.
+
 ## Risks / Trade-offs
 
 - R1 touches performance-critical EWKB read code → mitigated by the criterion
