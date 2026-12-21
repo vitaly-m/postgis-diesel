@@ -6,16 +6,21 @@
 #   openspec/changes/cleanup-function-surface/scripts/check_api_manifest.sh
 #
 # Verifies:
-#   1. every Rust name from the normative spec tables is present exactly once
-#      in the generator modules (`src/function_macros.rs` and, after the
-#      D4 module split, `src/function_macros/*.rs`); the three `G: GeoType`
-#      generics (st_set_srid, st_intersection, st_summary) do not fit the
-#      macro shape and are hand-written in src/functions.rs /
-#      src/functions_nullable.rs — they are checked there instead;
-#   2. declaration counts: 282 macro declarations + 3 hand-written generics
-#      = 285, with the per-group breakdown below (design D2);
-#   3. the 16 removed legacy names (design D1) are absent;
-#   4. no name intersects another (global uniqueness).
+#   1. per-group declaration counts against the design D2 breakdown
+#      (twelve groups) in the generator modules (`src/function_macros.rs`
+#      and, after the D4 module split, `src/function_macros/*.rs`);
+#   2. declaration totals: 282 macro declarations + 3 hand-written generics
+#      = 285; the three `G: GeoType` generics (st_set_srid, st_intersection,
+#      st_summary) do not fit the macro shape and are hand-written in
+#      src/functions.rs / src/functions_nullable.rs — they are checked
+#      there instead (each of the three required in both modules);
+#   3. the 27 removed legacy Rust declarations (16 SQL names, design D1)
+#      are absent;
+#   4. the 11 new group-macro Rust names (design D2) are present exactly
+#      once;
+#   5. no name intersects another (global uniqueness);
+#   6. the extraction step sees every declaration line in the generator
+#      modules.
 #
 # Group attribution: before the split the group key is the macro_rules name
 # (minus the `_fns` suffix); after the split it is the module file basename
@@ -68,9 +73,9 @@ HANDWRITTEN_NAMES=(st_set_srid st_intersection st_summary)
 # removed legacy names (design D1) — must be absent
 REMOVED_NAMES=(
   st_geom_coll_from_wkb st_geom_coll_from_wkb_srid
-  st_mline_from_wkb st_mline_from_wkb_srid
-  st_mpoint_from_wkb st_mpoint_from_wkb_srid
-  st_mpoly_from_wkb st_mpoly_from_wkb_srid
+  st_m_line_from_wkb st_m_line_from_wkb_srid
+  st_m_point_from_wkb st_m_point_from_wkb_srid
+  st_m_poly_from_wkb st_m_poly_from_wkb_srid
   st_multi_line_from_wkb
   st_multi_line_string_from_text st_multi_line_string_from_text_srid
   st_multi_point_from_text

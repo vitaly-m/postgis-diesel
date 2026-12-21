@@ -83,9 +83,9 @@ Removal list — 16 SQL names, 27 declaration lines in `src/function_macros.rs`:
 | Removed SQL name | Rust declarations | lines | group | replacement (already implemented) |
 |---|---|---|---|---|
 | ST_GeomCollFromWKB | st_geom_coll_from_wkb, st_geom_coll_from_wkb_srid | 2 | constructors_parse_fns | ST_GeomFromWKB |
-| ST_MLineFromWKB | st_mline_from_wkb, st_mline_from_wkb_srid | 2 | constructors_parse_fns | ST_GeomFromWKB |
-| ST_MPointFromWKB | st_mpoint_from_wkb, st_mpoint_from_wkb_srid | 2 | constructors_parse_fns | ST_GeomFromWKB |
-| ST_MPolyFromWKB | st_mpoly_from_wkb, st_mpoly_from_wkb_srid | 2 | constructors_parse_fns | ST_GeomFromWKB |
+| ST_MLineFromWKB | st_m_line_from_wkb, st_m_line_from_wkb_srid | 2 | constructors_parse_fns | ST_GeomFromWKB |
+| ST_MPointFromWKB | st_m_point_from_wkb, st_m_point_from_wkb_srid | 2 | constructors_parse_fns | ST_GeomFromWKB |
+| ST_MPolyFromWKB | st_m_poly_from_wkb, st_m_poly_from_wkb_srid | 2 | constructors_parse_fns | ST_GeomFromWKB |
 | ST_MultiLineFromWKB | st_multi_line_from_wkb | 1 | constructors_parse_fns | ST_GeomFromWKB |
 | ST_MultiLineStringFromText | st_multi_line_string_from_text, …_srid | 2 | constructors_parse_fns | ST_GeomFromText |
 | ST_MultiPointFromText | st_multi_point_from_text | 1 | constructors_parse_fns | ST_GeomFromText |
@@ -237,8 +237,9 @@ measurement tests).
 Script moves to `openspec/changes/cleanup-function-surface/scripts/check_api_manifest.sh`
 and scans `src/function_macros.rs` + `src/function_macros/*.rs` (works before
 AND after the D4 split). Expected values: TOTAL 285 (282 macro + 3
-hand-written generics); per-group counts from D2; the 16 removed Rust names
-absent; the 12 new Rust names present exactly once; no name intersects
+hand-written generics); per-group counts from D2; the 27 removed legacy Rust
+declarations (16 SQL names) absent; the 11 new group-macro Rust names
+present exactly once plus the hand-written `st_summary`; no name intersects
 another. The "API manifest" requirement is MODIFIED accordingly.
 
 ### D7. Documentation policy: no artifact references in comments; executable Rust Doc

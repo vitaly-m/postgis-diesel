@@ -297,7 +297,7 @@ Functions whose SQL return type is `geometry` SHALL be declared with a Rust resu
 - **THEN** the result loads without an error and decodes as a polygon-like geometry
 
 ### Requirement: API manifest
-The change SHALL keep a verification script that checks every Rust name from the normative tables is present exactly once in the generator modules (`src/function_macros.rs` and `src/function_macros/*.rs`), that the total declaration count equals 285 (282 macro declarations plus 3 hand-written generics), that the 16 removed legacy names are absent, and that no name intersects another.
+The change SHALL keep a verification script that checks the per-group declaration counts against the design D2 breakdown, that the total declaration count equals 285 (282 macro declarations in `src/function_macros.rs` and `src/function_macros/*.rs` plus 3 hand-written generics in `src/functions.rs` / `src/functions_nullable.rs`), that the 27 removed legacy Rust declarations (16 SQL names) are absent, that the 11 new group-macro Rust names are present exactly once and the hand-written `st_summary` is present in both hand-written modules, that no name intersects another, and that the extraction step sees every declaration line. Name-level pinning of the full public surface is provided by the integration tests and `tests/legacy_api_compat_probe.rs`.
 
 #### Scenario: Manifest check passes
 - **WHEN** the script `openspec/changes/cleanup-function-surface/scripts/check_api_manifest.sh` is run from the repository root
