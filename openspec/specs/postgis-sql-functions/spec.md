@@ -7,7 +7,7 @@ Scalar `ST_*` SQL function bindings for `postgis_diesel`: the dual-nullability d
 ## Requirements
 
 ### Requirement: Dual-nullability declaration generator
-The library SHALL generate SQL function declarations from a single `macro_rules!` generator (`src/function_macros.rs`): `postgis_diesel::functions` returns `T`, `postgis_diesel::functions_nullable` returns `Nullable<T>`; arity, SQL names and argument order are defined by one shared generator table. Reference: the PostGIS 3.4 manual; in the delta tables `G` = `<G: GeoType>`, `geom` = `Geometry`, types are from `diesel::sql_types`.
+The library SHALL generate SQL function declarations from the group `macro_rules!` generator modules (root `src/function_macros.rs`, group tables in `src/function_macros/*.rs`): `postgis_diesel::functions` returns `T`, `postgis_diesel::functions_nullable` returns `Nullable<T>`; arity, SQL names and argument order are defined by one shared generator table. Reference: the PostGIS 3.4 manual; in the delta tables `G` = `<G: GeoType>`, `geom` = `Geometry`, types are from `diesel::sql_types`.
 
 #### Scenario: One table — two modules
 - **WHEN** function `st_foo(geom) -> Integer` is added to the generator table
@@ -28,8 +28,12 @@ All existing public API — 24 Rust declarations corresponding to 22 distinct Po
 - **WHEN** the generator is applied and `cargo test --all-features --no-run` is executed
 - **THEN** every existing test file compiles without modifications
 
+#### Scenario: Set-returning semantics of st_subdivide
+- **WHEN** `st_subdivide` is selected over rows holding lineal geometries
+- **THEN** PostgreSQL expands the set-returning `ST_Subdivide` in the SELECT list, yielding one row per sub-geometry, and each row loads as `Geometry`; the declaration remains the fixed-arity 3-argument form `(geom, max_vertices, grid_size)`
+
 ### Requirement: Scalar geometry accessors
-The library SHALL provide 19 scalar accessor/SRS functions per the normative table in the scenario below, in both nullability modules.
+The library SHALL provide 21 scalar accessor/SRS functions per the normative table in the scenario below, in both nullability modules.
 
 #### Scenario: Normative accessors table
 - **WHEN** modules `functions` and `functions_nullable` are built
@@ -37,6 +41,8 @@ The library SHALL provide 19 scalar accessor/SRS functions per the normative tab
 
 | SQL | Rust | Arguments | Returns |
 |---|---|---|---|
+| ST_MemSize | st_mem_size | geom | Integer |
+| ST_Summary | st_summary | geog | Text |
 | ST_CoordDim | st_coord_dim | geom | SmallInt |
 | ST_Dimension | st_dimension | geom | Integer |
 | ST_GeometryType | st_geometry_type | geom | Text |
@@ -195,7 +201,7 @@ Every new function SHALL exist in PostGIS 3.3 (the docker-compose environment); 
 - **THEN** the test fails with `function ... does not exist`, and such a function does not ship until confirmed
 
 ### Requirement: Geometry constructors (parsing)
-The library SHALL provide 38 geometry-constructor SQL names (63 Rust declarations) per the normative table in the scenario below, in both nullability modules: parsers of text/binary/WKB-variants/geohash/GML/KML/GeoJSON encodings. Optional PostGIS parameters are exposed as fixed-arity overloads with the `_srid` suffix where applicable; SQL `DEFAULT` values are not exposed (callers pass explicit arguments).
+The library SHALL provide 25 geometry-constructor SQL names (39 Rust declarations) per the normative table in the scenario below, in both nullability modules: parsers of text/binary/WKB-variants/geohash/GML/KML/GeoJSON encodings. Optional PostGIS parameters are exposed as fixed-arity overloads with the `_srid` suffix where applicable; SQL `DEFAULT` values are not exposed (callers pass explicit arguments).
 
 #### Scenario: Normative parsing-constructors table
 - **WHEN** modules `functions` and `functions_nullable` are built
@@ -206,8 +212,6 @@ The library SHALL provide 38 geometry-constructor SQL names (63 Rust declaration
 | ST_GeographyFromText | st_geography_from_text | p1: Text | Geography |
 | ST_GeomCollFromText | st_geom_coll_from_text | p1: Text | Geometry |
 | ST_GeomCollFromText | st_geom_coll_from_text_srid | p1: Text, p2: Integer | Geometry |
-| ST_GeomCollFromWKB | st_geom_coll_from_wkb | p1: Bytea | Geometry |
-| ST_GeomCollFromWKB | st_geom_coll_from_wkb_srid | p1: Bytea, p2: Integer | Geometry |
 | ST_GeomFromEWKB | st_geom_from_ewkb | p1: Bytea | Geometry |
 | ST_GeomFromEWKT | st_geom_from_ewkt | p1: Text | Geometry |
 | ST_GeomFromGML | st_geom_from_gml | p1: Text | Geometry |
@@ -231,39 +235,17 @@ The library SHALL provide 38 geometry-constructor SQL names (63 Rust declaration
 | ST_LinestringFromWKB | st_linestring_from_wkb_srid | p1: Bytea, p2: Integer | Geometry |
 | ST_MLineFromText | st_m_line_from_text | p1: Text | Geometry |
 | ST_MLineFromText | st_m_line_from_text_srid | p1: Text, p2: Integer | Geometry |
-| ST_MLineFromWKB | st_m_line_from_wkb | p1: Bytea | Geometry |
-| ST_MLineFromWKB | st_m_line_from_wkb_srid | p1: Bytea, p2: Integer | Geometry |
 | ST_MPointFromText | st_m_point_from_text | p1: Text | Geometry |
 | ST_MPointFromText | st_m_point_from_text_srid | p1: Text, p2: Integer | Geometry |
-| ST_MPointFromWKB | st_m_point_from_wkb | p1: Bytea | Geometry |
-| ST_MPointFromWKB | st_m_point_from_wkb_srid | p1: Bytea, p2: Integer | Geometry |
 | ST_MPolyFromText | st_m_poly_from_text | p1: Text | Geometry |
 | ST_MPolyFromText | st_m_poly_from_text_srid | p1: Text, p2: Integer | Geometry |
-| ST_MPolyFromWKB | st_m_poly_from_wkb | p1: Bytea | Geometry |
-| ST_MPolyFromWKB | st_m_poly_from_wkb_srid | p1: Bytea, p2: Integer | Geometry |
-| ST_MultiLineFromWKB | st_multi_line_from_wkb | p1: Bytea | Geometry |
-| ST_MultiLineStringFromText | st_multi_line_string_from_text | p1: Text | Geometry |
-| ST_MultiLineStringFromText | st_multi_line_string_from_text_srid | p1: Text, p2: Integer | Geometry |
-| ST_MultiPointFromText | st_multi_point_from_text | p1: Text | Geometry |
-| ST_MultiPointFromWKB | st_multi_point_from_wkb | p1: Bytea | Geometry |
-| ST_MultiPointFromWKB | st_multi_point_from_wkb_srid | p1: Bytea, p2: Integer | Geometry |
-| ST_MultiPolyFromWKB | st_multi_poly_from_wkb | p1: Bytea | Geometry |
-| ST_MultiPolyFromWKB | st_multi_poly_from_wkb_srid | p1: Bytea, p2: Integer | Geometry |
-| ST_MultiPolygonFromText | st_multi_polygon_from_text | p1: Text | Geometry |
-| ST_MultiPolygonFromText | st_multi_polygon_from_text_srid | p1: Text, p2: Integer | Geometry |
 | ST_PointFromGeoHash | st_point_from_geo_hash | p1: Text, p2: Integer | Geometry |
 | ST_PointFromText | st_point_from_text | p1: Text | Geometry |
 | ST_PointFromText | st_point_from_text_srid | p1: Text, p2: Integer | Geometry |
 | ST_PointFromWKB | st_point_from_wkb | p1: Bytea | Geometry |
 | ST_PointFromWKB | st_point_from_wkb_srid | p1: Bytea, p2: Integer | Geometry |
-| ST_PolyFromText | st_poly_from_text | p1: Text | Geometry |
-| ST_PolyFromText | st_poly_from_text_srid | p1: Text, p2: Integer | Geometry |
-| ST_PolyFromWKB | st_poly_from_wkb | p1: Bytea | Geometry |
-| ST_PolyFromWKB | st_poly_from_wkb_srid | p1: Bytea, p2: Integer | Geometry |
 | ST_PolygonFromText | st_polygon_from_text | p1: Text | Geometry |
 | ST_PolygonFromText | st_polygon_from_text_srid | p1: Text, p2: Integer | Geometry |
-| ST_PolygonFromWKB | st_polygon_from_wkb | p1: Bytea | Geometry |
-| ST_PolygonFromWKB | st_polygon_from_wkb_srid | p1: Bytea, p2: Integer | Geometry |
 
 #### Scenario: Text round trip
 - **WHEN** `st_as_text(st_geom_from_text("POINT(1 2)"))` is selected
@@ -278,7 +260,7 @@ The library SHALL provide 38 geometry-constructor SQL names (63 Rust declaration
 - **THEN** the result is `None` without an error
 
 ### Requirement: Geometry constructors (direct and grid)
-The library SHALL provide 21 direct/grid geometry-constructor SQL names (23 Rust declarations) per the normative table in the scenario below, in both nullability modules.
+The library SHALL provide 24 direct/grid geometry-constructor SQL names (28 Rust declarations) per the normative table in the scenario below, in both nullability modules.
 
 #### Scenario: Normative direct-constructors table
 - **WHEN** modules `functions` and `functions_nullable` are built
@@ -290,7 +272,12 @@ The library SHALL provide 21 direct/grid geometry-constructor SQL names (23 Rust
 | ST_GeometryN | st_geometry_n | p1: Geometry, p2: Integer | Geometry |
 | ST_Hexagon | st_hexagon | size: Float8, cell_i: Integer, cell_j: Integer, origin: Geometry | Geometry |
 | ST_InteriorRingN | st_interior_ring_n | p1: Geometry, p2: Integer | Geometry |
+| ST_Letters | st_letters | p1: Text | Geometry |
 | ST_MakeEnvelope | st_make_envelope | p1: Float8, p2: Float8, p3: Float8, p4: Float8, p5: Integer | Geometry |
+| ST_MakePoint | st_make_point | p1: Float8, p2: Float8 | Geometry |
+| ST_MakePoint | st_make_point_z | p1: Float8, p2: Float8, p3: Float8 | Geometry |
+| ST_MakePoint | st_make_point_zm | p1: Float8, p2: Float8, p3: Float8, p4: Float8 | Geometry |
+| ST_MakePointM | st_make_point_m | p1: Float8, p2: Float8, p3: Float8 | Geometry |
 | ST_MakePolygon | st_make_polygon | p1: Geometry | Geometry |
 | ST_Multi | st_multi | p1: Geometry | Geometry |
 | ST_PatchN | st_patch_n | p1: Geometry, p2: Integer | Geometry |
@@ -405,7 +392,7 @@ The library SHALL provide 22 transform/coordinate-operation SQL names (34 Rust d
 - **THEN** the result has SRID 3857 and coordinates near `(0, 0)`
 
 ### Requirement: Geometry processing functions
-The library SHALL provide 54 geometry-processing SQL names (63 Rust declarations) per the normative table in the scenario below, in both nullability modules. Union-like functions (`ST_Union`, `ST_Collect`, `ST_MakeLine`) are included in their non-array `f`-overloads only; array-argument overloads are out of scope. `st_intersection` is declared with the `G: GeoType` generic (one declaration covers the `geometry` and `geography` overloads) plus a separate gridsize arity.
+The library SHALL provide 54 geometry-processing SQL names (64 Rust declarations) per the normative table in the scenario below, in both nullability modules. Union-like functions (`ST_Union`, `ST_Collect`, `ST_MakeLine`) are included in their non-array `f`-overloads only; array-argument overloads are out of scope. `st_intersection` is declared with the `G: GeoType` generic (one declaration covers the `geometry` and `geography` overloads) plus a separate gridsize arity.
 
 #### Scenario: Normative processing table
 - **WHEN** modules `functions` and `functions_nullable` are built
@@ -420,7 +407,6 @@ The library SHALL provide 54 geometry-processing SQL names (63 Rust declarations
 | ST_Centroid | st_centroid | p1: Geometry | Geometry |
 | ST_Centroid | st_centroid_spheroid | p1: Geography, p2: Bool | Geography |
 | ST_ChaikinSmoothing | st_chaikin_smoothing | p1: Geometry, p2: Integer, p3: Bool | Geometry |
-| ST_CleanGeometry | st_clean_geometry | p1: Geometry | Geometry |
 | ST_ClosestPoint | st_closest_point | geom1: Geometry, geom2: Geometry | Geometry |
 | ST_Collect | st_collect | geom1: Geometry, geom2: Geometry | Geometry |
 | ST_CollectionExtract | st_collection_extract | p1: Geometry | Geometry |
@@ -439,6 +425,8 @@ The library SHALL provide 54 geometry-processing SQL names (63 Rust declarations
 | ST_GeometricMedian | st_geometric_median | g: Geometry, tolerance: Float8, max_iter: Integer, fail_if_not_converged: Bool | Geometry |
 | ST_Intersection | st_intersection | p1: Geography, p2: Geography | Geography |
 | ST_Intersection | st_intersection_gridsize | geom1: Geometry, geom2: Geometry, gridsize: Float8 | Geometry |
+| ST_LineMerge | st_line_merge | p1: Geometry | Geometry |
+| ST_LineMerge | st_line_merge_directed | p1: Geometry, p2: Bool | Geometry |
 | ST_LongestLine | st_longest_line | geom1: Geometry, geom2: Geometry | Geometry |
 | ST_MakeLine | st_make_line | geom1: Geometry, geom2: Geometry | Geometry |
 | ST_MakeValid | st_make_valid | p1: Geometry | Geometry |
@@ -447,6 +435,7 @@ The library SHALL provide 54 geometry-processing SQL names (63 Rust declarations
 | ST_MinimumClearanceLine | st_minimum_clearance_line | p1: Geometry | Geometry |
 | ST_Node | st_node | g: Geometry | Geometry |
 | ST_Normalize | st_normalize | geom: Geometry | Geometry |
+| ST_OffsetCurve | st_offset_curve | p1: Geometry, p2: Float8, p3: Text | Geometry |
 | ST_OrientedEnvelope | st_oriented_envelope | p1: Geometry | Geometry |
 | ST_RemovePoint | st_remove_point | p1: Geometry, p2: Integer | Geometry |
 | ST_RemoveRepeatedPoints | st_remove_repeated_points | geom: Geometry, tolerance: Float8 | Geometry |
@@ -467,7 +456,6 @@ The library SHALL provide 54 geometry-processing SQL names (63 Rust declarations
 | ST_Split | st_split | geom1: Geometry, geom2: Geometry | Geometry |
 | ST_StartPoint | st_start_point | p1: Geometry | Geometry |
 | ST_SymDifference | st_sym_difference | geom1: Geometry, geom2: Geometry, gridsize: Float8 | Geometry |
-| ST_SymmetricDifference | st_symmetric_difference | geom1: Geometry, geom2: Geometry | Geometry |
 | ST_TriangulatePolygon | st_triangulate_polygon | g1: Geometry | Geometry |
 | ST_UnaryUnion | st_unary_union | p1: Geometry, p2: Float8 | Geometry |
 | ST_Union | st_union | geom1: Geometry, geom2: Geometry | Geometry |
@@ -509,19 +497,18 @@ The library SHALL provide 5 distance-based predicate SQL names (5 Rust declarati
 - **THEN** `st_is_polygon_cw` is `true` and `st_is_polygon_ccw` is `false`
 
 ### Requirement: Scalar measurement completion
-The library SHALL provide 3 remaining scalar measurement SQL names (3 Rust declarations) per the normative table in the scenario below, in both nullability modules.
+The library SHALL provide 2 remaining scalar measurement SQL names (2 Rust declarations) per the normative table in the scenario below, in both nullability modules.
 
 #### Scenario: Normative measures-completion table
 - **WHEN** modules `functions` and `functions_nullable` are built
 - **THEN** exactly these declarations are available:
 
-| ST_Area2D | st_area_2d | p1: Geometry | Float8 |
 | ST_Length2DSpheroid | st_length_2d_spheroid | p1: Geometry, p2: Text | Float8 |
 | ST_NumPatches | st_num_patches | p1: Geometry | Integer |
 
 #### Scenario: Area2D and NumPatches
-- **WHEN** `st_area_2d(st_make_envelope(0,0,2,0,0,0))` and `st_num_patches(st_geom_from_text('CURVEPOLYGON(CIRCULARSTRING(0 0, 2 1, 4 0, 2 -1, 0 0))'))` are selected
-- **THEN** the results are `4.0` and `1`
+- **WHEN** `st_num_patches(st_geom_from_text('CURVEPOLYGON(CIRCULARSTRING(0 0, 2 1, 4 0, 2 -1, 0 0))'))` is selected
+- **THEN** the result is `1`
 
 ### Requirement: Geometry return typing
 Functions whose SQL return type is `geometry` SHALL be declared with a Rust result type chosen by the mapping table in the scenario below: a concrete geometry struct where PostGIS guarantees the result class, `GeometryContainer` otherwise. Functions declared with the `G: GeoType` generic SHALL return `G`. The `functions_nullable` module wraps every result in `Nullable<T>` with the same mapping.
@@ -532,7 +519,7 @@ Functions whose SQL return type is `geometry` SHALL be declared with a Rust resu
 
 | Rust result | SQL names |
 |---|---|
-| `Point` | ST_Centroid, ST_ClosestPoint, ST_3DClosestPoint, ST_EndPoint, ST_LineInterpolatePoint, ST_PointOnSurface, ST_StartPoint, ST_Point, ST_PointZ, ST_PointM, ST_PointZM |
+| `Point` | ST_Centroid, ST_ClosestPoint, ST_3DClosestPoint, ST_EndPoint, ST_LineInterpolatePoint, ST_PointOnSurface, ST_StartPoint, ST_Point, ST_PointZ, ST_PointM, ST_PointZM, ST_MakePoint, ST_MakePointM |
 | `LineString` | ST_ExteriorRing |
 | `Polygon` | ST_Envelope, ST_MakeEnvelope, ST_TileEnvelope |
 | `Geography` | ST_GeogFromText, ST_GeogFromWKB, ST_GeographyFromText, ST_Project, ST_Centroid (geography overload) |
@@ -548,8 +535,48 @@ Functions whose SQL return type is `geometry` SHALL be declared with a Rust resu
 - **THEN** the result loads without an error and decodes as a polygon-like geometry
 
 ### Requirement: API manifest
-The change SHALL keep a verification script that checks every Rust name from the normative tables above is present exactly once in `src/function_macros.rs`, that the total declaration count equals the legacy count plus the wave-1 count plus the wave-2 count, and that no new name intersects an existing public name.
+The change SHALL keep a verification script that checks the per-group declaration counts against the design D2 breakdown, that the total declaration count equals 285 (282 macro declarations in `src/function_macros.rs` and `src/function_macros/*.rs` plus 3 hand-written generics in `src/functions.rs` / `src/functions_nullable.rs`), that the 27 removed legacy Rust declarations (16 SQL names) are absent, that the 11 new group-macro Rust names are present exactly once and the hand-written `st_summary` is present in both hand-written modules, that no name intersects another, and that the extraction step sees every declaration line. Name-level pinning of the full public surface is provided by the integration tests and `tests/legacy_api_compat_probe.rs`.
 
 #### Scenario: Manifest check passes
-- **WHEN** the script `openspec/changes/add-postgis-geometry-functions/scripts/check_api_manifest.sh` is run from the repository root
+- **WHEN** the script `openspec/changes/cleanup-function-surface/scripts/check_api_manifest.sh` is run from the repository root
 - **THEN** it exits 0 and prints the per-group declaration counts
+
+### Requirement: Bounding box functions
+The library SHALL provide the bounding-box SQL name `ST_Expand` (2 Rust declarations) per the normative table in the scenario below, in both nullability modules.
+
+#### Scenario: Normative bounding-box table
+- **WHEN** modules `functions` and `functions_nullable` are built
+- **THEN** exactly these declarations are available:
+
+| ST_Expand | st_expand | geom: Geometry, dx: Float8 | Geometry |
+| ST_Expand | st_expand_dy | geom: Geometry, dx: Float8, dy: Float8, dz: Float8, dm: Float8 | Geometry |
+
+#### Scenario: NULL input on the nullable module
+- **WHEN** `functions_nullable::st_expand` is called on a column holding SQL NULL and loaded via `.load::<Option<GeometryContainer>>()`
+- **THEN** the result is `None` without an error
+
+### Requirement: Source documentation policy
+Comments in `src/` and `tests/` SHALL NOT reference OpenSpec change artifacts (`design.md`, `proposal.md`, spec files, `tasks.md`, or the `openspec/` directory). Every public function declaration SHALL document its behavior with Rust Doc — a behavior description, the SQL name, and an executable doc test that compiles the expression builder and runs with the test suite. Behavioral semantics SHALL be pinned by integration tests that run with the suite.
+
+#### Scenario: No artifact references in comments
+- **WHEN** `grep -rnE '//.*(design\.md|design D[0-9]|proposal|spec\.md|specs/|tasks\.md|openspec)' src/ tests/` is run from the repository root
+- **THEN** it finds no matches — no comment in `src/` or `tests/` names a change artifact
+
+#### Scenario: New declarations carry executable documentation
+- **WHEN** the 12 declarations added by this change are inspected
+- **THEN** each carries a Rust Doc block with a behavior description, an `SQL: <name>.` line, and a doc test that compiles the expression builder (no database required) and passes with `cargo test --all-features`
+
+#### Scenario: Existing references are removed
+- **WHEN** the documentation-cleanup task of this change is complete
+- **THEN** the 93 pre-existing artifact references in `src/` and `tests/` comments are gone, rewritten as self-contained behavior documentation with no loss of normative content
+
+### Requirement: Function catalog
+The repository SHALL keep a root-level `FUNCTIONS.md` cataloging every unique SQL name declared by the crate exactly once: thirteen PostGIS-manual categories, each a table of SQL name (linked to its PostGIS 3.4 manual page), Rust name(s), documentation-verified availability version, and a one-line description from the official PostGIS documentation. `README.md` SHALL keep only usage-oriented information plus a pointer to the catalog.
+
+#### Scenario: Catalog consistency check passes
+- **WHEN** the script `openspec/changes/cleanup-function-surface/scripts/check_function_catalog.sh` is run from the repository root
+- **THEN** it exits 0: every unique `#[sql_name="…"]` value in `src/` appears exactly once as a Function link target in `FUNCTIONS.md`, the catalog row count equals the number of unique SQL names, every Function link matches the PostGIS 3.4 manual URL pattern except the documented `ST_Length2DSpheroid` exception, every Since cell matches the verified per-function dataset embedded inline in the script (source data: `openspec/changes/cleanup-function-surface/data/function-since.tsv`), and the README contains no manual-3.4 function links and links to `FUNCTIONS.md`
+
+#### Scenario: README keeps usage information only
+- **WHEN** the README is inspected after the change
+- **THEN** it contains the introduction, "Example of Usage", "How to Remove Automatically Generated Types From Schema", "How to Run Tests", "Benchmarking and profiling", and a pointer to `FUNCTIONS.md` — and no per-function listing
